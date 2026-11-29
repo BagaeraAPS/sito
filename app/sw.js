@@ -1,4 +1,4 @@
-/* BagaeraPP: si apre anche senza rete (ultima versione vista) */
+/* BagaeraPP: si apre anche senza rete (ultima versione vista), giochi compresi (29/11) */
 const CACHE = "bagaerapp-v2";
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(["./", "./manifest.webmanifest"])).catch(() => {})); self.skipWaiting(); });
 self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
@@ -8,7 +8,19 @@ const salva = (req, res) => { if (res && res.ok) { const c = res.clone(); caches
 self.addEventListener("fetch", (e) => {
   const r = e.request; if (r.method !== "GET") return;
   const u = new URL(r.url);
-  if (u.origin === location.origin && u.pathname.startsWith("/app/")) {
+  /* i giochi (giochi.txt?v=<versione>): una versione non cambia mai, quindi se c'è in memoria non la riscarico;
+     quando arriva una versione nuova tengo solo quella (il file pesa ~700 KB); senza rete e senza la versione giusta,
+     meglio quella di prima che niente (29/11: giochi anche senza rete) */
+  if (u.origin === location.origin && /^\/app\/giochi\.txt$/.test(u.pathname)) {
+    e.respondWith(caches.match(r).then((x) => x || fetch(r).then(async (res) => {
+      if (res && res.ok) {
+        const c = await caches.open(CACHE); await c.put(r, res.clone());
+        for (const k of await c.keys()) if (/\/giochi\.txt/.test(k.url) && k.url !== r.url) await c.delete(k);
+      }
+      return res;
+    }).catch(() => caches.match(r, { ignoreSearch: true }).then((y) => y || Promise.reject(new Error("senza rete"))))));
+  }
+  else if (u.origin === location.origin && u.pathname.startsWith("/app/")) {
     /* l'app si apre subito dall'ultima copia salvata; intanto controllo se in rete ce n'è una nuova e, se sì, avviso */
     const copia = caches.match(r).then((x) => x || (r.mode === "navigate" ? caches.match("./") : undefined));
     const rete = fetch(r).then(async (res) => {

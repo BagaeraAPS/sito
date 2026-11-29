@@ -209,6 +209,17 @@ a.li:hover, button.li:hover { background: var(--bg-2); }
 .av.xl { width: 120px; height: 120px; }
 .av svg { width: 64%; height: 64%; display: block; }
 .av svg.pieno { width: 58%; height: 58%; } /* gli omini nuovi sono più pieni: un filo più piccoli nel cerchio */
+/* chi è online (29/11): pallino verde sull'omino, fisso se ha l'app aperta, che pulsa se sta giocando */
+.avp { position: relative; display: inline-flex; flex: none; }
+.pres { position: absolute; right: -1px; bottom: -1px; width: 11px; height: 11px; border-radius: 50%; background: #2fbf4a; box-shadow: 0 0 0 2px var(--surf, #fff); pointer-events: auto; }
+.av.l + .pres { width: 15px; height: 15px; right: 1px; bottom: 1px; }
+.pres.gioca { animation: presPulsa 1.3s ease-in-out infinite; }
+.pres.riga { position: static; display: inline-block; width: 9px; height: 9px; margin-right: 6px; vertical-align: 1px; box-shadow: none; }
+@keyframes presPulsa { 0%, 100% { opacity: 1; box-shadow: 0 0 0 2px var(--surf, #fff), 0 0 0 2px rgba(47, 191, 74, .55); } 50% { opacity: .45; box-shadow: 0 0 0 2px var(--surf, #fff), 0 0 0 6px rgba(47, 191, 74, 0); } }
+.pres.riga.gioca { animation-name: presPulsaIn; }
+@keyframes presPulsaIn { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
+.pres-t { color: #1f9a37; font-weight: 600; }
+@media (prefers-color-scheme: dark) { .pres-t { color: #5fd877; } }
 .swatches { display: flex; flex-wrap: wrap; gap: 10px; }
 .sw { position: relative; cursor: pointer; }
 .sw input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
@@ -1648,7 +1659,47 @@ function drawSheet() {
   if (o.mount) o.mount(root);
   if (!o._focused) { o._focused = true; const f = root.querySelector("[autofocus]") || root.querySelector(".x"); if (f) setTimeout(() => f.focus({ preventScroll: true }), 30); }
 }
-function closeSheet() { const o = S.sheet; S.sheet = null; $("#sheetRoot").innerHTML = ""; document.body.style.overflow = ""; if (o && o.onClose) o.onClose(); }
+function closeSheet() {
+  const o = S.sheet, root = $("#sheetRoot"); S.sheet = null;
+  /* prima tolgo il cursore dal campo (su Android la tastiera si chiude bene), poi il pannello */
+  const a = document.activeElement; if (a && root.contains(a) && a.blur) try { a.blur(); } catch (e) {}
+  root.innerHTML = ""; document.body.style.overflow = ""; if (o && o.onClose) o.onClose();
+}
+/* ================= paracadute dello scorrimento (29/11: «ogni tanto non scorre più», Android dall'icona) =================
+   Un pannello aperto blocca lo scorrimento della pagina sotto (overflow sul body) e un gioco aperto anche (classe gx-dentro).
+   Se per un qualsiasi motivo il blocco resta quando pannello o gioco non ci sono più, al primo tocco (e a ogni cambio pagina,
+   ritorno dal sottofondo, disegno) lo tolgo e lo scrivo nel registro dei problemi, così si capisce da dove arriva. */
+function sbloccaScroll(perche) {
+  const b = document.body, root = $("#sheetRoot"); if (!b || !root) return;
+  const aperto = !!root.querySelector(".scrim");
+  if (S.sheet && !aperto) { segnaProblema("pannello sparito", perche); S.sheet = null; }
+  if (!S.sheet && aperto) { segnaProblema("pannello rimasto", perche); root.innerHTML = ""; }
+  if (!S.sheet && b.style.overflow) { segnaProblema("scorrimento bloccato (pannello)", perche); b.style.overflow = ""; }
+  if (b.classList.contains("gx-dentro") && !document.getElementById("gioco")) { segnaProblema("scorrimento bloccato (gioco)", perche); b.classList.remove("gx-dentro"); }
+  if (document.documentElement.style.overflow) { segnaProblema("scorrimento bloccato (pagina)", perche); document.documentElement.style.overflow = ""; }
+  const n = document.getElementById("notte"); if (n && n.classList.contains("via")) n.remove();
+}
+document.addEventListener("touchstart", () => sbloccaScroll("tocco"), { passive: true, capture: true });
+window.addEventListener("pageshow", () => sbloccaScroll("ritorno"));
+/* ================= registro dei problemi (Mi son → «Se l'app fa i capricci») =================
+   Gli ultimi 40 intoppi su questo telefono: errori, blocchi dello scorrimento, pagina ferma per più di 3 secondi.
+   Resta solo sul telefono (localStorage): si copia e si manda a chi sistema l'app. */
+const REG_KEY = "bagaera-problemi";
+function segnaProblema(tipo, dett) {
+  try {
+    const l = JSON.parse(localStorage.getItem(REG_KEY) || "[]");
+    l.push({ t: Date.now(), tipo: String(tipo).slice(0, 60), d: String(dett == null ? "" : dett).slice(0, 220), h: location.hash.slice(0, 40) });
+    localStorage.setItem(REG_KEY, JSON.stringify(l.slice(-40)));
+  } catch (e) {}
+}
+function problemi() { try { return JSON.parse(localStorage.getItem(REG_KEY) || "[]"); } catch (e) { return []; } }
+window.addEventListener("error", (e) => segnaProblema("errore", (e.message || "") + (e.filename ? " @" + String(e.filename).split("/").pop() + ":" + e.lineno : "")));
+window.addEventListener("unhandledrejection", (e) => { const r = e.reason; segnaProblema("errore (promessa)", (r && (r.message || r.code)) || String(r)); });
+/* pagina ferma: se tra un battito e l'altro (ogni secondo) passano più di 3 secondi con l'app davanti, qualcosa l'ha tenuta occupata */
+(() => { let ultimo = Date.now(), davanti = !document.hidden;
+  setInterval(() => { const ora = Date.now(), gap = ora - ultimo; ultimo = ora; const vis = !document.hidden; if (vis && davanti && gap > 4000) segnaProblema("app ferma", Math.round(gap / 1000) + " s"); davanti = vis; }, 1000);
+  document.addEventListener("visibilitychange", () => { ultimo = Date.now(); davanti = !document.hidden; });
+})();
 function confirmSheet({ title, text, ok = "Conferma", danger = false, onOk }) {
   openSheet({ title, body: `<p>${text}</p>`, foot: `<button class="btn ghost" data-act="sheet-close">Annulla</button><button class="btn ${danger ? "danger" : "pri"}" data-act="confirm-ok">${esc(ok)}</button>`, onOk });
 }
@@ -1673,7 +1724,7 @@ window.addEventListener("hashchange", () => {
   const indietro = NAV.pila.length > 0 && NAV.pila[NAV.pila.length - 1] === nuovo;
   if (indietro) NAV.pila.pop(); else if (prima !== nuovo) { NAV.pila.push(prima); if (NAV.pila.length > 60) NAV.pila.shift(); }
   NAV.cur = nuovo;
-  S.route = parseHash(); closeSheet(); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); render(true);
+  S.route = parseHash(); closeSheet(); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); render(true); sbloccaScroll("cambio pagina");
   const y = indietro ? NAV.scroll[nuovo] || 0 : 0; NAV.scroll[nuovo] = y;
   window.scrollTo(0, y); requestAnimationFrame(() => { window.scrollTo(0, y); NAV.scroll[nuovo] = window.scrollY; });
 });
@@ -1728,6 +1779,7 @@ function render(force, pigro) {
     controllaNotte();
   }
   if (S.sheet && S.sheet.live) { if (typing($("#sheetRoot"))) S.sheet._dirty = true; else drawSheet(); }
+  sbloccaScroll("disegno");
 }
 const chiaveDet = (d) => S.route.name + "|" + ((d.querySelector("summary") || {}).textContent || "").replace(/\d+/g, "").trim();
 function riapriDetails(root) { const m = S.ui.det || {}; for (const d of root.querySelectorAll("details")) if (m[chiaveDet(d)]) d.open = true; }
@@ -1750,7 +1802,7 @@ function controllaNotte() {
 }
 function chiudiNotte(letto) { const el = $("#notte"); if (!el) return; el.classList.add("via"); setTimeout(() => el.remove(), 220); if (letto) toast(`Buonanotte, ${nomeMio()}!`); }
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("#notte")) chiudiNotte(false); });
-document.addEventListener("visibilitychange", () => { if (!document.hidden) { controllaNotte(); segnaAccesso(); } });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { sbloccaScroll("ritorno"); controllaNotte(); segnaAccesso(); } });
 
 /* ultimo accesso: ognuno scrive il suo, lo legge solo il consiglio (vedi le regole di Firebase) */
 let accessoScritto = 0;
@@ -2194,7 +2246,7 @@ function avviaWeb() {
   S.db = { doc: (p) => docW(fsdb.doc(p)), collection: (p) => colW(fsdb.collection(p)) };
   S.downloads = downloadsWeb; S.mcp = mcpWeb;
   S.loaded.accessi = true;
-  if ("serviceWorker" in navigator && location.protocol === "https:") {
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) {
     navigator.serviceWorker.register("sw.js").catch(() => {});
     /* l'app parte dalla copia salvata: quando ne arriva una nuova lo dico, e al prossimo avvio c'è comunque */
     navigator.serviceWorker.addEventListener("message", (e) => { if (e.data && e.data.tipo === "versione-nuova") toast("C'è una versione nuova dell'app.", { label: "Aggiorna", fn: () => location.reload() }); });
@@ -3729,8 +3781,10 @@ route("mison", () => {
     <section class="panel"><div class="ph"><h3>Aspetto</h3></div><div class="pb"><div class="seg" role="group" aria-label="Tema">${[["auto", "Automatico"], ["light", "Chiaro"], ["dark", "Scuro"]].map(([v, l]) => `<button data-act="tema" data-v="${v}" aria-pressed="${tema === v}">${l}</button>`).join("")}</div>
       <p class="small muted">Automatico segue il telefono o il computer.</p></div></section>
     ${bloccoNotifiche()}
+    ${typeof bloccoPresenza === "function" ? bloccoPresenza() : ""}
     ${WEB && gcalOk() ? `<section class="panel"><div class="ph"><h3>Notifiche</h3></div><div class="pb"><div class="row nw">${ic("cal", "chev")}<p class="small grow">Gli appuntamenti che ti riguardano arrivano da soli nel tuo Google Calendar di ${esc(S.me.email || "Bagaera")}, e Google ti avvisa con le notifiche che hai impostato lì (di solito 30 minuti prima). Per cambiarle: Google Calendar → Impostazioni → Notifiche evento.</p></div></div></section>` : ""}
     ${bloccoTrasloco()}
+    ${bloccoProblemi()}
     <section class="panel"><div class="ph"><h3>Accesso</h3></div><div class="pb"><p class="small">${WEB ? `Sei entrato con Google come <b>${esc(S.me.email || "")}</b>${ME() === ADMIN ? " (amministratore)" : ""}.` : ME() === ADMIN ? "Sei entrato come amministratore." : `Sei entrato come <b>${esc(S.me.email || nm(ME()))}</b>.`} ${WEB ? "" : isAdmin() ? "Questo è l'account del consiglio: puoi salvare anche nelle sezioni riservate." : "Stai usando l'account dell'assemblea."}</p><div class="btns">${ME() !== ADMIN && !WEB ? `<button class="btn" data-act="cambia-pin">${ic("key")}Cambia PIN</button>` : ""}<button class="btn" data-act="esci">${ic("back")}Esci</button></div></div></section>
   </div>`;
 });
@@ -3906,6 +3960,22 @@ FORMS.avatar = async (f) => {
   const { id, ...prima } = S.profili[ME()] || {};
   await wSet("profili/" + ME(), { ...prima, o: sc.o, c: sc.c, f: sc.f || null, at: Date.now() }); closeSheet(); toast("Omino aggiornato.");
 };
+
+/* Mi son → «Se l'app fa i capricci» (29/11): il registro dei problemi di questo telefono (core.js, segnaProblema), da copiare e mandare */
+function testoProblemi() {
+  const l = problemi(), d = (t) => { const x = new Date(t); return `${pad(x.getDate())}/${pad(x.getMonth() + 1)} ${pad(x.getHours())}:${pad(x.getMinutes())}:${pad(x.getSeconds())}`; };
+  const dove = `${navigator.userAgent} · ${matchMedia("(display-mode: standalone)").matches ? "dall'icona" : "dal browser"} · ${innerWidth}×${innerHeight} · versione ${typeof GIOCHI_V !== "undefined" ? GIOCHI_V : "?"}`;
+  return [dove, ...l.map((x) => `${d(x.t)} ${x.h || "#home"} · ${x.tipo}${x.d ? " · " + x.d : ""}`)].join("\n");
+}
+function bloccoProblemi() {
+  const l = problemi();
+  return `<section class="panel"><details><summary class="ph" style="cursor:pointer"><h3>Se l'app fa i capricci</h3><span class="pill">${!l.length ? "nessun intoppo" : l.length === 1 ? "1 intoppo" : l.length + " intoppi"}</span></summary>
+    <div class="pb stack s"><p class="small">Se l'app si blocca o non scorre, qui restano gli ultimi intoppi di questo telefono (errori, pagina ferma, scorrimento rimesso a posto). Copiali e mandali a chi sistema l'app: aiutano a capire cosa è successo.</p>
+    ${l.length ? `<pre class="small" style="white-space:pre-wrap;max-height:220px;overflow:auto;margin:0">${esc(l.slice(-12).reverse().map((x) => `${new Date(x.t).toLocaleString("it-IT", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })} · ${x.tipo}${x.d ? " · " + x.d : ""}`).join("\n"))}</pre>` : ""}
+    <div class="btns"><button class="btn sm" data-act="problemi-copia">${ic("doc")}Copia</button>${l.length ? `<button class="btn sm ghost" data-act="problemi-svuota">Svuota</button>` : ""}</div></div></details></section>`;
+}
+ACT["problemi-copia"] = async () => { const t = testoProblemi(); try { await navigator.clipboard.writeText(t); toast("Copiato: incollalo in un messaggio."); } catch (e) { toast("Da qui non riesco a copiare."); } };
+ACT["problemi-svuota"] = () => { try { localStorage.removeItem(REG_KEY); } catch (e) {} render(true); toast("Registro svuotato."); };
 
 /* ================= RIMBORSI (tesoriere) ================= */
 function soloConsiglio() { return `<div class="wrap">${empty("Sezione del consiglio", "Questa parte dell'app la usano i membri del consiglio direttivo.")}</div>`; }
@@ -4270,6 +4340,7 @@ function notificheDettaglio(u) {
 /* ================= SOCI E TESSERE (segretario) ================= */
 route("soci", () => {
   if (!isCouncil()) return soloConsiglio();
+  if (WEB && typeof ascoltaPresenza === "function") ascoltaPresenza();
   const tab = S.ui.sociTab || "soci";
   const ric = Object.entries(S.richieste).filter(([u]) => !S.soci[u]);
   const anno = S.ui.tesAnno || new Date().getFullYear();
@@ -4285,7 +4356,7 @@ route("soci", () => {
       <div class="row nw"><label class="sr" for="sociQ">Cerca</label><input class="in grow" id="sociQ" type="search" placeholder="Cerca un socio" value="${esc(S.ui.sociQ || "")}" data-input="soci-q"><button class="btn pri" data-act="socio-aggiungi">${ic("plus")}Aggiungi</button></div>
       ${WEB ? `<div class="row between"><span class="small muted">${Object.keys(S.soci).length} soci</span><div class="seg" role="group" aria-label="Ordina i soci"><button data-act="soci-ord" data-v="nome" aria-pressed="${!perAcc && !perNot}">A–Z</button><button data-act="soci-ord" data-v="accesso" aria-pressed="${perAcc}">Ultimo accesso</button><button data-act="soci-ord" data-v="notifiche" aria-pressed="${perNot}">Notifiche</button></div></div>
       <p class="small muted notifriass">${ic("bell")}<span>Notifiche sul telefono: <b>${conN}</b> soci le hanno attive, ${senzaN} no${ignotiN ? `, di ${ignotiN} non si sa ancora (si vede quando aprono l'app aggiornata)` : ""}. Lo vede solo il consiglio.</span></p>` : ""}
-      <section class="panel">${soci.length ? `<div class="list">${soci.map((u) => { const s = S.soci[u]; return `<button class="li" data-act="socio-apri" data-u="${u}">${av(u)}<span class="grow"><span class="t">${esc(nm(u))}${WEB && (notificheDi(u) || {}).n ? ` <span class="campanella" title="Ha le notifiche attive" aria-label="ha le notifiche attive">${ic("bell")}</span>` : ""}${s.attivo === false ? ` <span class="pill">non attivo</span>` : ""}</span><br><span class="s">${esc(s.email || "senza mail associativa")}${WEB ? "<br>" : " · "}${WEB ? esc(rigaAccesso(u)) + (perNot ? " · " + esc(rigaNotifiche(u)) : "") : S.accessi[u] && !S.accessi[u].reset ? "entra nell'app" : S.inviti[u] && S.inviti[u].exp > Date.now() ? "codice mandato" : "<b style='color:var(--bad)'>senza accesso</b>"}</span><br><span class="chips" style="margin-top:4px">${s.ruolo ? `<span class="pill verde">${esc(RUOLI[s.ruolo].nome)}</span>` : ""}${(s.gruppi || []).map((g) => `<span class="pill">${esc(GRUPPI[g] ? GRUPPI[g].breve : g)}</span>`).join("")}</span></span>${ic("chev", "chev")}</button>`; }).join("")}</div>` : empty("Nessun socio nell'app", WEB ? "Aggiungi ognuno con la sua mail @bagaera.it: entra da bagaera.it/app con «Accedi con Google»." : "Aggiungi ognuno con la sua mail associativa e mandagli il codice di primo accesso.")}</section>`;
+      <section class="panel">${soci.length ? `<div class="list">${soci.map((u) => { const s = S.soci[u]; return `<button class="li" data-act="socio-apri" data-u="${u}">${WEB ? avP(u) : av(u)}<span class="grow"><span class="t">${esc(nm(u))}${WEB && (notificheDi(u) || {}).n ? ` <span class="campanella" title="Ha le notifiche attive" aria-label="ha le notifiche attive">${ic("bell")}</span>` : ""}${s.attivo === false ? ` <span class="pill">non attivo</span>` : ""}</span><br><span class="s">${esc(s.email || "senza mail associativa")}${WEB ? "<br>" : " · "}${WEB ? (online(u) ? `<b class="pres-t"><i class="pres riga${giocaA(u) ? " gioca" : ""}"></i>${esc(rigaPresenza(u))}</b>` : esc(rigaAccesso(u))) + (perNot ? " · " + esc(rigaNotifiche(u)) : "") : S.accessi[u] && !S.accessi[u].reset ? "entra nell'app" : S.inviti[u] && S.inviti[u].exp > Date.now() ? "codice mandato" : "<b style='color:var(--bad)'>senza accesso</b>"}</span><br><span class="chips" style="margin-top:4px">${s.ruolo ? `<span class="pill verde">${esc(RUOLI[s.ruolo].nome)}</span>` : ""}${(s.gruppi || []).map((g) => `<span class="pill">${esc(GRUPPI[g] ? GRUPPI[g].breve : g)}</span>`).join("")}</span></span>${ic("chev", "chev")}</button>`; }).join("")}</div>` : empty("Nessun socio nell'app", WEB ? "Aggiungi ognuno con la sua mail @bagaera.it: entra da bagaera.it/app con «Accedi con Google»." : "Aggiungi ognuno con la sua mail associativa e mandagli il codice di primo accesso.")}</section>`;
   } else {
     const tes = Object.values(S.tessere).filter((t) => Number(t.anno) === Number(anno)).sort((a, b) => a.numero - b.numero);
     const pag = tes.filter((t) => t.pagata);
@@ -7159,11 +7230,11 @@ function bloccoSponsorizzate() {
 /* ================= GIOCHI: la parte vera sta in un file a parte (giochi.txt) =================
    L'app resta leggera: il file dei giochi si scarica solo quando qualcuno apre la sezione, poi resta in memoria
    (e il telefono lo tiene anche senza rete). Qui c'è solo il caricatore e la pagina d'attesa. */
-const GIOCHI_V = "8a896da81e";
+const GIOCHI_V = "4e3ca7c426";
 const GIOCHI = { stato: null, err: "" }; /* null · carico · ok · errore */
 function caricaGiochi() {
   if (GIOCHI.stato) return; /* già scaricato, in arrivo o andato male (si riprova solo col pulsante) */
-  GIOCHI.stato = "carico"; GIOCHI.err = "";
+  GIOCHI.stato = "carico"; GIOCHI.err = ""; ls.set("bagaera-giochi-usati", "1");
   const testo = window.__giochiCarica ? window.__giochiCarica() : fetch("giochi.txt?v=" + GIOCHI_V).then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); });
   Promise.resolve(testo).then((t) => new Promise((ok, ko) => {
     const s = document.createElement("script"), u = URL.createObjectURL(new Blob([t], { type: "text/javascript" }));
@@ -7180,6 +7251,17 @@ route("giochi", () => {
   return `<div class="wrap"><div class="pagehead"><div class="stack"><span class="eyebrow">Per staccare un attimo</span><h1>Giochi</h1></div></div>
     ${GIOCHI.stato === "errore" ? `<div class="notice bad">Non riesco a scaricare i giochi${S.offline || !navigator.onLine ? ": sei senza rete" : ""}. <button class="btn sm" data-act="giochi-riprova">Riprova</button></div>` : `<div class="loading">${omini()}<p class="eyebrow">Arrivano i giochi…</p></div>`}</div>`;
 });
+/* giochi anche senza rete (29/11): il telefono tiene il file dei giochi (sw.js). Per chi su questo telefono ha già aperto
+   i Giochi, appena c'è una versione nuova la scarico in sottofondo (una volta sola), così è pronta anche se poi la rete non c'è. */
+function preparaGiochi() {
+  if (!WEB || !navigator.onLine || !ls.get("bagaera-giochi-usati") || GIOCHI.stato || !window.caches || !(navigator.serviceWorker && navigator.serviceWorker.controller)) return;
+  caches.match("giochi.txt?v=" + GIOCHI_V).then((x) => { if (!x) return fetch("giochi.txt?v=" + GIOCHI_V, { priority: "low" }).then((r) => r.ok && r.blob()); }).catch(() => {});
+}
+setTimeout(preparaGiochi, 12000);
+window.addEventListener("online", () => setTimeout(preparaGiochi, 3000));
+/* rete che va e viene: nei Giochi lo dico */
+const avvisoRete = () => (WEB && !navigator.onLine ? `<div class="notice gx-offline"><span><b>Sei senza rete:</b> puoi giocare lo stesso. I punteggi restano sul telefono e vanno in classifica appena torna la connessione.</span></div>` : "");
+for (const ev of ["online", "offline"]) window.addEventListener(ev, () => { if (S.route && S.route.name === "giochi") render(); });
 
 /* ================= STRUMENTI E BARRA IN BASSO: ognuno li sistema come gli servono ================= */
 const SEZIONI = { calendario: { h: "calendario", l: "Calendario", i: "cal" }, strumenti: { h: "strumenti", l: "Strumenti", i: "tools" }, gruppi: { h: "gruppi", l: "Gruppi", i: "people" }, mison: { h: "mison", l: "Mi son", i: "user" } };
@@ -7285,6 +7367,8 @@ const TIPI_NOTIFICA = [
   ["lavoro", "Cose da fare", "compiti affidati a te, post da pubblicare e nuove open call"],
   ["verbali", "Verbali delle assemblee", "quando ne esce uno nuovo"],
   ["giochi", "Giochi", "la parola nuova di Wordy, ogni sera alle 20"],
+  ["partita", "Una partita al giorno", "stacca 5 minuti: l'invito a giocare al gioco più giocato della settimana (non arriva se quel giorno hai già giocato)"],
+  ["classifiche", "Classifiche dei giochi", "quando qualcuno ti supera, nei giochi dove hai acceso gli avvisi"],
 ];
 /* essenziali: non si spengono (arrivano a chiunque abbia le notifiche attive); lo script non guarda le scelte per il tipo «essenziale» */
 const ESSENZIALI = [["Ci sei?", "ogni sera alle 18 finché non rispondi a un'assemblea, un evento o un incontro (e il giorno stesso qualche ora prima)"]];
@@ -7395,6 +7479,17 @@ function cosaPerRuolo(u = ME()) {
   if (isCouncil(u) && !x.length) x.push("cose da fare per il consiglio");
   return x;
 }
+/* «Una partita al giorno» (29/11): a che ora (la manda lo script, dentro l'orario di ogni ora: 13, 17 o 21; di base le 17) */
+const ORE_PARTITA = [[13, "13:00", "pausa pranzo"], [17, "17:00", "pomeriggio"], [21, "21:00", "dopo cena"]];
+function oraPartita() {
+  const h = Number((mioPush && mioPush.partitaOra) || 17);
+  return `<div class="li partita-ora"><span class="grow"><span class="s">A che ora</span></span><div class="seg" role="group" aria-label="A che ora l'invito a giocare">${ORE_PARTITA.map(([v, l, s]) => `<button data-act="push-partita-ora" data-h="${v}" aria-pressed="${h === v}" title="${s}">${l}</button>`).join("")}</div></div>`;
+}
+ACT["push-partita-ora"] = async (el) => {
+  const h = Number(el.dataset.h); if (!ORE_PARTITA.some(([v]) => v === h)) return;
+  mioPush = { ...(mioPush || {}), partitaOra: h }; render(true);
+  await wUpd("pushtoken/" + mioId(), { partitaOra: h }, { quiet: true }).then(() => toast(`Invito a giocare alle ${h}.`)).catch(() => toast("Non salvato: riprova."));
+};
 /* il riquadro in Mi son */
 function bloccoNotifiche() {
   if (!WEB) return "";
@@ -7410,7 +7505,7 @@ function bloccoNotifiche() {
   return `<section class="panel" id="notifichePush"><div class="ph"><h3>Notifiche sul telefono</h3>${st === "attive" ? `<span class="pill ok">attive</span>` : ""}</div><div class="pb stack s">
     <p class="small">${testo}</p>
     ${st === "spente" ? `<div class="btns"><button class="btn pri" data-act="push-attiva">${ic("bell")}Attiva le notifiche</button></div>` : st === "home" ? `<div class="btns"><button class="btn" data-act="push-attiva">Come si fa</button></div>` : ""}
-    ${st === "attive" ? `<div class="list ptipi">${ESSENZIALI.map(([l, s]) => `<div class="li essenziale"><span class="grow"><span class="t">${esc(l)}</span><br><span class="s">${esc(s)}</span></span><span class="pill">sempre</span></div>`).join("")}${TIPI_NOTIFICA.filter(([k]) => k !== "ruolo" || cosaPerRuolo().length).map(([k, l, s]) => [k, l, k === "ruolo" ? cosaPerRuolo().join(", ") : s]).map(([k, l, s]) => `<label class="li"><span class="grow"><span class="t">${esc(l)}</span><br><span class="s">${esc(s)}</span></span><input type="checkbox" class="sw" data-act="push-tipo" data-k="${k}" ${no[k] ? "" : "checked"} aria-label="${esc(l)}"></label>`).join("")}</div>
+    ${st === "attive" ? `<div class="list ptipi">${ESSENZIALI.map(([l, s]) => `<div class="li essenziale"><span class="grow"><span class="t">${esc(l)}</span><br><span class="s">${esc(s)}</span></span><span class="pill">sempre</span></div>`).join("")}${TIPI_NOTIFICA.filter(([k]) => k !== "ruolo" || cosaPerRuolo().length).map(([k, l, s]) => [k, l, k === "ruolo" ? cosaPerRuolo().join(", ") : s]).map(([k, l, s]) => `<label class="li"><span class="grow"><span class="t">${esc(l)}</span><br><span class="s">${esc(s)}</span></span><input type="checkbox" class="sw" data-act="push-tipo" data-k="${k}" ${no[k] ? "" : "checked"} aria-label="${esc(l)}"></label>${k === "partita" && !no.partita ? oraPartita() : ""}`).join("")}</div>
       <p class="small muted">Quelle segnate «sempre» sono essenziali: arrivano a tutti quelli che hanno le notifiche attive.</p>
       <div class="btns"><button class="btn sm" data-act="push-prova">Mandami una prova</button><button class="btn sm ghost" data-act="push-spegni">Spegni su questo telefono</button></div>` : ""}
   </div></section>`;
@@ -7456,6 +7551,101 @@ function notificaEsito(uid, id, e, nota = "") {
   const t = { approvato: "Rimborso approvato", rimborsato: "Rimborso pagato", rifiutato: "Rimborso non approvato" }[e.stato];
   if (t) notifica([uid], t, e.stato === "rifiutato" && e.esito.nota ? `${cosa} · ${e.esito.nota}` : nota ? `${cosa} · ${nota}` : cosa, "#anticipi", "soldi");
 }
+
+/* ================= CHI È ONLINE (29/11, solo sito) =================
+   «Mostra anche se è online in quel momento e, se sta facendo qualche gioco, a cosa sta giocando».
+   Ognuno scrive la sua presenza in «presenza/<id>» = { at, gioco, off, nascosto }:
+   - at: l'ultimo segnale (ogni 3 minuti mentre l'app è aperta e in primo piano, e subito quando apre o chiude un gioco);
+   - gioco: la chiave del gioco aperto (beertower, faro…) o null;
+   - off: true quando mette l'app in sottofondo o la chiude (così sparisce subito, senza aspettare);
+   - nascosto: true per chi in Mi son ha spento «Fai vedere quando sei online» (allora non scrive più niente).
+   La leggono tutti i soci (regola «presenza»). Online = segnale da meno di 4 minuti e mezzo, non off e non nascosto.
+   La collezione si ascolta solo nelle pagine che la mostrano (Giochi e Soci e tessere), per non consumare letture. */
+const PRES_OGNI = 3 * 60e3, PRES_VALE = 4.5 * 60e3;
+const NOMI_GIOCHI = { wordy: "Wordy", cruciverba: "Cruciverba", impact: "Bagaera Impact", opere: "Bagaera Kong", trenino: "Trenino", paletto: "Paletto Bagaera", beertower: "Beer Tower", faro: "Fem Fest Fall", palloncini: "Palloncini", memory: "Memory" };
+S.presenza = S.presenza || {};
+let presUnsub = null, presUltima = 0, presGioco = null, presFuoriDa = 0;
+const presId = () => (typeof mioId === "function" ? mioId() : ME());
+const presAttiva = () => WEB && !!ME() && !S.adminMode && !!S.db;
+const presNascosto = () => !!(S.presenza[presId()] || {}).nascosto;
+/* io mando il segnale (se non mi sono nascosto e l'app è davanti) */
+/* la mia presenza com'è salvata (serve a sapere se mi sono nascosto, anche fuori dalle pagine che ascoltano) */
+let presMio = null;
+function caricaMio() {
+  if (!presMio) presMio = S.db.doc("presenza/" + presId()).get().then((d) => { if (d.exists && !S.presenza[presId()]) S.presenza[presId()] = d.data(); }).catch(() => {});
+  return presMio;
+}
+function battito(forza) {
+  if (!presAttiva() || document.hidden) return;
+  const ora = Date.now(); if (!forza && ora - presUltima < PRES_OGNI) return;
+  presUltima = ora;
+  caricaMio().then(() => {
+    if (presNascosto() || document.hidden) return;
+    const d = { at: Date.now(), gioco: presGioco || null, off: false };
+    S.presenza[presId()] = { ...(S.presenza[presId()] || {}), ...d };
+    wSet("presenza/" + presId(), d, { quiet: true }).catch(() => {});
+  });
+}
+function presenzaVia() {
+  if (!presAttiva() || presNascosto() || !presUltima) return;
+  presUltima = 0;
+  wSet("presenza/" + presId(), { at: Date.now(), gioco: null, off: true }, { quiet: true }).catch(() => {});
+}
+/* aperto o chiuso un gioco (lo chiama giochi.js) */
+function presenzaGioco(g) { presGioco = g || null; battito(true); }
+document.addEventListener("visibilitychange", () => { if (document.hidden) presenzaVia(); else battito(true); });
+window.addEventListener("pagehide", presenzaVia);
+setTimeout(() => battito(true), 4000);
+setInterval(() => {
+  battito(false);
+  /* nelle pagine che la mostrano, ridisegno ogni tanto (chi non manda più segnali deve sparire); fuori, smetto di ascoltare */
+  const qui = ["giochi", "soci"].includes(S.route && S.route.name);
+  if (qui) { presFuoriDa = 0; if (presUnsub && !(typeof OV !== "undefined" && OV && OV.g)) scheduleRender(); }
+  else if (presUnsub) { presFuoriDa = presFuoriDa || Date.now(); if (Date.now() - presFuoriDa > 60e3) { presUnsub(); presUnsub = null; } }
+}, 30e3);
+/* le pagine che la mostrano chiamano questa: comincio ad ascoltare (una volta) e mando il mio segnale */
+function ascoltaPresenza() {
+  if (!presAttiva()) return;
+  battito(false);
+  if (presUnsub) return;
+  presUnsub = S.db.collection("presenza").onSnapshot((snap) => {
+    const m = {}; snap.docs.forEach((d) => { m[d.id] = d.data(); });
+    const prima = JSON.stringify(statoPresenze(S.presenza)), mio = S.presenza[presId()];
+    S.presenza = m; if (!m[presId()] && mio) S.presenza[presId()] = mio;
+    if (JSON.stringify(statoPresenze(m)) !== prima) scheduleRender();
+  }, (e) => console.warn("presenza", e));
+}
+function statoPresenze(m) { const o = {}; for (const u of Object.keys(m || {})) { const p = m[u]; if (p && !p.off && !p.nascosto && Date.now() - (Number(p.at) || 0) < PRES_VALE) o[u] = p.gioco || 1; } return o; }
+/* online adesso? e a cosa gioca? */
+function online(u) { const p = S.presenza[u]; return !!(p && !p.off && !p.nascosto && Date.now() - (Number(p.at) || 0) < PRES_VALE); }
+const giocaA = (u) => (online(u) ? S.presenza[u].gioco || null : null);
+/* chi sta giocando a g adesso (io escluso) */
+const stannoGiocando = (g) => Object.keys(S.presenza).filter((u) => u !== presId() && giocaA(u) === g && (S.soci[u] || {}).attivo !== false);
+/* il pallino verde sull'omino: fisso se è online, lampeggiante se sta giocando (a g, se è dato; a qualcosa, se no) */
+function pallino(u, g) {
+  if (!online(u)) return "";
+  const gi = giocaA(u), lamp = gi && (!g || gi === g);
+  const t = gi ? `Sta giocando a ${NOMI_GIOCHI[gi] || "un gioco"}` : "Online adesso";
+  return `<i class="pres${lamp ? " gioca" : ""}" title="${esc(t)}" aria-label="${esc(t)}"></i>`;
+}
+const avP = (u, g) => `<span class="avp">${av(u)}${pallino(u, g)}</span>`;
+/* la riga per la pagina dei soci: «Online adesso · sta giocando a Beer Tower» */
+function rigaPresenza(u) { if (!online(u)) return ""; const gi = giocaA(u); return "Online adesso" + (gi ? ` · sta giocando a ${NOMI_GIOCHI[gi] || "un gioco"}` : ""); }
+/* Mi son: farsi vedere o no */
+function bloccoPresenza() {
+  if (!presAttiva()) return "";
+  if (!presMio) caricaMio().then(() => scheduleRender());
+  const vis = !presNascosto();
+  return `<section class="panel" id="presenzaMia"><div class="ph"><h3>Online</h3></div><div class="pb stack s">
+    <label class="li" style="padding:0"><span class="grow"><span class="t">Fai vedere quando sei online</span><br><span class="s">Gli altri soci vedono un pallino verde sul tuo omino quando hai l'app aperta, e a cosa stai giocando nei Giochi.</span></span><input type="checkbox" class="sw" data-act="pres-vis" ${vis ? "checked" : ""} aria-label="Fai vedere quando sei online"></label></div></section>`;
+}
+ACT["pres-vis"] = (el) => {
+  const vis = presNascosto(), id = presId();   /* se ero nascosto mi faccio vedere, e viceversa */
+  const d = vis ? { at: Date.now(), gioco: presGioco || null, off: false, nascosto: false } : { at: 0, gioco: null, off: true, nascosto: true };
+  S.presenza[id] = d; presUltima = vis ? Date.now() : 0;
+  wSet("presenza/" + id, d, { quiet: true }).then(() => toast(vis ? "Ora gli altri vedono quando sei online." : "Non fai più vedere quando sei online.")).catch(() => toast("Non salvato: riprova."));
+  render(true);
+};
 
 /* ================= COMPITI: il consiglio assegna cose da fare ai soci ================= */
 /* compiti/<id> = { testo, a, entro, stato: aperto | fatto | approvato, creato, creatoDa, fattoAt, nota, approvatoDa, approvatoAt, rimando, ricordi } */
@@ -7776,7 +7966,14 @@ async function entraConGoogle(u) {
   if (ADMIN_EMAILS.includes(email)) { S.adminMode = true; S.me = { id: null, name: "", email }; }
   else {
     const id = slugEmail(email);
-    let snap = null; try { snap = await S.db.doc("soci/" + id).get(); } catch (e) { snap = null; }
+    let snap = null, err = null; try { snap = await S.db.doc("soci/" + id).get(); } catch (e) { snap = null; err = e; }
+    /* senza rete (29/11): se il server non risponde provo la copia sul telefono; se non c'è nemmeno quella non dico
+       «non sei nell'elenco» (prima succedeva), ma aspetto la rete e riprovo da solo */
+    const senzaRete = (err && (err.code === "unavailable" || !navigator.onLine)) || (!err && snap && !snap.exists && snap.metadata && snap.metadata.fromCache && !navigator.onLine);
+    if (senzaRete) {
+      try { const c = await fsdb.doc("soci/" + id).get({ source: "cache" }); if (c && c.exists) snap = c; } catch (e) {}
+      if (!snap || !snap.exists) { S.ui.loginStato = "rete"; S.me = { id: null, name: "", email }; render(true); window.addEventListener("online", () => entraConGoogle(firebase.auth().currentUser), { once: true }); return; }
+    }
     const s = snap && snap.exists ? snap.data() : null;
     if (!s) { S.ui.loginStato = "nuovo"; S.me = { id: null, name: "", email }; render(true); avviaRichiesta(id); return; }
     if (s.attivo === false) { S.ui.loginStato = "fuori"; S.me = { id: null, name: "", email }; render(true); return; }
@@ -7826,6 +8023,7 @@ function vLogin() {
           <p class="err" ${err ? "" : "hidden"}>${esc(err || "")}</p><button class="btn pri block">Chiedi di entrare</button></form>`}
       <button class="btn sm ghost" data-act="esci" style="align-self:flex-start">Usa un altro account</button></div>`;
   }
+  if (st === "rete") return `<div class="wrap" style="max-width:560px">${testa("Sei senza rete")}<p>Su questo telefono l'app non ha ancora i tuoi dati: per entrare serve la connessione. Appena torna, si apre da sola.</p><button class="btn" data-act="login-riprova">Riprova</button></div>`;
   if (st === "fuori") return `<div class="wrap" style="max-width:560px">${testa("Account non attivo")}<p>Il tuo account è stato disattivato: parlane con il segretario.</p><button class="btn" data-act="esci">Esci</button></div>`;
   return `<div class="wrap" style="max-width:560px">${testa("Entra con il tuo account di Bagaera")}
     <button class="btn pri block gbtn" data-act="login-google"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>Accedi con Google</button>
@@ -7838,6 +8036,7 @@ FORMS["login-richiesta"] = async (f) => {
   wSet("notifiche/" + genId("nt"), { a: "ruolo:segretario", titolo: "Chiede di entrare nell'app", testo: `${nome} · ${S.me.email}`.slice(0, 180), link: "#soci", tipo: "ruolo", da: slugEmail(S.me.email), at: Date.now(), stato: "nuova" }, { quiet: true }).catch(() => {});
   toast("Richiesta inviata al segretario.");
 };
+ACT["login-riprova"] = () => { const u = firebase.auth().currentUser; if (u) entraConGoogle(u); else render(true); };
 
 /* ================= avvisi e avvio ================= */
 route("avvisi", () => {
