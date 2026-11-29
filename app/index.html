@@ -219,7 +219,8 @@ a.li:hover, button.li:hover { background: var(--bg-2); }
 .pres.riga.gioca { animation-name: presPulsaIn; }
 @keyframes presPulsaIn { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
 .pres-t { color: #1f9a37; font-weight: 600; }
-@media (prefers-color-scheme: dark) { .pres-t { color: #5fd877; } }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pres-t { color: #5fd877; } }
+:root[data-theme="dark"] .pres-t { color: #5fd877; }
 .swatches { display: flex; flex-wrap: wrap; gap: 10px; }
 .sw { position: relative; cursor: pointer; }
 .sw input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
@@ -966,7 +967,7 @@ input[type="checkbox"], input[type="radio"], progress { accent-color: var(--verd
 /* tessera a colori: ogni anno il suo */
 .tessera { background: radial-gradient(120% 140% at 0% 0%, var(--t1, #3db842) 0%, color-mix(in srgb, var(--t1, #3db842) 55%, var(--t2, #17631c)) 40%, var(--t2, #17631c) 100%); color: var(--tink, #fff); }
 .tessera .tw { fill: currentColor; }
-.tessera .tanno { background: color-mix(in srgb, var(--t2, #17631c) 55%, rgba(0,0,0,.25)); color: #fff; }
+.tessera .tanno { background: color-mix(in srgb, var(--tink, #0b0c0b) 13%, transparent); color: var(--tink, #0b0c0b); } /* 29/11: era bianco anche sulla tessera gialla, illeggibile */
 .tstorico { gap: 10px; padding-bottom: 4px; }
 .tmini, .tprev { position: relative; overflow: hidden; isolation: isolate; background: linear-gradient(135deg, var(--t1), var(--t2)); color: var(--tink); --pat-op: .2; --pat-w: 38px; --pat-h: 23px; }
 .tmini::before, .tprev::before { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: var(--pat-col); opacity: var(--pat-op, .2); -webkit-mask: var(--pat) 0 0 / 38px 23px repeat; mask: var(--pat) 0 0 / 38px 23px repeat; }
@@ -3967,12 +3968,18 @@ function testoProblemi() {
   const dove = `${navigator.userAgent} · ${matchMedia("(display-mode: standalone)").matches ? "dall'icona" : "dal browser"} · ${innerWidth}×${innerHeight} · versione ${typeof GIOCHI_V !== "undefined" ? GIOCHI_V : "?"}`;
   return [dove, ...l.map((x) => `${d(x.t)} ${x.h || "#home"} · ${x.tipo}${x.d ? " · " + x.d : ""}`)].join("\n");
 }
+const NOME_PROBLEMA = { "errore": "Errore", "errore (promessa)": "Errore", "app ferma": "App ferma", "scorrimento bloccato (pannello)": "Scorrimento sbloccato", "scorrimento bloccato (gioco)": "Scorrimento sbloccato", "scorrimento bloccato (pagina)": "Scorrimento sbloccato", "pannello sparito": "Pannello rimesso a posto", "pannello rimasto": "Pannello rimesso a posto" };
+function rigaProblema(x) {
+  const d = new Date(x.t), quando = `${pad(d.getDate())}/${pad(d.getMonth() + 1)} alle ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  const dett = x.tipo === "app ferma" ? `per ${x.d}` : /^scorrimento/.test(x.tipo) ? `era rimasto bloccato da ${x.tipo.includes("gioco") ? "un gioco" : x.tipo.includes("pagina") ? "la pagina" : "un pannello"}` : x.d;
+  return `<div class="li"><span class="grow"><span class="t">${esc(NOME_PROBLEMA[x.tipo] || x.tipo)}</span><br><span class="s">${esc(quando)}${x.h ? ` · ${esc(nomePagina(x.h) || x.h)}` : ""}${dett ? `<br>${esc(dett)}` : ""}</span></span></div>`;
+}
 function bloccoProblemi() {
   const l = problemi();
-  return `<section class="panel"><details><summary class="ph" style="cursor:pointer"><h3>Se l'app fa i capricci</h3><span class="pill">${!l.length ? "nessun intoppo" : l.length === 1 ? "1 intoppo" : l.length + " intoppi"}</span></summary>
-    <div class="pb stack s"><p class="small">Se l'app si blocca o non scorre, qui restano gli ultimi intoppi di questo telefono (errori, pagina ferma, scorrimento rimesso a posto). Copiali e mandali a chi sistema l'app: aiutano a capire cosa è successo.</p>
-    ${l.length ? `<pre class="small" style="white-space:pre-wrap;max-height:220px;overflow:auto;margin:0">${esc(l.slice(-12).reverse().map((x) => `${new Date(x.t).toLocaleString("it-IT", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })} · ${x.tipo}${x.d ? " · " + x.d : ""}`).join("\n"))}</pre>` : ""}
-    <div class="btns"><button class="btn sm" data-act="problemi-copia">${ic("doc")}Copia</button>${l.length ? `<button class="btn sm ghost" data-act="problemi-svuota">Svuota</button>` : ""}</div></div></details></section>`;
+  return `<details class="panel" id="problemiMiei"><summary class="ph" style="cursor:pointer"><h3>Se l'app fa i capricci</h3><span class="pill${l.length ? " warn" : ""}">${!l.length ? "nessun intoppo" : l.length === 1 ? "1 intoppo" : l.length + " intoppi"}</span></summary>
+    <div class="pb stack s"><p class="small">Se l'app si blocca o non scorre, qui restano gli ultimi intoppi di questo telefono. Copiali e mandali a chi sistema l'app: aiutano a capire cosa è successo.</p>
+    <div class="btns"><button class="btn sm" data-act="problemi-copia">${ic("doc")}Copia</button>${l.length ? `<button class="btn sm ghost" data-act="problemi-svuota">Svuota</button>` : ""}</div></div>
+    ${l.length ? `<div class="list">${l.slice(-12).reverse().map(rigaProblema).join("")}</div>` : ""}</details>`;
 }
 ACT["problemi-copia"] = async () => { const t = testoProblemi(); try { await navigator.clipboard.writeText(t); toast("Copiato: incollalo in un messaggio."); } catch (e) { toast("Da qui non riesco a copiare."); } };
 ACT["problemi-svuota"] = () => { try { localStorage.removeItem(REG_KEY); } catch (e) {} render(true); toast("Registro svuotato."); };
@@ -7230,7 +7237,7 @@ function bloccoSponsorizzate() {
 /* ================= GIOCHI: la parte vera sta in un file a parte (giochi.txt) =================
    L'app resta leggera: il file dei giochi si scarica solo quando qualcuno apre la sezione, poi resta in memoria
    (e il telefono lo tiene anche senza rete). Qui c'è solo il caricatore e la pagina d'attesa. */
-const GIOCHI_V = "4e3ca7c426";
+const GIOCHI_V = "cc8d136c25";
 const GIOCHI = { stato: null, err: "" }; /* null · carico · ok · errore */
 function caricaGiochi() {
   if (GIOCHI.stato) return; /* già scaricato, in arrivo o andato male (si riprova solo col pulsante) */
