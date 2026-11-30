@@ -7486,14 +7486,17 @@ function cosaPerRuolo(u = ME()) {
   if (isCouncil(u) && !x.length) x.push("cose da fare per il consiglio");
   return x;
 }
-/* «Una partita al giorno» (29/11): a che ora (la manda lo script, dentro l'orario di ogni ora: 13, 17 o 21; di base le 17) */
-const ORE_PARTITA = [[13, "13:00", "pausa pranzo"], [17, "17:00", "pomeriggio"], [21, "21:00", "dopo cena"]];
+/* «Una partita al giorno» (29/11; dal 30/11 ogni ora dalle 8 alle 22, prima solo 13, 17 o 21): a che ora. La manda lo script
+   dentro l'orario di ogni ora (promemoriaOggi gira una volta all'ora, dalle 8 alle 23): «alle 9» vuol dire tra le 9 e le 10. Di base le 17. */
+const ORE_PARTITA = Array.from({ length: 15 }, (_, i) => i + 8);
+const NOTE_ORA = { 8: "colazione", 13: "pausa pranzo", 17: "pomeriggio", 21: "dopo cena" };
 function oraPartita() {
   const h = Number((mioPush && mioPush.partitaOra) || 17);
-  return `<div class="li partita-ora"><span class="grow"><span class="s">A che ora</span></span><div class="seg" role="group" aria-label="A che ora l'invito a giocare">${ORE_PARTITA.map(([v, l, s]) => `<button data-act="push-partita-ora" data-h="${v}" aria-pressed="${h === v}" title="${s}">${l}</button>`).join("")}</div></div>`;
+  return `<div class="li partita-ora"><span class="grow"><span class="s">A che ora</span></span><select class="in" data-ora-partita aria-label="A che ora l'invito a giocare" style="width:auto;min-width:150px">${ORE_PARTITA.map((v) => `<option value="${v}"${h === v ? " selected" : ""}>${v}:00${NOTE_ORA[v] ? " · " + NOTE_ORA[v] : ""}</option>`).join("")}</select></div>`;
 }
+document.addEventListener("change", (e) => { const el = e.target; if (el && el.matches && el.matches("select[data-ora-partita]")) ACT["push-partita-ora"]({ dataset: { h: el.value } }); });
 ACT["push-partita-ora"] = async (el) => {
-  const h = Number(el.dataset.h); if (!ORE_PARTITA.some(([v]) => v === h)) return;
+  const h = Number(el.dataset.h); if (!ORE_PARTITA.includes(h)) return;
   mioPush = { ...(mioPush || {}), partitaOra: h }; render(true);
   await wUpd("pushtoken/" + mioId(), { partitaOra: h }, { quiet: true }).then(() => toast(`Invito a giocare alle ${h}.`)).catch(() => toast("Non salvato: riprova."));
 };
