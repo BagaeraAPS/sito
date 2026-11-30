@@ -7251,7 +7251,7 @@ function bloccoSponsorizzate() {
 /* ================= GIOCHI: la parte vera sta in un file a parte (giochi.txt) =================
    L'app resta leggera: il file dei giochi si scarica solo quando qualcuno apre la sezione, poi resta in memoria
    (e il telefono lo tiene anche senza rete). Qui c'è solo il caricatore e la pagina d'attesa. */
-const GIOCHI_V = "cc8d136c25";
+const GIOCHI_V = "1edf81417c";
 const GIOCHI = { stato: null, err: "" }; /* null · carico · ok · errore */
 function caricaGiochi() {
   if (GIOCHI.stato) return; /* già scaricato, in arrivo o andato male (si riprova solo col pulsante) */
@@ -7677,12 +7677,20 @@ ACT["pres-vis"] = (el) => {
      { id: "AAAA-MM-GG" (o "AAAA-MM-GG-2" se nello stesso giorno ne esce un'altra), data, titolo, punti: [{ ic, t, d, consiglio? }] }.
      Testi brevi, nel tono dell'app. `consiglio: true` = punto che vede solo il consiglio (es. giochi ancora in prova).
    - Alla prima apertura dopo l'aggiornamento compare il pannello «Cosa c'è di nuovo» con le voci non ancora viste (al massimo 3,
-     la più nuova in cima). Chi non ne ha mai vista nessuna (soci nuovi, o la prima volta) vede solo l'ultima.
+     la più nuova in cima). Chi non ne ha mai vista nessuna (soci nuovi, o la prima volta) vede quelle delle ultime due
+     settimane (al massimo 3) o, se non ce ne sono, solo l'ultima.
    - Chiuso il pannello (Ho capito, X, fuori, Esc, «Tutte le novità») la voce è vista: prefs/<id>.novitaVista (vale su tutti
      i suoi dispositivi) e localStorage bagaera-novita-vista (per non aspettare i dati all'avvio).
    - Non compare: nella cassa a tutto schermo, durante un gioco, sopra un altro pannello o sopra la sorpresa notturna (riprova dopo).
    - Tutte le voci restano nella pagina #novita (Mi son → Novità dell'app). */
 const NOVITA = [
+  {
+    id: "2026-11-30-2", data: "30 novembre 2026", titolo: "Record e classifiche da sbloccare",
+    punti: [
+      { ic: "star", t: "Record di Wordy e del Cruciverba", d: "Nuova classifica «Record»: per ognuno il suo miglior risultato di sempre. In Wordy conta la parola trovata con meno tentativi (a pari tentativi, in meno tempo), nel Cruciverba il tempo più basso." },
+      { ic: "lock", t: "Prima giochi, poi sbirci", d: "Le classifiche di oggi e della settimana si sbloccano dopo che hai giocato: in Wordy finita la parola di oggi, nel Cruciverba finito lo schema, negli altri giochi dopo una partita in settimana. «Sempre» e «Record» restano sempre aperte." },
+    ],
+  },
   {
     id: "2026-11-30", data: "30 novembre 2026", titolo: "Chi è online, giochi preferiti e giochi anche senza rete",
     punti: [
@@ -7701,7 +7709,9 @@ function novitaVistaUltima() { const a = String((S.prefs && S.prefs.novitaVista)
 function novitaDaVedere() {
   const tutte = novitaVisibili(), v = novitaVistaUltima();
   if (!tutte.length) return [];
-  return v ? tutte.filter((n) => n.id > v).slice(0, 3) : [tutte[0]];
+  if (v) return tutte.filter((n) => n.id > v).slice(0, 3);
+  const da = addDays(oggi(), -14), recenti = tutte.filter((n) => n.id.slice(0, 10) >= da);
+  return recenti.length ? recenti.slice(0, 3) : [tutte[0]];
 }
 function segnaNovitaViste() {
   const ultima = (NOVITA[0] || {}).id; if (!ultima) return;
