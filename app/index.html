@@ -7417,7 +7417,7 @@ function bloccoSponsorizzate() {
 /* ================= GIOCHI: la parte vera sta in un file a parte (giochi.txt) =================
    L'app resta leggera: il file dei giochi si scarica solo quando qualcuno apre la sezione, poi resta in memoria
    (e il telefono lo tiene anche senza rete). Qui c'è solo il caricatore e la pagina d'attesa. */
-const GIOCHI_V = "1f1759596b";
+const GIOCHI_V = "8427083d84";
 const GIOCHI = { stato: null, err: "" }; /* null · carico · ok · errore */
 function caricaGiochi() {
   if (GIOCHI.stato) return; /* già scaricato, in arrivo o andato male (si riprova solo col pulsante) */
@@ -7850,6 +7850,12 @@ ACT["pres-vis"] = (el) => {
    - Non compare: nella cassa a tutto schermo, durante un gioco, sopra un altro pannello o sopra la sorpresa notturna (riprova dopo).
    - Tutte le voci restano nella pagina #novita (Mi son → Novità dell'app). */
 const NOVITA = [
+  {
+    id: "2026-12-01-3", data: "1 dicembre 2026", titolo: "Fem Fest Fall gira con il dito",
+    punti: [
+      { ic: "joy", t: "Fem Fest Fall (in prova)", d: "Ora la torre gira dalla parte del dito: trascini a destra e la parte davanti va a destra (prima girava al contrario). Lo stesso con le frecce sul computer.", consiglio: true },
+    ],
+  },
   {
     id: "2026-12-01-2", data: "1 dicembre 2026", titolo: "Ritocchi in giro per l'app",
     punti: [

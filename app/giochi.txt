@@ -2510,8 +2510,8 @@ function faroApri(box) {
   /* ---------- movimento ---------- */
   function passo(dt) {
     st.t += dt; st.ft += dt;
-    if (st.tasti.sx) { st.rot -= 3.6 * dt; st.via = true; }
-    if (st.tasti.dx) { st.rot += 3.6 * dt; st.via = true; }
+    if (st.tasti.sx) { st.rot += 3.6 * dt; st.via = true; }   /* ← porta la faccia davanti a sinistra, → a destra (come il dito) */
+    if (st.tasti.dx) { st.rot -= 3.6 * dt; st.via = true; }
     for (const d of st.dischi) { if (d.spin) d.a += d.spin * dt; for (const m of d.macchie) m.v -= dt; d.macchie = d.macchie.filter((m) => m.v > 0); }
     const b = st.b;
     if (st.fase === "gioco") {
@@ -3155,7 +3155,9 @@ function faroApri(box) {
   const sposta = (d, x, t) => {   /* d = il dito (x, t, v), x e t del nuovo punto */
     const dx = x - d.x, dts = Math.max(4, t - d.t) / 1000; d.x = x; d.t = t;
     d.v = d.v * 0.55 + (Math.abs(dx) / dts) * 0.45;
-    st.rot += (dx / Math.max(260, W)) * Math.PI * 2 * 0.95 * sens(d.v); if (Math.abs(dx) > 0) st.via = true;
+    /* 1/12 sera («se sposto il dito a destra gira a sinistra»): la faccia davanti è ad angolo π/2 e x = cos(angolo), quindi per
+       portarla a destra st.rot deve calare. Prima cresceva: il faro girava al contrario del dito. */
+    st.rot -= (dx / Math.max(260, W)) * Math.PI * 2 * 0.95 * sens(d.v); if (Math.abs(dx) > 0) st.via = true;
   };
   const muovi = (e) => { if (!dito || e.pointerId !== dito.id || st.finito) return; sposta(dito, e.clientX, e.timeStamp); };
   const su = (e) => { if (dito && e.pointerId === dito.id) dito = null; };
@@ -3173,8 +3175,10 @@ function faroApri(box) {
     corri(ms, rotPerS = 0) { for (let t = 0; t < ms; t += 8) { st.rot += rotPerS * 0.008; passo(0.008); } disegna(); },
     ruota(a) { st.rot += a; st.via = true; },
     sens: (v) => sens(v),
-    /* un trascinamento finto: [[dx in px, ms dal punto prima], …]; restituisce di quanto ha girato */
-    trascina(passi) { const r0 = st.rot, d = { x: 0, t: 0, v: 0 }; for (const [dx, ms] of passi) sposta(d, d.x + dx, d.t + ms); return st.rot - r0; },
+    /* un trascinamento finto: [[dx in px, ms dal punto prima], …]; restituisce di quanto ha girato (positivo = verso destra) */
+    trascina(passi) { const r0 = st.rot, d = { x: 0, t: 0, v: 0 }; for (const [dx, ms] of passi) sposta(d, d.x + dx, d.t + ms); return r0 - st.rot; },
+    /* dove finisce sullo schermo (x rispetto al centro, in raggi) un punto del disco che adesso sta proprio davanti */
+    davanti() { const a = Math.PI / 2 - st.rot; return () => Math.cos(st.rot + a); },
     settore: (i) => settoreSotto(i),
     /* gira il faro perché sotto l'omino, al disco i, ci sia un settore del tipo voluto (0 pieno, 1 buco, 2 birra) */
     punta(i, tipo) { const d = st.dischi[i], k = d.s.findIndex((v) => v === tipo); if (k < 0) return false; st.rot = Math.PI / 2 - d.a - (k + 0.5) * FA_SETT; st.via = true; return true; },
