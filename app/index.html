@@ -7417,7 +7417,7 @@ function bloccoSponsorizzate() {
 /* ================= GIOCHI: la parte vera sta in un file a parte (giochi.txt) =================
    L'app resta leggera: il file dei giochi si scarica solo quando qualcuno apre la sezione, poi resta in memoria
    (e il telefono lo tiene anche senza rete). Qui c'è solo il caricatore e la pagina d'attesa. */
-const GIOCHI_V = "8427083d84";
+const GIOCHI_V = "a490916129";
 const GIOCHI = { stato: null, err: "" }; /* null · carico · ok · errore */
 function caricaGiochi() {
   if (GIOCHI.stato) return; /* già scaricato, in arrivo o andato male (si riprova solo col pulsante) */
@@ -7851,9 +7851,18 @@ ACT["pres-vis"] = (el) => {
    - Tutte le voci restano nella pagina #novita (Mi son → Novità dell'app). */
 const NOVITA = [
   {
-    id: "2026-12-01-3", data: "1 dicembre 2026", titolo: "Fem Fest Fall gira con il dito",
+    id: "2026-12-02", data: "2 dicembre 2026", titolo: "Scegli come giocare",
     punti: [
-      { ic: "joy", t: "Fem Fest Fall (in prova)", d: "Ora la torre gira dalla parte del dito: trascini a destra e la parte davanti va a destra (prima girava al contrario). Lo stesso con le frecce sul computer.", consiglio: true },
+      { ic: "joy", t: "Fem Fest Fall: scegli il verso", d: "Prima di cominciare, col pulsante in alto a sinistra scegli se la torre gira come il dito o al contrario. E niente più birra proprio sotto un buco: da lì non si scappava." },
+      { ic: "joy", t: "Beer Tower: bionde o miste", d: "Prima della prima spillata scegli «Solo bionde» o «Miste»: ogni tanto ti tocca una rossa o una scura. Cambia solo il colore, i punti restano gli stessi." },
+      { ic: "bell", t: "Silenzio a distanza", d: "In fondo a Giochi il consiglio può permettere a un socio di togliere l'audio ai giochi di un altro, dal suo telefono. Chi viene silenziato lo vede sempre e può revocare il permesso.", consiglio: true },
+    ],
+  },
+  {
+    id: "2026-12-01-3", data: "1 dicembre 2026", titolo: "Nuovo gioco: Fem Fest Fall",
+    punti: [
+      { ic: "joy", t: "Fem Fest Fall", d: "Porta giù il tuo omino dal Faro del Lido, dal Totem, dal Candy stick e dagli schiaccianoci: trascina il dito e la torre gira, l'omino scende dai buchi. Occhio alla birra rovesciata! Tre piani di fila senza toccare e prende fuoco: spacca tutto, birra compresa. Lo trovi in Giochi → Arcade." },
+      { ic: "check", t: "Gira dalla parte del dito", d: "Nella versione di prova la torre girava al contrario: ora trascini a destra e va a destra, anche con le frecce sul computer.", consiglio: true },
     ],
   },
   {
