@@ -78,7 +78,7 @@ const GL = {
   opere: { n: "Bagaera Kong", d: "Arrampicati sulle strutture dei nostri eventi, il Faro, il Totem, il Trono a cuore, le Stelle di legno, gli Schiaccianoci e la Funivia, schivando tutto quello che rotola giù. Arrivi in cima?", voci: [["sett", "Settimana"], ["sempre", "Sempre"]] },
   paletto: { n: "Paletto Bagaera", d: "Il torneo dell'oratorio: calcio a 5 sul campo da basket, e si segna solo colpendo il palo verde del canestro. Gironi, semifinali, finale e shootout.", voci: [["sett", "Settimana"], ["shoot", "Shootout"], ["sempre", "Sempre"]] },
   beertower: { n: "Beer Tower", d: "Spilla la birra fino alla tacca e impila i bicchieri: troppo pieno, troppo vuoto o storto e la torre traballa. Quanto in alto arrivi?", voci: [["sett", "Settimana"], ["sempre", "Sempre"]] },
-  faro: { n: "Fem Fest Fall", d: "Gira il faro del Fem Fest, il totem, il candy stick e gli schiaccianoci, e fai scendere il tuo omino di disco in disco fino in fondo. Occhio alla birra rovesciata: tre dischi di fila e l'omino prende fuoco.", voci: [["sett", "Settimana"], ["sempre", "Sempre"]] },
+  faro: { n: "Fem Fest Fall", d: "Gira il faro del Fem Fest, il totem, il candy stick e gli schiaccianoci, e fai scendere il tuo omino di disco in disco fino in fondo. Occhio alla birra rovesciata: tre dischi di fila e l'omino prende fuoco, e spacca anche la birra.", voci: [["sett", "Settimana"], ["sempre", "Sempre"]] },
   palloncini: { n: "Palloncini", d: "Lancia i palloncini verso il filo delle lucine: tre dello stesso colore scoppiano, quelli rimasti senza filo volano via. Libera la piazza prima che si riempia.", voci: [["sett", "Settimana"], ["sempre", "Sempre"]] },
   memory: { n: "Memory", d: "Le foto delle nostre feste, coperte. Trova le 8 coppie con meno mosse possibile.", voci: [["sett", "Settimana"], ["sempre", "Sempre"]] },
   cruciverba: { n: "Cruciverba", d: "Uno nuovo ogni settimana, preparato dal consiglio o dal marketing. Vince chi lo finisce prima.", voci: [["questo", "Questo"], ["sempre", "Sempre"], ["record", "Record"]] },
@@ -302,7 +302,7 @@ function chiusa(g, v, msg) {
 }
 function inTesta(g, corto) {
   const v = g === "wordy" ? "oggi" : g === "cruciverba" ? "questo" : "sett";
-  if (D.pronto && bloccata(g, v)) return corto ? `${ic("lock")}<span>Gioca per vedere chi è in testa</span>` : `${ic("lock")}<span>Chi è in testa? Gioca per scoprirlo</span>`;
+  if (D.pronto && bloccata(g, v)) return corto ? `${ic("lock")}<span>Chi è in testa? Gioca!</span>` : `${ic("lock")}<span>Chi è in testa? Gioca per scoprirlo</span>`;
   const r = D.pronto ? righe(g, v)[0] : null;
   if (corto) return r ? `${ic("medal")}<span>In testa: <b>${esc(primoNome(r.u))}</b></span>` : `${ic("medal")}<span>${v === "oggi" ? "Nessuno oggi" : "Classifica vuota"}</span>`;
   return r ? `${ic("medal")}<span>In testa ${v === "oggi" ? "oggi" : v === "questo" ? "" : "questa settimana"}: <b>${esc(primoNome(r.u))}</b></span>` : `${ic("medal")}<span>${v === "oggi" ? "Ancora nessuno oggi" : "Classifica ancora vuota"}</span>`;
@@ -2267,9 +2267,12 @@ const FA_CIELI = [["#060f26", "#173a6b", "#0b2442", "#0a1830", "#f6f0d0"], ["#12
    29/11: i primi livelli sono facili e si sale piano piano («fanne qualcuno abbastanza semplice all'inizio»):
    livello 1: 10 dischi, buchi da 4 settori su 12, il buco del disco dopo a 1–3 settori (si gira poco), birra dal quarto disco
    e solo su un disco ogni tre; poi 12, 14, 16, 18 dischi e da lì 3 in più a livello (max 44); buchi da 3 dal livello 3 e da 2
-   dal 7–8; birra su quasi tutti i dischi dal livello 3, due pezzi dal 4–5, fino a 5; dischi che girano da soli dal livello 6 */
+   dal 7–8; birra su quasi tutti i dischi dal livello 3, due pezzi dal 4–5, fino a 5; dischi che girano da soli dal livello 6.
+   1/12: ogni livello 5 dischi in più (15, 17, 19, 21, 23, poi +3 a livello, max 49) e in un disco ci possono essere più buchi:
+   un secondo buco circa una volta su tre (da 2 settori; dal livello 7 a volte da 1) e dal livello 3 qualche volta un terzo;
+   tra due buchi c'è sempre almeno un settore pieno, e la birra non sta mai attaccata a un buco. */
 function faroLivello(liv, rnd = Math.random) {
-  const n = liv <= 5 ? 8 + 2 * liv : Math.min(44, 18 + 3 * (liv - 5)), dischi = [];
+  const n = liv <= 5 ? 13 + 2 * liv : Math.min(49, 23 + 3 * (liv - 5)), dischi = [];
   const largo = () => (liv <= 2 ? 4 : liv <= 4 ? 3 : liv <= 6 ? (rnd() < 0.6 ? 3 : 2) : liv <= 8 ? (rnd() < 0.35 ? 3 : 2) : 2);
   const passo = () => (liv <= 1 ? 1 + Math.floor(rnd() * 3) : liv <= 3 ? 1 + Math.floor(rnd() * 4) : liv <= 5 ? 2 + Math.floor(rnd() * 4) : 2 + Math.floor(rnd() * 5));
   const birra = (i) => {
@@ -2285,6 +2288,18 @@ function faroLivello(liv, rnd = Math.random) {
     const s = new Array(FA_N).fill(0), lg = largo();
     g0 = (g0 + passo()) % FA_N;
     for (let k = 0; k < lg; k++) s[(g0 + k) % FA_N] = 1;
+    /* altri buchi (1/12): in un punto dove il buco e i suoi due vicini sono pieni, così tra due buchi resta sempre del pieno */
+    const altri = (rnd() < (liv <= 2 ? 0.3 : 0.35) ? 1 : 0) + (liv >= 3 && rnd() < 0.1 ? 1 : 0);
+    for (let h = 0; h < altri; h++) {
+      const lh = liv >= 7 && rnd() < 0.3 ? 1 : 2;
+      for (let pr = 0; pr < 30; pr++) {
+        const a = Math.floor(rnd() * FA_N);
+        let ok = true; for (let k = -1; k <= lh; k++) if (s[(a + k + FA_N) % FA_N] !== 0) { ok = false; break; }
+        if (!ok) continue;
+        for (let k = 0; k < lh; k++) s[(a + k) % FA_N] = 1;
+        break;
+      }
+    }
     const nb = birra(i);
     let messi = 0, prove = 0;
     while (messi < nb && prove++ < 60) {
@@ -2426,7 +2441,7 @@ function faroApri(box) {
   /* ---------- partita ---------- */
   function nuovoLivello(liv) {
     const L = faroLivello(liv);
-    Object.assign(st, { liv, dischi: L.dischi, n: L.n, passati: 0, combo: 0, fuoco: false, b: { y: -0.02, vy: 0 }, cam: -0.55 * H / S, fase: "gioco", ft: 0 });
+    Object.assign(st, { liv, dischi: L.dischi, n: L.n, passati: 0, combo: 0, fuoco: false, salvo: false, b: { y: -0.02, vy: 0 }, cam: -0.55 * H / S, fase: "gioco", ft: 0 });
     if (bgC && bgLiv !== liv) preparaSfondo();
   }
   function nuova() {
@@ -2456,14 +2471,16 @@ function faroApri(box) {
       const sz = 6 + Math.random() * 12, v = 140 + Math.random() * 220;
       st.pezzi.push({ x: W / 2 + Math.cos(psi) * r, y: yw + Math.sin(psi) * r * K, vx: Math.cos(psi) * v, vy: -120 - Math.random() * 200 + Math.sin(psi) * 60, v: 1.1, s: sz, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 16, col: birra ? "#f2a20c" : Math.random() < 0.35 ? "#d33b2c" : "#f6f0e2", tri: true });
     }
-    /* il fuoco si spegne e il conto dei dischi di fila riparte: l'omino continua a cadere */
-    st.fuoco = false; st.combo = 0; st.passati = Math.max(st.passati, i + 1); st.dischiTot++;
+    /* il fuoco si spegne e il conto dei dischi di fila riparte: l'omino continua a cadere. 1/12: «quando è infuocato, se colpisce
+       la birra rompe il piano, non può morire»: dopo aver spaccato resta protetto fino al prossimo rimbalzo, così cadendo subito
+       sulla birra del disco sotto non muore (rimbalza) */
+    st.fuoco = false; st.salvo = true; st.combo = 0; st.passati = Math.max(st.passati, i + 1); st.dischiTot++;
     st.punti += 5; scritta("Spaccato! +5", yS(i) - 10, "#ffb347"); suono("rompe");
     st.scossa = 0.28; st.lampo = { col: "255,255,255", v: 0.16, d: 0.16, a: 0.22 }; st.onde.push({ y: yw, v: 0.4, d: 0.4, r: R * 0.85 });
   }
   function rimbalza(i) {
     const d = st.dischi[i];
-    st.b.y = i; st.b.vy = -FA_RIMB; st.combo = 0; st.sq = 1;
+    st.b.y = i; st.b.vy = -FA_RIMB; st.combo = 0; st.sq = 1; st.salvo = false;
     const phi = Math.PI / 2 - st.rot - d.a; d.macchie.push({ phi, v: 1.6 }); if (d.macchie.length > 6) d.macchie.shift();
     /* sbuffo di polvere ai piedi */
     for (let k = 0; k < 7; k++) { const a = Math.random() * Math.PI, v = 40 + Math.random() * 60; st.pezzi.push({ x: W / 2 + Math.cos(a) * hO() * 0.25, y: i * S + rb() * K, vx: Math.cos(a) * v * (Math.random() < 0.5 ? -1 : 1), vy: -20 - Math.random() * 40, v: 0.45, s: 4 + Math.random() * 5, col: "#fffaf0", fumo: true }); }
@@ -2509,6 +2526,7 @@ function faroApri(box) {
           const tipo = settoreSotto(i);
           if (tipo === 1) { passato(i); continue; }
           if (st.fuoco) { rompi(i); continue; }
+          if (tipo === 2 && st.salvo) { scritta("Salvo!", yS(i) - R * 0.45, "#ffb347", 0.9); rimbalza(i); ny = null; break; }
           if (tipo === 2) { muori(i); ny = null; break; }
           rimbalza(i); ny = null; break;
         }
@@ -3130,8 +3148,16 @@ function faroApri(box) {
   }
   /* ---------- comandi: trascinare in orizzontale (tutto lo schermo), frecce o A/D ---------- */
   let dito = null;
-  const giu = (e) => { if (e.target.closest(".fa-suono")) return; if (e.pointerType === "mouse" && e.button > 0) return; e.preventDefault(); audio(); dito = { id: e.pointerId, x: e.clientX }; try { wrap.setPointerCapture(e.pointerId); } catch (er) {} };
-  const muovi = (e) => { if (!dito || e.pointerId !== dito.id || st.finito) return; const dx = e.clientX - dito.x; dito.x = e.clientX; st.rot += (dx / Math.max(260, W)) * Math.PI * 2 * 0.95; if (Math.abs(dx) > 0) st.via = true; };
+  /* sensibilità (1/12: «precisa e veloce»): una larghezza di schermo = 0,95 giri come prima, moltiplicato per un fattore che
+     dipende dalla velocità del dito: 0,75 coi movimenti lenti (più facile centrare il buco), fino a 1,35 con quelli rapidi */
+  const sens = (v) => { const u = Math.min(1, Math.max(0, (v - 150) / 1250)); return 0.75 + 0.6 * u * u * (3 - 2 * u); };
+  const giu = (e) => { if (e.target.closest(".fa-suono")) return; if (e.pointerType === "mouse" && e.button > 0) return; e.preventDefault(); audio(); dito = { id: e.pointerId, x: e.clientX, t: e.timeStamp, v: 0 }; try { wrap.setPointerCapture(e.pointerId); } catch (er) {} };
+  const sposta = (d, x, t) => {   /* d = il dito (x, t, v), x e t del nuovo punto */
+    const dx = x - d.x, dts = Math.max(4, t - d.t) / 1000; d.x = x; d.t = t;
+    d.v = d.v * 0.55 + (Math.abs(dx) / dts) * 0.45;
+    st.rot += (dx / Math.max(260, W)) * Math.PI * 2 * 0.95 * sens(d.v); if (Math.abs(dx) > 0) st.via = true;
+  };
+  const muovi = (e) => { if (!dito || e.pointerId !== dito.id || st.finito) return; sposta(dito, e.clientX, e.timeStamp); };
   const su = (e) => { if (dito && e.pointerId === dito.id) dito = null; };
   wrap.addEventListener("pointerdown", giu); wrap.addEventListener("pointermove", muovi); wrap.addEventListener("pointerup", su); wrap.addEventListener("pointercancel", su);
   suonoEl.addEventListener("click", () => { suoni = !suoni; try { localStorage.setItem("bagaera-faro-suoni", suoni ? "1" : "0"); } catch (e) {} segnoSuono(); });
@@ -3146,6 +3172,9 @@ function faroApri(box) {
     /* per le prove automatiche */
     corri(ms, rotPerS = 0) { for (let t = 0; t < ms; t += 8) { st.rot += rotPerS * 0.008; passo(0.008); } disegna(); },
     ruota(a) { st.rot += a; st.via = true; },
+    sens: (v) => sens(v),
+    /* un trascinamento finto: [[dx in px, ms dal punto prima], …]; restituisce di quanto ha girato */
+    trascina(passi) { const r0 = st.rot, d = { x: 0, t: 0, v: 0 }; for (const [dx, ms] of passi) sposta(d, d.x + dx, d.t + ms); return st.rot - r0; },
     settore: (i) => settoreSotto(i),
     /* gira il faro perché sotto l'omino, al disco i, ci sia un settore del tipo voluto (0 pieno, 1 buco, 2 birra) */
     punta(i, tipo) { const d = st.dischi[i], k = d.s.findIndex((v) => v === tipo); if (k < 0) return false; st.rot = Math.PI / 2 - d.a - (k + 0.5) * FA_SETT; st.via = true; return true; },
