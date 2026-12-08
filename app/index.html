@@ -1572,7 +1572,7 @@ body.kiosk #neve, body.nv-ferma #neve, body.gx-dentro #neve, body.kiosk .nv-top 
 .nv-ov-pacco { width: clamp(38px, 11vw, 64px); height: auto; transform: scale(0); transform-origin: 50% 100%; }
 .nv-ov.fase-2 .nv-ov-pacco { animation: nv-pop .5s cubic-bezier(.3, 1.6, .5, 1) both; animation-delay: calc(var(--i) * .28s); }
 @keyframes nv-pop { from { transform: scale(0) translateY(-30px); } to { transform: scale(1); } }
-.nv-ov-babbo { position: absolute; right: 4%; bottom: 0; height: 78%; aspect-ratio: 180 / 184; transform: translateX(110vw); }
+.nv-ov-babbo { position: absolute; right: 4%; bottom: 0; height: 80%; aspect-ratio: 140 / 150; transform: translateX(110vw); }
 .nv-babbo { width: 100%; height: 100%; display: block; }
 .nv-ov.fase-1 .nv-ov-babbo { animation: nv-cammina 2.4s cubic-bezier(.25, .7, .35, 1) both; }
 .nv-ov.fase-1 .nv-babbo { animation: nv-saltella .4s ease-in-out 6 alternate; }
@@ -2112,6 +2112,7 @@ function rigaAccesso(u) {
 }
 function pronto() { return S.noRuntime || (S.loaded.soci && S.loaded.calendario && S.loaded.config && S.loaded.accessi); }
 function vCaricamento() {
+  if (S.senzaFirebase) return `<div class="loading">${omini()}<h2>Sei senza rete</h2><p>Su questo telefono manca ancora una parte dell'app: aprila una volta con la rete e da lì in poi si apre anche senza. Appena torna la connessione riparte da sola.</p><button class="btn pri" data-act="ricarica">Riprova</button></div>`;
   if (S.offline) return `<div class="loading">${omini()}<h2>Non riesco a raggiungere l'archivio</h2><p>Controlla la connessione: appena torna, l'app si aggiorna da sola.</p></div>`;
   return `<div class="loading">${omini()}<p class="eyebrow">Arrivano i Bagai…</p></div>`;
 }
@@ -2181,6 +2182,7 @@ function renderChrome() {
 /* ================= azioni ================= */
 const ACT = {};
 const FORMS = {};
+ACT.ricarica = () => location.reload();
 document.addEventListener("click", (e) => {
   const el = e.target.closest("[data-act]");
   if (!el) return;
@@ -2511,7 +2513,22 @@ function senzaClaude(testo, oggetto, dataRif) {
 }
 
 /* ---------- avvio ---------- */
+function registraSW() {
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+    /* l'app parte dalla copia salvata: quando ne arriva una nuova lo dico, e al prossimo avvio c'è comunque */
+    navigator.serviceWorker.addEventListener("message", (e) => { if (e.data && e.data.tipo === "versione-nuova") toast("C'è una versione nuova dell'app.", { label: "Aggiorna", fn: () => location.reload() }); });
+  }
+}
 function avviaWeb() {
+  registraSW();
+  /* senza rete e senza Firebase sul telefono (prima apertura, o un telefono che non l'ha ancora messo da parte): lo dico, e riprovo
+     da solo quando torna la rete (8/12: prima l'app restava ferma su «Arrivano i Bagai…») */
+  if (!window.firebase || !firebase.initializeApp) {
+    S.senzaFirebase = true; render(true);
+    window.addEventListener("online", () => location.reload(), { once: true });
+    return;
+  }
   firebase.initializeApp(window.FIREBASE_CONFIG);
   fsdb = firebase.firestore();
   try { fsdb.settings({ ignoreUndefinedProperties: true, merge: true }); } catch (e) {}
@@ -2519,11 +2536,6 @@ function avviaWeb() {
   S.db = { doc: (p) => docW(fsdb.doc(p)), collection: (p) => colW(fsdb.collection(p)) };
   S.downloads = downloadsWeb; S.mcp = mcpWeb;
   S.loaded.accessi = true;
-  if ("serviceWorker" in navigator && (location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) {
-    navigator.serviceWorker.register("sw.js").catch(() => {});
-    /* l'app parte dalla copia salvata: quando ne arriva una nuova lo dico, e al prossimo avvio c'è comunque */
-    navigator.serviceWorker.addEventListener("message", (e) => { if (e.data && e.data.tipo === "versione-nuova") toast("C'è una versione nuova dell'app.", { label: "Aggiorna", fn: () => location.reload() }); });
-  }
   try { ritornoConCodice(); } catch (e) { console.warn(e); }
   ritornoDaGoogle().catch((e) => console.warn(e)).finally(() => {
     firebase.auth().onAuthStateChanged((u) => { S.authPronto = true; entraConGoogle(u); });
@@ -7961,7 +7973,9 @@ function statoGioco(g) {
   if (u && Date.now() >= u) return "tutti";
   const st = (c.stato || {})[g];
   if (st === "sviluppo" || st === "prova" || st === "tutti") return st;
-  return GIOCHI_PROVA.includes(g) && (c.visibili || {})[g] !== true ? "prova" : "tutti";
+  /* non ancora pubblicato e senza uno stato scelto: con uno sviluppatore è suo (il consiglio lo vede quando lui lo mette in prova,
+     8/12: «gli altri non dovrebbero vederli prima»); senza sviluppatore è in prova per il consiglio, come prima */
+  return GIOCHI_PROVA.includes(g) && (c.visibili || {})[g] !== true ? (sviluppatori().length ? "sviluppo" : "prova") : "tutti";
 }
 const giocoPubblico = (g) => statoGioco(g) === "tutti";
 function vedoGiocoApp(g, uid = ME()) { const s = statoGioco(g); return s === "tutti" || (s === "prova" && isCouncil(uid)) || isSvil(uid); }
@@ -8381,6 +8395,7 @@ const NOVITA = [
     punti: [
       { ic: "sparkle", t: "L'app si veste a festa", d: "Fino al 6 gennaio rosso, verde e un po' di neve. Se ti distrae, si toglie in Mi son → Aspetto." },
       { ic: "albero", t: "L'albero di Bagaera", d: "Appendi la tua pallina sull'albero e, se vuoi, lascia un augurio a tutti i soci: lo trovi in home e tra gli strumenti. E sotto l'albero… meglio non sbirciare." },
+      { ic: "cloud", t: "Si apre anche senza rete", d: "Dove non c'era campo a volte l'app restava ferma su «Arrivano i Bagai…»: ora si apre con quello che il telefono ha già (basta averla aperta una volta con la rete dopo questo aggiornamento)." },
       { ic: "card", t: "Spese con le carte da registrare", d: "In Carte → Movimenti il filtro «Da registrare»: le spese che non sono ancora sul registro, con il controllo delle righe già scritte. Il tesoriere le ritrova anche in home.", consiglio: true },
       { ic: "people", t: "Lo sviluppatore", d: "I giochi nuovi li pubblica lo sviluppatore (uno del consiglio, si segna in Soci e tessere): li tiene per sé, li mette in prova al consiglio o li fa uscire a una data.", consiglio: true },
     ],
@@ -9431,15 +9446,15 @@ function controllaNatale() {
   nataleFatto = true;
   setTimeout(() => { if (S.sheet || $("#gioco") || $("#notte") || document.hidden || $("#natale") || !nataleDaVedere()) { nataleFatto = false; return; } apriBabbo(false); }, 900);
 }
-/* l'omino vestito da Babbo Natale (sul secondo omino, quello con le braccia in alto): cappello, barba, cintura, sacco */
-const babboSvg = () => `<svg class="nv-babbo" viewBox="-26 -46 180 184" aria-hidden="true">
-  <g class="nv-sacco"><path d="M88 18c-4-14 6-24 22-20 16 4 24 22 16 40-7 16-30 18-38 2-4-7-2-14 0-22z" fill="#8a5a2b"/><path d="M98 3c4-6 12-5 13 1" fill="none" stroke="#5c3a17" stroke-width="3"/><circle cx="104" cy="25" r="6" fill="#c62828"/><path d="M101 18l6 6M107 18l-6 6" stroke="#f6c93b" stroke-width="2"/></g>
-  <use href="#s-o2" x="0" y="0" width="127.5" height="126.2" fill="#c8262a"/>
-  <path d="M40 79c10-4 32-6 44 2" fill="none" stroke="#1d1d1b" stroke-width="7" stroke-linecap="round"/><rect x="56" y="74" width="11" height="9" rx="1.5" fill="#f6c93b" stroke="#1d1d1b" stroke-width="1.5"/>
-  <ellipse cx="67.5" cy="19" rx="11.5" ry="9.5" fill="#f4c9a8"/><circle cx="63.5" cy="17" r="1.4" fill="#1d1d1b"/><circle cx="71.5" cy="17" r="1.4" fill="#1d1d1b"/><circle cx="60.5" cy="21" r="2.2" fill="#f08a8a" opacity=".75"/><circle cx="74.5" cy="21" r="2.2" fill="#f08a8a" opacity=".75"/>
-  <path d="M54.5 21c1 15 6 25 13 27 7-2 12-12 13.5-27-4 4-8.5 5.5-13.5 5.5s-9-1.5-13-5.5z" fill="#fff"/><path d="M59.5 25c3.2-3.4 6.6-3.2 8 0 1.4-3.2 4.8-3.4 8 0-3.2 2.4-5.8 2.4-8 0-2.2 2.4-4.8 2.4-8 0z" fill="#fff" stroke="#dcdcdc" stroke-width=".8"/>
-  <path d="M53 9c1-14 10-24 22-25 10-1 20 4 25 16l-5 3c-4-7-11-10-17-8 1 6-2 12-6 16z" fill="#c8262a"/><circle cx="99" cy="2" r="6" fill="#fff"/>
-  <path d="M51 12c9-5 22-5 32-1" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+/* l'omino vestito da Babbo Natale: il primo dei sei omini, senza faccia (8/12: «togli la faccia e utilizza il primo dei 6»),
+   con cappello, barba bianca, cintura e il sacco nella mano */
+const babboSvg = () => `<svg class="nv-babbo" viewBox="-26 -12 140 150" aria-hidden="true">
+  <g class="nv-sacco"><path d="M-8 50c-4 4-6 8-5 11" fill="none" stroke="#5c3a17" stroke-width="2.5"/><path d="M-19 66c-4 14 3 27 14 27s19-12 15-26c-2-8-8-11-14-11s-12 3-15 10z" fill="#8a5a2b"/><path d="M-10 58c3 2 8 2 11 0" fill="none" stroke="#5c3a17" stroke-width="3"/><circle cx="-4" cy="76" r="5" fill="#c62828"/><path d="M-6.5 73.5l5 5M-1.5 73.5l-5 5" stroke="#f6c93b" stroke-width="1.6"/></g>
+  <use href="#s-o1" x="0" y="0" width="99.8" height="129.8" fill="#c8262a"/>
+  <path d="M44 40c1 10 7 18 14 20 8-2 13-9 14-17-7 4-20 3-28-3z" fill="#fff"/>
+  <path d="M45 32c-1-12 4-22 12-27 6-4 14-3 18 1l-4 4c-3-2-7-2-9 1 6 6 9 16 8 27z" fill="#c8262a"/><circle cx="71" cy="7" r="5" fill="#fff"/>
+  <path d="M42 34c9-6 22-6 32 2" fill="none" stroke="#fff" stroke-width="6.5" stroke-linecap="round"/>
+  <path d="M30 73c12-4 26-4 37 1" fill="none" stroke="#1d1d1b" stroke-width="6" stroke-linecap="round"/><rect x="44" y="69" width="9" height="8" rx="1.5" fill="#f6c93b" stroke="#1d1d1b" stroke-width="1.4"/>
 </svg>`;
 function apriBabbo(prova) {
   if ($("#natale")) return;

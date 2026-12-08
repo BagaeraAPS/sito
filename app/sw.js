@@ -1,10 +1,22 @@
 /* BagaeraPP: si apre anche senza rete (ultima versione vista), giochi compresi (29/11) */
 const CACHE = "bagaerapp-v2";
-self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(["./", "./manifest.webmanifest"])).catch(() => {})); self.skipWaiting(); });
+/* Firebase e i caratteri vengono da altri siti (gstatic.com, fonts.googleapis.com): li metto da parte appena il service worker
+   si installa. 8/12: «senza connessione l'app non si apriva proprio»: quei file arrivano come risposte «opache» (senza CORS,
+   res.ok è falso) e prima non si salvavano mai, così senza rete mancava Firebase e l'app restava su «Arrivano i Bagai…».
+   L'elenco lo scrive build.py prendendolo dalla pagina. */
+const LIBRERIE = ["https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js", "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js", "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js", "https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js", "https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap"];
+const salvabile = (res) => !!res && (res.ok || res.type === "opaque");
+self.addEventListener("install", (e) => {
+  e.waitUntil(caches.open(CACHE).then(async (c) => {
+    await c.addAll(["./", "./manifest.webmanifest"]).catch(() => {});
+    await Promise.all(LIBRERIE.map((u) => c.match(u).then((x) => x || fetch(new Request(u, { mode: "no-cors" })).then((res) => (salvabile(res) ? c.put(u, res) : null))).catch(() => {})));
+  }).catch(() => {}));
+  self.skipWaiting();
+});
 self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 const firma = (res) => res.headers.get("etag") || res.headers.get("last-modified") || res.headers.get("content-length") || "";
 const diversa = (a, b) => { const x = firma(a), y = firma(b); return !!x && !!y && x !== y; };
-const salva = (req, res) => { if (res && res.ok) { const c = res.clone(); caches.open(CACHE).then((x) => x.put(req, c)); } return res; };
+const salva = (req, res) => { if (salvabile(res)) { const c = res.clone(); caches.open(CACHE).then((x) => x.put(req, c)); } return res; };
 self.addEventListener("fetch", (e) => {
   const r = e.request; if (r.method !== "GET") return;
   const u = new URL(r.url);
