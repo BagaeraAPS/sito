@@ -1,0 +1,712 @@
+/**
+ * BagaeraPP – notifiche sul telefono.
+ *
+ * Gira con l'account di chi l'ha installato (lo dice «?prova=1» alla fine dell'URL dell'app web) ed è gratis: Apps Script è incluso in Google Workspace.
+ * - Ogni minuto legge le notifiche che l'app lascia in Firestore (collezione «notifiche») e le manda
+ *   con Firebase Cloud Messaging ai telefoni di chi le deve ricevere (collezione «pushtoken»).
+ * - Appuntamenti (assemblee, eventi, incontri): ogni sera alle 18 chiede «ci sei?» a chi non ha ancora risposto,
+ *   finché non risponde (per gli incontri dei gruppi solo nell'ultima settimana). A chi ha detto «ci sono» o «forse»
+ *   manda il promemoria la sera prima e di nuovo il giorno stesso, qualche ora prima. Chi ha detto «non ci sono» non riceve più niente.
+ *   I «ci sei?» sono notifiche essenziali (tipo «essenziale»): arrivano a chi ha le notifiche attive anche se ha spento qualche tipo.
+ * - Ogni mattina alle 9 ricorda i compiti: 3 giorni prima della scadenza, il giorno prima, il giorno stesso e, se è scaduto, ogni giorno finché non è fatto.
+ * - Ogni sera alle 20 avvisa che c'è la parola nuova di Wordy (sezione Giochi).
+ * - Ogni ora copia nel foglio «Giù nel Lario · parole da controllare» (Drive di questo account) le risposte che i Bagai
+ *   mandano da controllare a fine partita; Claude le legge ogni settimana.
+ * - Una volta al giorno, all'ora che ognuno sceglie in Mi son (13, 17 o 21), «stacca 5 minuti»: l'invito a una partita al gioco
+ *   più giocato della settimana (non a chi quel giorno ha già giocato).
+ *
+ * Installazione (una volta sola): incolla questo file, collega lo script al progetto Google Cloud di Firebase
+ * (Impostazioni progetto → Progetto Google Cloud → numero 898274142126), poi esegui «installa».
+ * Per provare: nell'app, Mi son → Notifiche sul telefono → «Mandami una prova». Se non arriva, guarda «Esecuzioni» qui a sinistra.
+ *
+ * Fa anche da «ponte» verso Google per l'app: foglio del registro, Drive dei verbali e Google Calendar passano da qui
+ * e si usano con l'account del consiglio. La posta invece è quella di ciascuno: chi la collega (una volta sola) lascia qui
+ * il suo permesso di sola lettura, e lo script lo usa solo per lui. Così nessuno deve più «collegare Google» e niente scade.
+ * Per la posta serve la proprietà dello script CLIENT_SECRET (segreto del client OAuth «Web» del progetto).
+ * Lo script controlla sempre chi chiede (accesso all'app) e cosa: solo quelle cose, solo a chi ne ha diritto.
+ * Per attivarlo (una volta): Esegui il deployment → Nuovo deployment → tipo «App web», esegui come «Me», accesso «Chiunque»,
+ * poi copia l'URL dell'app web nell'app: Finanze → «Collega lo script».
+ */
+var PROGETTO = 'bagaera-app';
+var DB = 'https://firestore.googleapis.com/v1/projects/' + PROGETTO + '/databases/(default)/documents';
+var FCM = 'https://fcm.googleapis.com/v1/projects/' + PROGETTO + '/messages:send';
+var APP = 'https://bagaera.it/app/';
+var FUSO = 'Europe/Rome';
+var VECCHIA = 2 * 24 * 3600 * 1000; // una notifica non partita entro 2 giorni non si manda più
+var CHIAVE_WEB = 'AIzaSyCP3ut8BJCR9d69ElS4Q_toHes6mIVG7h0'; // chiave web pubblica di Firebase (la stessa dell'app): serve a controllare chi chiede
+var AMMINISTRATORI = ['claude-consiglio@bagaera.it'];
+var RUOLI_CONSIGLIO = ['presidente', 'vicepresidente', 'segretario', 'tesoriere', 'consigliere'];
+var REGISTRI_BASE = { '2025': '1GRY1QVoKVg3TWn3RhmNnwtAYK8KtRpL0GtFwt_jX1ZY', '2026': '1kMLgX4WRigW0ZdFZDIMqeRLxRibjZd6_wpTJxvrHgUc' };
+var CLIENT_ID = '898274142126-09pfg8llr990ns06qlvt6to0limogod9.apps.googleusercontent.com'; // client OAuth «Web» dell'app
+var CARTELLE_VERBALI_BASE = { assemblea: '1C50rbU_mqqdQnwTZyi8LrgiI21NmSla_', consiglio: '1o6RtoxvmBSOO6vJubWu038MMYLwK9-Fc' };
+
+/* ---------------- da eseguire a mano ---------------- */
+
+/** Crea gli orari automatici (notifiche, promemoria, compiti, Wordy) e controlla che tutto funzioni. */
+function installa() {
+  ScriptApp.getProjectTriggers().forEach(function (t) { ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('manda').timeBased().everyMinutes(1).create();
+  ScriptApp.newTrigger('promemoria').timeBased().atHour(18).nearMinute(0).everyDays(1).inTimezone(FUSO).create();
+  ScriptApp.newTrigger('promemoriaOggi').timeBased().everyHours(1).create();
+  ScriptApp.newTrigger('ricordaCompiti').timeBased().atHour(9).nearMinute(0).everyDays(1).inTimezone(FUSO).create();
+  ScriptApp.newTrigger('parolaDelGiorno').timeBased().atHour(20).nearMinute(15).everyDays(1).inTimezone(FUSO).create();
+  ScriptApp.newTrigger('paroleLario').timeBased().everyHours(1).create();
+  try { Logger.log('Foglio delle parole di Giù nel Lario: ' + foglioLario_().getParent().getUrl()); } catch (er) { Logger.log('Foglio di Giù nel Lario: ' + er.message); }
+  var soci = sociAttivi_(), tel = 0;
+  tutti_('pushtoken').forEach(function (p) { tel += Object.keys(p.tokens || {}).filter(function (k) { return p.tokens[k] && p.tokens[k].t; }).length; });
+  Logger.log('Fatto. Soci attivi: ' + soci.length + '. Telefoni con le notifiche attive: ' + tel + '.');
+  Logger.log('Da ora le notifiche partono ogni minuto; alle 18 i «ci sei?» e i promemoria per il giorno dopo, ogni ora quelli di oggi (qualche ora prima), alle 9 i compiti in scadenza, alle 20 la parola nuova di Wordy e alle 13, 17 o 21 (come sceglie ognuno) l\'invito a una partita.');
+}
+
+/** Toglie gli orari automatici: le notifiche smettono di partire. */
+function disinstalla() {
+  ScriptApp.getProjectTriggers().forEach(function (t) { ScriptApp.deleteTrigger(t); });
+  Logger.log('Orari tolti: le notifiche non partono più finché non esegui di nuovo «installa».');
+}
+
+/* ---------------- automatici ---------------- */
+
+function manda() {
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(5000)) return;
+  try {
+    var nuove = query_('notifiche', uguale_('stato', 'nuova'), 40);
+    if (!nuove.length) return;
+    var cache = { soci: null, tok: {} };
+    nuove.forEach(function (n) {
+      if (Date.now() - (Number(n.at) || 0) > VECCHIA) { aggiorna_('notifiche/' + n._id, { stato: 'scaduta' }); return; }
+      var dest = destinatari_(n, cache), mandate = 0, errori = 0, saltati = 0;
+      dest.forEach(function (u) {
+        if (!(u in cache.tok)) cache.tok[u] = prendi_('pushtoken/' + u);
+        var p = cache.tok[u];
+        if (!p || !p.tokens) return;
+        if (n.tipo !== 'essenziale' && p.no && p.no[n.tipo] === true) { saltati++; return; } // le essenziali arrivano sempre
+        Object.keys(p.tokens).forEach(function (k) {
+          var t = p.tokens[k] && p.tokens[k].t;
+          if (!t) return;
+          var esito = invia_(t, n);
+          if (esito === 'ok') mandate++;
+          else if (esito === 'morto') { togliToken_(u, k); delete p.tokens[k]; }
+          else errori++;
+        });
+      });
+      aggiorna_('notifiche/' + n._id, { stato: 'mandata', persone: dest.length, mandate: mandate, errori: errori, saltati: saltati, partita: Date.now() });
+    });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/* ---------------- Giù nel Lario: le parole da controllare (11/12) ----------------
+   A fine partita un Bagaio può mandare le risposte che il gioco non ha preso: l'app le lascia in giocatori/<id>.lario.segnalate[giorno][i] = { q, r: [parole] }.
+   Ogni ora le copio in un foglio di questo account, «Giù nel Lario · parole da controllare» (una riga per parola, una volta sola).
+   Il consiglio non deve fare niente: Claude legge il foglio ogni settimana, aggiunge all'archivio del gioco quelle giuste
+   (con le sottocategorie, anche per le altre domande dove valgono) e scrive nelle colonne «Stato» e «Nota» com'è andata. */
+var LARIO_TITOLO = 'Giù nel Lario · parole da controllare';
+var LARIO_COLONNE = ['Giorno', 'Domanda', 'Parola', 'Chi', 'Mandata', 'Stato', 'Nota', 'Chiave'];
+function paroleLario() {
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(10000)) return;
+  try {
+    var foglio = foglioLario_(), viste = {}, nomi = {}, nuove = [];
+    foglio.getDataRange().getValues().slice(1).forEach(function (r) { if (r[7]) viste[r[7]] = true; });
+    tutti_('soci').forEach(function (s) { nomi[s._id] = s.nome || s._id; });
+    tutti_('giocatori').forEach(function (d) {
+      var seg = (d.lario && d.lario.segnalate) || {};
+      Object.keys(seg).forEach(function (g) {
+        var qq = seg[g] || {};
+        Object.keys(qq).forEach(function (i) {
+          var x = qq[i] || {};
+          (x.r || []).forEach(function (w) {
+            var k = [g, d._id, i, normaLario_(w)].join('|');
+            if (!normaLario_(w) || viste[k]) return;
+            viste[k] = true;
+            nuove.push([g, String(x.q || ''), String(w).slice(0, 60), nomi[d._id] || d._id, new Date(), '', '', k]);
+          });
+        });
+      });
+    });
+    if (nuove.length) foglio.getRange(foglio.getLastRow() + 1, 1, nuove.length, LARIO_COLONNE.length).setValues(nuove);
+    if (nuove.length) Logger.log('Giù nel Lario: ' + nuove.length + ' parole nuove da controllare.');
+  } finally {
+    lock.releaseLock();
+  }
+}
+function foglioLario_() {
+  var pr = PropertiesService.getScriptProperties(), id = pr.getProperty('LARIO_FOGLIO'), ss = null;
+  if (id) { try { ss = SpreadsheetApp.openById(id); } catch (e) { ss = null; } }
+  if (!ss) {
+    ss = SpreadsheetApp.create(LARIO_TITOLO);
+    pr.setProperty('LARIO_FOGLIO', ss.getId());
+    var f = ss.getSheets()[0];
+    f.setName('Parole'); f.appendRow(LARIO_COLONNE); f.setFrozenRows(1); f.getRange(1, 1, 1, LARIO_COLONNE.length).setFontWeight('bold');
+  }
+  return ss.getSheetByName('Parole') || ss.getSheets()[0];
+}
+function normaLario_(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ''); }
+
+/* ---------------- appuntamenti: «ci sei?» e promemoria ----------------
+   Chi non ha risposto: ogni sera alle 18 un «ci sei?» (uno solo, anche se gli appuntamenti sono più d'uno), finché risponde.
+   Gli incontri dei gruppi spesso si ripetono ogni settimana: per quelli lo chiede solo nell'ultima settimana.
+   «Ci sono» e «forse»: promemoria la sera prima alle 18 e il giorno stesso qualche ora prima. «Non ci sono»: più niente.
+   I «ci sei?» sono di tipo «essenziale» (non si spengono); i promemoria di tipo «promemoria». */
+var ATTESA_MAX = 60;      // giorni: oltre, non chiede ancora
+var ATTESA_INCONTRI = 7;  // giorni: per gli incontri dei gruppi
+var ORE_PRIMA = 3;        // il giorno stesso: quante ore prima (mai prima delle 8; senza ora, alle 9)
+var GIORNI_ = ['domenica', 'lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato'];
+var MESI_ = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
+
+function promemoria() {
+  var oggi = Utilities.formatDate(new Date(), FUSO, 'yyyy-MM-dd');
+  var evs = query_('calendario', tra_('data', dopo_(oggi, 1), dopo_(oggi, ATTESA_MAX)), 500).sort(ordinaEv_);
+  var soci = sociDati_(), attesa = {};
+  evs.forEach(function (e) {
+    if (!daRispondere_(e)) return;
+    var pres = e.presenze || {}, n = giorni_(oggi, e.data);
+    if (n === 1) {
+      var vengono = Object.keys(pres).filter(function (u) { return vieni_(pres[u]); });
+      if (vengono.length) crea_('notifiche', { a: vengono, titolo: ('Domani: ' + titoloEv_(e)).slice(0, 80), testo: (dove_(e, true) || 'Ci vediamo domani!').slice(0, 180),
+        link: '#ev-' + e._id, tipo: 'promemoria', da: 'bagaerapp', at: Date.now(), stato: 'nuova' });
+    }
+    if (e.tipo === 'incontro' && n > ATTESA_INCONTRI) return;
+    if (e.creato && Date.now() - Number(e.creato) < 6 * 3600 * 1000) return; // appena creato: è appena arrivata la notifica del nuovo appuntamento
+    attesi_(e, soci).forEach(function (u) { if (!risposto_(pres[u])) (attesa[u] = attesa[u] || []).push(e); });
+  });
+  /* una notifica per ogni gruppo di persone che aspettano gli stessi appuntamenti */
+  var gruppi = {};
+  Object.keys(attesa).forEach(function (u) {
+    var k = attesa[u].map(function (e) { return e._id; }).join(',');
+    (gruppi[k] = gruppi[k] || { evs: attesa[u], a: [] }).a.push(u);
+  });
+  Object.keys(gruppi).forEach(function (k) { crea_('notifiche', ciSei_(gruppi[k].evs, gruppi[k].a, oggi)); });
+  pulisci_();
+  manda();
+}
+
+/* ogni ora: il promemoria di oggi, qualche ora prima, a chi viene (e un ultimo «ci sei?» a chi non ha risposto). Una volta sola per appuntamento. */
+function promemoriaOggi() {
+  var adesso = new Date(), oggi = Utilities.formatDate(adesso, FUSO, 'yyyy-MM-dd');
+  var min = Number(Utilities.formatDate(adesso, FUSO, 'H')) * 60 + Number(Utilities.formatDate(adesso, FUSO, 'm'));
+  if (min < 8 * 60 || min >= 23 * 60) return;
+  var partite = 0; try { partite = partitaDelGiorno_(adesso); } catch (er) { Logger.log('partita del giorno: ' + er.message); }
+  var pr = PropertiesService.getScriptProperties(), fatti = pr.getProperties(), soci = null, nuove = partite;
+  Object.keys(fatti).forEach(function (k) { if (/^oggi_/.test(k) && k.slice(5, 15) < oggi) pr.deleteProperty(k); });
+  query_('calendario', uguale_('data', oggi), 100).sort(ordinaEv_).forEach(function (e) {
+    if (!daRispondere_(e)) return;
+    var chiave = 'oggi_' + oggi + '_' + e._id;
+    if (fatti[chiave]) return;
+    var inizio = e.ora ? minuti_(e.ora) : 9 * 60;
+    if (e.ora && (inizio === null || min >= inizio || min < inizio - ORE_PRIMA * 60)) return;
+    if (!e.ora && min < inizio) return;
+    pr.setProperty(chiave, String(Date.now()));
+    var pres = e.presenze || {}, tit = ('Oggi' + (e.ora ? ' alle ' + e.ora : '') + ': ' + titoloEv_(e));
+    var vengono = Object.keys(pres).filter(function (u) { return vieni_(pres[u]); });
+    soci = soci || sociDati_();
+    var mancano = attesi_(e, soci).filter(function (u) { return !risposto_(pres[u]); });
+    if (vengono.length) { crea_('notifiche', { a: vengono, titolo: tit.slice(0, 80), testo: (dove_(e, false) || 'Ci vediamo!').slice(0, 180), link: '#ev-' + e._id, tipo: 'promemoria', da: 'bagaerapp', at: Date.now(), stato: 'nuova' }); nuove++; }
+    if (mancano.length) { crea_('notifiche', { a: mancano, titolo: (tit + ' · ci sei?').slice(0, 80), testo: ('Non hai ancora risposto: ci sono, forse o non ci sono?' + (e.luogo ? ' · ' + e.luogo : '')).slice(0, 180), link: '#ev-' + e._id, tipo: 'essenziale', da: 'bagaerapp', at: Date.now(), stato: 'nuova' }); nuove++; }
+  });
+  if (nuove) manda();
+}
+
+function daRispondere_(e) { return !(e.annullato || e.personale || e.post || e.pagamento); }
+function risposto_(p) { return !!(p && (p.c || p.r === 'si' || p.r === 'forse' || p.r === 'no')); }
+function vieni_(p) { return !!(p && (p.r === 'si' || p.r === 'forse' || (p.c && p.r !== 'no'))); }
+/* chi l'appuntamento riguarda (come nell'app): il consiglio e gli invitati, il gruppo dell'incontro, altrimenti tutti i soci */
+function attesi_(e, soci) {
+  var inv = e.invitati || [];
+  return soci.filter(function (s) {
+    var u = s._id, cons = !!s.ruolo, gr = s.gruppi || [];
+    if (inv.indexOf(u) >= 0 || e.creatoDa === u) return true;
+    if (e.visib === 'consiglio') return cons;
+    if (e.tipo === 'incontro' && e.gruppo) return gr.indexOf(e.gruppo) >= 0 || (e.gruppo === 'consiglio' && cons);
+    return true;
+  }).map(function (s) { return s._id; });
+}
+function sociDati_() { return tutti_('soci').filter(function (s) { return s.attivo !== false && s._id !== 'admin'; }); }
+function ciSei_(evs, a, oggi) {
+  var e = evs[0], uno = evs.length === 1, titolo, testo;
+  if (uno) {
+    titolo = giorni_(oggi, e.data) === 1 ? 'Domani: ' + titoloEv_(e) + ' · ci sei?' : 'Ci sei? ' + titoloEv_(e);
+    testo = maiusc_(quando_(e, oggi)) + (e.luogo ? ' · ' + e.luogo : '') + '. Rispondi: ci sono, forse o non ci sono.';
+  } else {
+    titolo = 'Ci sei? ' + evs.length + ' appuntamenti aspettano la tua risposta';
+    testo = evs.map(function (x) { return titoloEv_(x) + ' (' + breve_(x, oggi) + ')'; }).join(' · ');
+  }
+  return { a: a, titolo: titolo.slice(0, 80), testo: testo.slice(0, 180), link: '#ev-' + e._id, tipo: 'essenziale', da: 'bagaerapp', at: Date.now(), stato: 'nuova' };
+}
+function titoloEv_(e) { return String(e.titolo || 'appuntamento'); }
+function dove_(e, conOra) { return [conOra && e.ora ? 'alle ' + e.ora : '', e.luogo || ''].filter(function (x) { return x; }).join(' · '); }
+function quando_(e, oggi) {
+  var n = giorni_(oggi, e.data), x = String(e.data).split('-'), g = new Date(Date.UTC(+x[0], +x[1] - 1, +x[2])).getUTCDay();
+  return (n === 0 ? 'oggi' : n === 1 ? 'domani' : GIORNI_[g] + ' ' + Number(x[2]) + ' ' + MESI_[+x[1] - 1]) + (e.ora ? ' alle ' + e.ora : '');
+}
+function breve_(e, oggi) {
+  var n = giorni_(oggi, e.data), x = String(e.data).split('-'), g = new Date(Date.UTC(+x[0], +x[1] - 1, +x[2])).getUTCDay();
+  return n === 1 ? 'domani' : GIORNI_[g].slice(0, 3) + ' ' + Number(x[2]) + '/' + Number(x[1]);
+}
+function maiusc_(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+function minuti_(ora) { var m = /^(\d{1,2}):(\d{2})/.exec(String(ora || '')); return m ? Number(m[1]) * 60 + Number(m[2]) : null; }
+function ordinaEv_(a, b) { return (String(a.data) + (a.ora || '99')).localeCompare(String(b.data) + (b.ora || '99')); }
+function dopo_(iso, n) { var x = String(iso).split('-'); return Utilities.formatDate(new Date(Date.UTC(+x[0], +x[1] - 1, +x[2] + n, 12)), 'UTC', 'yyyy-MM-dd'); }
+
+/* compiti aperti: avviso 3 giorni prima, il giorno prima e il giorno della scadenza (una volta sola ciascuno); scaduti: ogni giorno finché non sono fatti */
+function ricordaCompiti() {
+  var oggi = Utilities.formatDate(new Date(), FUSO, 'yyyy-MM-dd');
+  query_('compiti', uguale_('stato', 'aperto'), 300).forEach(function (c) {
+    if (!c.entro || !c.a || !c.testo) return;
+    var n = giorni_(oggi, c.entro), scaduto = n < 0, k = scaduto ? 'scad' : 'g' + n;
+    if (!scaduto && n !== 3 && n !== 1 && n !== 0) return;
+    if (c.ricordi && (scaduto ? c.ricordi.scad === oggi : c.ricordi[k])) return; // scaduto: una volta al giorno, finché non è fatto
+    var titolo = scaduto ? (n === -1 ? 'Compito scaduto ieri' : 'Compito scaduto da ' + (-n) + ' giorni') : n === 0 ? 'Compito in scadenza oggi' : n === 1 ? 'Compito in scadenza domani' : 'Compito: mancano 3 giorni';
+    crea_('notifiche', { a: [c.a], titolo: titolo, testo: String(c.testo).slice(0, 180), link: '#compiti', tipo: 'lavoro', da: 'bagaerapp', at: Date.now(), stato: 'nuova' });
+    var r = {}; for (var x in (c.ricordi || {})) r[x] = c.ricordi[x]; r[k] = scaduto ? oggi : true;
+    aggiorna_('compiti/' + c._id, { ricordi: r });
+  });
+  manda();
+}
+/* Wordy: la parola cambia alle 20 (ora italiana). L'orario automatico può partire con qualche minuto di scarto:
+   se arriva prima delle 20 aspetta, e non manda mai due volte lo stesso giorno. */
+function parolaDelGiorno() {
+  var pr = PropertiesService.getScriptProperties(), oggi = Utilities.formatDate(new Date(), FUSO, 'yyyy-MM-dd');
+  if (pr.getProperty('wordy_ultima') === oggi) return;
+  var ora = Number(Utilities.formatDate(new Date(), FUSO, 'H')), min = Number(Utilities.formatDate(new Date(), FUSO, 'm'));
+  if (ora < 19 || ora > 22) return;
+  if (ora === 19) { var manca = (60 - min) * 60000 + 5000; if (manca > 5 * 60000) return; Utilities.sleep(manca); }
+  pr.setProperty('wordy_ultima', oggi);
+  crea_('notifiche', { a: 'tutti', titolo: 'Wordy: è arrivata la parola nuova', testo: 'Hai 6 tentativi per indovinarla. Chi la trova con meno tentativi va in cima alla classifica di oggi.',
+    link: '#giochi-wordy', tipo: 'giochi', da: 'bagaerapp', at: Date.now(), stato: 'nuova' });
+  manda();
+}
+/* ---------------- una partita al giorno (29/11) ----------------
+   «Stacca 5 minuti e fatti una partita»: all'ora scelta in Mi son (ogni ora dalle 8 alle 22, dal 30/11; prima solo 13, 17
+   o 21; di base le 17) l'invito a giocare al gioco
+   più giocato della settimana (quello con più Bagai nella classifica della settimana; a pari, più partite in tutto), con due
+   parole su come sei messo in classifica. Non arriva a chi quel giorno ha già giocato a qualcosa, né a chi l'ha spento in
+   Mi son (tipo «partita»). Gira dentro l'orario di ogni ora (promemoriaOggi): non serve rieseguire «installa». */
+var PARTITA_ORE = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22], PARTITA_ORA = 17;
+var GIOCHI_ = { beertower: 'Beer Tower', trenino: 'Trenino', impact: 'Bagaera Impact', opere: 'Bagaera Kong', memory: 'Memory', paletto: 'Paletto Bagaera', faro: 'Fem Fest Fall', palloncini: 'Palloncini', cincin: 'Cin Cin', fuga: 'Fuga da Guido', zucche: 'Gourd Ninja' };
+var IN_PROVA_ = ['paletto', 'faro', 'palloncini', 'cincin', 'fuga', 'zucche']; // come nell'app: contano solo se il consiglio li ha pubblicati (config/giochi.visibili)
+/* la settimana delle classifiche, come nell'app: settimana ISO del giorno 3 giorni prima (va da giovedì a mercoledì), es. «2026-W48» */
+function settimana_(oggi) {
+  var x = dopo_(oggi, -3).split('-'), d = new Date(Date.UTC(+x[0], +x[1] - 1, +x[2]));
+  d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7) + 3);
+  var y = d.getUTCFullYear(), g4 = new Date(Date.UTC(y, 0, 4));
+  return y + '-W' + ('0' + (1 + Math.round(((d - g4) / 864e5 - 3 + ((g4.getUTCDay() + 6) % 7)) / 7))).slice(-2);
+}
+function giocatoOggi_(doc, oggi) {
+  return !!doc && Object.keys(doc).some(function (k) { var x = doc[k]; return x && typeof x === 'object' && x.at && Utilities.formatDate(new Date(Number(x.at)), FUSO, 'yyyy-MM-dd') === oggi; });
+}
+function partitaDelGiorno_(adesso) {
+  var ora = Number(Utilities.formatDate(adesso, FUSO, 'H')), oggi = Utilities.formatDate(adesso, FUSO, 'yyyy-MM-dd');
+  if (PARTITA_ORE.indexOf(ora) < 0) return 0;
+  var pr = PropertiesService.getScriptProperties(), chiave = 'partita_' + oggi + '_' + ora, vecchie = pr.getProperties();
+  if (vecchie[chiave]) return 0;
+  pr.setProperty(chiave, String(Date.now()));
+  Object.keys(vecchie).forEach(function (k) { if (/^partita_/.test(k) && k.slice(8, 18) < oggi) pr.deleteProperty(k); });
+  var soci = {}; sociDati_().forEach(function (s) { soci[s._id] = s; });
+  var chi = tutti_('pushtoken').filter(function (p) {
+    var vivo = Object.keys(p.tokens || {}).some(function (k) { return p.tokens[k] && p.tokens[k].t; });
+    return vivo && soci[p._id] && !(p.no && p.no.partita === true) && Number(p.partitaOra || PARTITA_ORA) === ora;
+  }).map(function (p) { return p._id; });
+  if (!chi.length) return 0;
+  var gioc = {}; tutti_('giocatori').forEach(function (g) { gioc[g._id] = g; });
+  var vis = (prendi_('config/giochi') || {}).visibili || {}, w = settimana_(oggi), classif = {}, scelto = 'beertower', meglio = 0;
+  Object.keys(GIOCHI_).forEach(function (g) {
+    if (IN_PROVA_.indexOf(g) >= 0 && vis[g] !== true) return;
+    var l = Object.keys(gioc).filter(function (u) { var x = gioc[u][g]; return soci[u] && x && x.sett === w && Number(x.bestSett) > 0; });
+    l.sort(function (a, b) { var A = gioc[a][g], B = gioc[b][g]; return g === 'memory' ? A.bestSett - B.bestSett || (A.bestSettT || 0) - (B.bestSettT || 0) : B.bestSett - A.bestSett || (B.bestSettP || 0) - (A.bestSettP || 0); });
+    classif[g] = l;
+    var tot = 0; Object.keys(gioc).forEach(function (u) { tot += Number((gioc[u][g] || {}).partite) || 0; });
+    var peso = l.length * 100000 + tot;
+    if (peso > meglio) { meglio = peso; scelto = g; }
+  });
+  var nome = GIOCHI_[scelto], l = classif[scelto] || [], n = 0;
+  chi.forEach(function (u) {
+    if (giocatoOggi_(gioc[u], oggi)) return;
+    var pos = l.indexOf(u) + 1, testo;
+    if (pos === 1) testo = 'Sei in testa alla classifica della settimana: difendi il primo posto!';
+    else if (pos > 1) { var sopra = soci[l[pos - 2]], nm = sopra && sopra.nome ? String(sopra.nome).split(/\s+/)[0] : ''; testo = 'Sei ' + pos + '° questa settimana' + (nm ? ': ' + nm + ' è appena davanti a te.' : '.') + ' La classifica si chiude mercoledì.'; }
+    else if (l.length) testo = 'È il gioco più giocato della settimana: ' + (l.length === 1 ? "in classifica c'è già un Bagai" : 'in classifica ci sono già ' + l.length + ' Bagai') + '. Entra anche tu!';
+    else testo = 'La classifica della settimana è ancora vuota: il primo posto è tuo.';
+    crea_('notifiche', { a: [u], titolo: ('Stacca 5 minuti: una partita a ' + nome + '?').slice(0, 80), testo: testo.slice(0, 180), link: '#giochi-' + scelto, tipo: 'partita', da: 'bagaerapp', at: Date.now(), stato: 'nuova' });
+    n++;
+  });
+  return n;
+}
+function giorni_(a, b) {
+  var p = function (s) { var x = String(s).slice(0, 10).split('-'); return Date.UTC(+x[0], +x[1] - 1, +x[2]); };
+  return Math.round((p(b) - p(a)) / 864e5);
+}
+
+/* ---------------- chi riceve ---------------- */
+
+function destinatari_(n, cache) {
+  var a = n.a, lista;
+  if (a === 'tutti' || a === 'consiglio' || (typeof a === 'string' && a.indexOf('ruolo:') === 0)) {
+    cache.soci = cache.soci || tutti_('soci').filter(function (s) { return s.attivo !== false; });
+    if (a === 'tutti') lista = cache.soci.map(function (s) { return s._id; }).filter(function (u) { return u !== n.da; });
+    else if (a === 'consiglio') lista = cache.soci.filter(function (s) { return s.ruolo; }).map(function (s) { return s._id; });
+    else {
+      var r = a.slice(6);
+      lista = cache.soci.filter(function (s) { return s.ruolo === r; }).map(function (s) { return s._id; });
+      if (!lista.length) lista = cache.soci.filter(function (s) { return s.ruolo; }).map(function (s) { return s._id; });
+    }
+  } else lista = Array.isArray(a) ? a : [];
+  var visti = {};
+  return lista.filter(function (u) { if (!u || visti[u]) return false; visti[u] = true; return true; }).slice(0, 400);
+}
+function sociAttivi_() { return tutti_('soci').filter(function (s) { return s.attivo !== false; }).map(function (s) { return s._id; }); }
+
+/* ---------------- Firebase Cloud Messaging ---------------- */
+
+function invia_(token, n) {
+  var corpo = { message: { token: token, webpush: {
+    headers: { Urgency: 'high', TTL: '86400' },
+    data: { titolo: String(n.titolo || 'BagaeraPP'), testo: String(n.testo || ''), link: String(n.link || ''), tag: String(n._id || '') },
+    fcm_options: { link: APP + String(n.link || '') } } } };
+  try { api_('post', FCM, corpo); return 'ok'; }
+  catch (e) {
+    if (e.codice === 404 || e.stato === 'NOT_FOUND' || /UNREGISTERED|SENDER_ID_MISMATCH|registration token|entity was not found/i.test(e.message)) return 'morto';
+    if (e.codice === 401 || e.codice === 403) throw e; // permessi o API: meglio che l'errore si veda nei log
+    Logger.log('FCM: ' + e.message);
+    return 'errore';
+  }
+}
+function togliToken_(u, k) { try { aggiorna_('pushtoken/' + u, {}, ['tokens.' + k]); } catch (e) { Logger.log('token ' + u + '/' + k + ': ' + e.message); } }
+
+/* ---------------- Firestore (REST) ---------------- */
+
+function accesso_() {
+  var sa = PropertiesService.getScriptProperties().getProperty('SERVICE_ACCOUNT');
+  return sa ? tokenServiceAccount_(JSON.parse(sa)) : ScriptApp.getOAuthToken();
+}
+/* facoltativo: se lo script non può usare il tuo account, si mette la chiave di un account di servizio nelle proprietà */
+function tokenServiceAccount_(sa) {
+  var cache = CacheService.getScriptCache(), c = cache.get('sa_token');
+  if (c) return c;
+  var ora = Math.floor(Date.now() / 1000), b64 = function (x) { return Utilities.base64EncodeWebSafe(x).replace(/=+$/, ''); };
+  var testa = b64(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
+  var corpo = b64(JSON.stringify({ iss: sa.client_email, scope: 'https://www.googleapis.com/auth/datastore https://www.googleapis.com/auth/firebase.messaging',
+    aud: 'https://oauth2.googleapis.com/token', iat: ora, exp: ora + 3600 }));
+  var firma = b64(Utilities.computeRsaSha256Signature(testa + '.' + corpo, sa.private_key));
+  var r = JSON.parse(UrlFetchApp.fetch('https://oauth2.googleapis.com/token', { method: 'post', payload: { grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: testa + '.' + corpo + '.' + firma } }).getContentText());
+  cache.put('sa_token', r.access_token, 3000);
+  return r.access_token;
+}
+function api_(metodo, url, corpo) {
+  var o = { method: metodo, contentType: 'application/json', headers: { Authorization: 'Bearer ' + accesso_() }, muteHttpExceptions: true };
+  if (corpo !== undefined) o.payload = JSON.stringify(corpo);
+  var r = UrlFetchApp.fetch(url, o), c = r.getResponseCode(), t = r.getContentText(), j = {};
+  try { j = t ? JSON.parse(t) : {}; } catch (e) { j = { testo: t }; }
+  if (c >= 300) {
+    var err = new Error((j.error && j.error.message) || ('HTTP ' + c));
+    err.codice = c; err.stato = j.error && j.error.status;
+    var det = j.error && j.error.details;
+    if (det && det.length) det.forEach(function (d) { if (d.errorCode) err.message += ' ' + d.errorCode; });
+    throw err;
+  }
+  return j;
+}
+function dec_(v) {
+  if (!v) return null;
+  if ('stringValue' in v) return v.stringValue;
+  if ('integerValue' in v) return Number(v.integerValue);
+  if ('doubleValue' in v) return v.doubleValue;
+  if ('booleanValue' in v) return v.booleanValue;
+  if ('nullValue' in v) return null;
+  if ('timestampValue' in v) return v.timestampValue;
+  if ('mapValue' in v) return decMappa_(v.mapValue.fields || {});
+  if ('arrayValue' in v) return (v.arrayValue.values || []).map(dec_);
+  return null;
+}
+function decMappa_(f) { var o = {}; for (var k in f) o[k] = dec_(f[k]); return o; }
+function enc_(x) {
+  if (x === null || x === undefined) return { nullValue: null };
+  if (typeof x === 'boolean') return { booleanValue: x };
+  if (typeof x === 'number') return Number.isInteger(x) ? { integerValue: String(x) } : { doubleValue: x };
+  if (typeof x === 'string') return { stringValue: x };
+  if (Array.isArray(x)) return { arrayValue: { values: x.map(enc_) } };
+  var f = {}; for (var k in x) f[k] = enc_(x[k]);
+  return { mapValue: { fields: f } };
+}
+function doc_(d) { var o = decMappa_(d.fields || {}); o._id = d.name.split('/').pop(); return o; }
+function uguale_(campo, valore) { return { fieldFilter: { field: { fieldPath: campo }, op: 'EQUAL', value: enc_(valore) } }; }
+function tra_(campo, da, a) {
+  return { compositeFilter: { op: 'AND', filters: [{ fieldFilter: { field: { fieldPath: campo }, op: 'GREATER_THAN_OR_EQUAL', value: enc_(da) } },
+    { fieldFilter: { field: { fieldPath: campo }, op: 'LESS_THAN_OR_EQUAL', value: enc_(a) } }] } };
+}
+function query_(coll, filtro, limite) {
+  var q = { structuredQuery: { from: [{ collectionId: coll }] } };
+  if (filtro) q.structuredQuery.where = filtro;
+  if (limite) q.structuredQuery.limit = limite;
+  return api_('post', DB + ':runQuery', q).filter(function (x) { return x.document; }).map(function (x) { return doc_(x.document); });
+}
+function tutti_(coll) {
+  var out = [], pag = '';
+  do {
+    var r = api_('get', DB + '/' + coll + '?pageSize=300' + (pag ? '&pageToken=' + encodeURIComponent(pag) : ''));
+    (r.documents || []).forEach(function (d) { out.push(doc_(d)); });
+    pag = r.nextPageToken || '';
+  } while (pag);
+  return out;
+}
+function prendi_(path) { try { return doc_(api_('get', DB + '/' + path)); } catch (e) { if (e.codice === 404) return null; throw e; } }
+function crea_(coll, dati) { var f = {}; for (var k in dati) f[k] = enc_(dati[k]); return api_('post', DB + '/' + coll, { fields: f }); }
+/* aggiorna solo i campi indicati; «togli» sono percorsi da cancellare (es. 'tokens.t1ab') */
+function aggiorna_(path, campi, togli) {
+  var mask = Object.keys(campi).concat(togli || []).map(function (k) { return 'updateMask.fieldPaths=' + encodeURIComponent(k); }).join('&');
+  var f = {}; for (var k in campi) f[k] = enc_(campi[k]);
+  return api_('patch', DB + '/' + path + '?' + mask + '&currentDocument.exists=true', { fields: f });
+}
+/* le notifiche già partite si cancellano dopo 30 giorni */
+function pulisci_() {
+  var prima = Date.now() - 30 * 24 * 3600 * 1000;
+  var q = { structuredQuery: { from: [{ collectionId: 'notifiche' }], where: { fieldFilter: { field: { fieldPath: 'at' }, op: 'LESS_THAN', value: enc_(prima) } }, limit: 200 } };
+  api_('post', DB + ':runQuery', q).filter(function (x) { return x.document; }).forEach(function (x) {
+    try { api_('delete', 'https://firestore.googleapis.com/v1/' + x.document.name); } catch (e) { Logger.log('pulizia: ' + e.message); }
+  });
+}
+
+/* ---------------- ponte verso Google per l'app (app web) ---------------- */
+
+/** Aprendo l'URL nel browser risponde che è pubblicata bene. Con ?prova=1 alla fine dice con che account gira e cosa riesce a usare. */
+function doGet(e) {
+  if (!(e && e.parameter && e.parameter.prova)) return risposta_({ ok: true, app: 'BagaeraPP', foglio: true, ponte: 3 });
+  var out = { gira_come: '', pass: null, prove: {} };
+  try { out.gira_come = Session.getEffectiveUser().getEmail(); } catch (x) { out.gira_come = 'non lo so: ' + x.message; }
+  try {
+    var r = UrlFetchApp.fetch('https://oauth2.googleapis.com/tokeninfo?access_token=' + encodeURIComponent(ScriptApp.getOAuthToken()), { muteHttpExceptions: true }), j = {};
+    try { j = JSON.parse(r.getContentText() || '{}'); } catch (x) {}
+    out.pass = { valido: r.getResponseCode() === 200, account: j.email || '', scade_tra_secondi: j.expires_in || 0, errore: j.error_description || j.error || '',
+      permessi: String(j.scope || '').split(' ').filter(String).map(function (s) { return s.replace('https://www.googleapis.com/auth/', ''); }) };
+  } catch (x) { out.pass = 'errore: ' + x.message; }
+  var prova = function (nome, f) { try { f(); out.prove[nome] = 'ok'; } catch (x) { out.prove[nome] = 'NO: ' + x.message; } };
+  prova('archivio dell app (Firestore)', function () { prendi_('config/finanze'); });
+  prova('registro (Fogli)', function () { var r = registri_(); chiama_('GET', 'https://sheets.googleapis.com/v4/spreadsheets/' + r[r.length - 1] + '?fields=properties.title'); });
+  prova('verbali (Drive)', function () { chiama_('GET', 'https://www.googleapis.com/drive/v3/files?q=' + encodeURIComponent("'" + CARTELLE_VERBALI_BASE.assemblea + "' in parents and trashed=false") + '&pageSize=1&supportsAllDrives=true&includeItemsFromAllDrives=true'); });
+  prova('calendario', function () { var g = prendi_('config/gcal') || {}; if (!g.calendarId) throw new Error('nessun calendario creato ancora'); chiama_('GET', 'https://www.googleapis.com/calendar/v3/calendars/' + encodeURIComponent(g.calendarId)); });
+  prova('segreto per la posta (CLIENT_SECRET)', function () { segreto_(); });
+  return risposta_(out);
+}
+
+/** L'app manda { op, …, idToken }: controllo chi è, se può fare quella cosa, e la faccio con l'account del consiglio. */
+function doPost(e) {
+  var r;
+  try {
+    var q = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    var chi = chiChiede_(q.idToken), data;
+    if (q.op === 'rest') data = rest_(chi, String(q.url || ''), String(q.method || 'GET').toUpperCase(), q.body);
+    else if (q.op === 'gmail_cerca') data = gmailCerca_(chi, q.q, q.max);
+    else if (q.op === 'posta_collega') data = postaCollega_(chi, String(q.code || ''), String(q.redirectUri || ''));
+    else if (q.op === 'posta_stato') data = { collegata: !!PropertiesService.getScriptProperties().getProperty('posta_' + chi), segreto: !!segreto_(true) };
+    else if (q.op === 'posta_scollega') data = postaScollega_(chi);
+    else if (q.op === 'drive_scarica') data = driveScarica_(chi, String(q.id || ''));
+    else if (q.op === 'drive_carica') data = driveCarica_(chi, String(q.cartella || ''), String(q.nome || ''), String(q.b64 || ''));
+    else if (q.op === 'chi') data = { email: chi, consiglio: delConsiglio_(chi), account: Session.getEffectiveUser().getEmail() };
+    else if (q.tool) data = foglio_(chi, String(q.tool), q.i || {});
+    else throw errore_('not_in_manifest', 'Operazione non prevista.');
+    r = { ok: true, data: data };
+  } catch (err) {
+    r = { ok: false, code: err.codice || 'errore', message: err.message || String(err) };
+    if (!err.codice) Logger.log('ponte: ' + (err.stack || err));
+  }
+  return risposta_(r);
+}
+function risposta_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+function errore_(codice, testo) { var e = new Error(testo); e.codice = codice; return e; }
+function noPermesso_() { return errore_('non_permesso', "Dall'app questa cosa la può fare solo chi ne ha il permesso."); }
+
+/* chi chiede: il «biglietto» di accesso dell'app (token di Firebase) lo controlla Google; tengo la risposta 10 minuti */
+function chiChiede_(idToken) {
+  if (!idToken) throw errore_('needs_login', "Manca l'accesso: rientra nell'app.");
+  var cache = CacheService.getScriptCache();
+  var k = 'id_' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, idToken)).slice(0, 40);
+  var c = cache.get(k); if (c) return c;
+  var r = UrlFetchApp.fetch('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=' + CHIAVE_WEB, { method: 'post', contentType: 'application/json',
+    payload: JSON.stringify({ idToken: idToken }), headers: { Referer: APP }, muteHttpExceptions: true });
+  var u = null; try { u = (JSON.parse(r.getContentText()).users || [])[0]; } catch (e) {}
+  if (r.getResponseCode() !== 200 || !u || !u.email) throw errore_('needs_login', "L'accesso all'app è scaduto: chiudi e riapri l'app.");
+  if (u.emailVerified === false) throw errore_('needs_login', 'Account Google non verificato.');
+  var em = String(u.email).toLowerCase();
+  cache.put(k, em, 600);
+  return em;
+}
+function delConsiglio_(em) {
+  if (AMMINISTRATORI.indexOf(em) >= 0) return true;
+  if (!/@bagaera\.it$/.test(em)) return false;
+  var cache = CacheService.getScriptCache(), k = 'cons_' + em, c = cache.get(k);
+  if (c) return c === '1';
+  var s = prendi_('soci/' + em.split('@')[0]);
+  var si = !!(s && s.attivo !== false && RUOLI_CONSIGLIO.indexOf(s.ruolo) >= 0);
+  cache.put(k, si ? '1' : '0', 300);
+  return si;
+}
+function registri_() {
+  var c = prendi_('config/finanze') || {}, r = {}, k;
+  for (k in REGISTRI_BASE) r[k] = REGISTRI_BASE[k];
+  for (k in (c.registri || {})) r[k] = c.registri[k];
+  return Object.keys(r).map(function (a) { return r[a]; });
+}
+function cartelleVerbali_() {
+  var c = (prendi_('config/verbali') || {}).cartelle || {}, out = [], k;
+  for (k in CARTELLE_VERBALI_BASE) out.push(CARTELLE_VERBALI_BASE[k]);
+  for (k in c) if (c[k]) out.push(c[k]);
+  return out;
+}
+/* registro: legge e scrive solo il consiglio. Fogli delle open call: solo lettura, per il consiglio e il gruppo che la gestisce. Nient'altro. */
+function puo_(em, tool, sid) {
+  if (registri_().indexOf(sid) >= 0) return delConsiglio_(em);
+  if (tool !== 'get_values') return false;
+  var oc = query_('opencall', uguale_('foglio', sid), 5);
+  if (!oc.length) return false;
+  if (delConsiglio_(em)) return true;
+  var s = prendi_('soci/' + em.split('@')[0]);
+  return !!(s && s.attivo !== false && oc.some(function (c) { return c.gestisce && (s.gruppi || []).indexOf(c.gestisce) >= 0; }));
+}
+function foglio_(em, tool, i) {
+  var sid = String(i.spreadsheetId || '');
+  if (!/^[A-Za-z0-9_-]{20,80}$/.test(sid)) throw errore_('tool_error', 'Foglio non valido.');
+  if (!puo_(em, tool, sid)) throw errore_('non_permesso', 'Questo foglio dall\'app lo usa solo chi ne ha il permesso.');
+  var base = 'https://sheets.googleapis.com/v4/spreadsheets/' + sid, rng = encodeURIComponent(String(i.range || ''));
+  if (tool === 'get_values') return chiama_('get', base + '/values/' + rng);
+  if (tool === 'update_values' || tool === 'update_formulas') return chiama_('put', base + '/values/' + rng + '?valueInputOption=USER_ENTERED', { range: i.range, values: i.values || i.formulas });
+  if (tool === 'get_spreadsheet') return chiama_('get', base + '?fields=' + encodeURIComponent('sheets.properties(sheetId,title)'));
+  if (tool === 'insert_dimension') return chiama_('post', base + ':batchUpdate', { requests: [{ insertDimension: { range: { sheetId: i.sheetId, dimension: i.dimension, startIndex: i.startIndex, endIndex: i.endIndex }, inheritFromBefore: !!i.inheritFromBefore } }] });
+  throw errore_('not_in_manifest', 'Operazione non prevista.');
+}
+function parametri_(qs) {
+  var o = {}; String(qs || '').split('&').forEach(function (x) { if (!x) return; var i = x.indexOf('='); var k = decodeURIComponent((i < 0 ? x : x.slice(0, i)).replace(/\+/g, ' ')); o[k] = i < 0 ? '' : decodeURIComponent(x.slice(i + 1).replace(/\+/g, ' ')); });
+  return o;
+}
+/* le chiamate a Google che l'app può fare tramite lo script: ognuna con le sue regole */
+function rest_(em, url, metodo, corpo) {
+  var m;
+  /* fogli: registro (consiglio) e risposte delle open call (lettura) */
+  if ((m = /^https:\/\/sheets\.googleapis\.com\/v4\/spreadsheets\/([A-Za-z0-9_-]{20,80})(\/values\/[^?#]+(\?valueInputOption=USER_ENTERED)?|\?fields=[^&#]+|:batchUpdate)$/.exec(url))) {
+    var legge = metodo === 'GET';
+    if (!puo_(em, legge ? 'get_values' : 'scrive', m[1])) throw noPermesso_();
+    if (!legge && !(metodo === 'PUT' && /^\/values\//.test(m[2])) && !(metodo === 'POST' && m[2] === ':batchUpdate')) throw noPermesso_();
+    if (m[2] === ':batchUpdate' && !(corpo && corpo.requests && corpo.requests.every(function (x) { return x.insertDimension; }))) throw noPermesso_();
+    return chiama_(metodo, url, corpo);
+  }
+  /* posta: la casella di chi chiede, con il suo permesso (solo lettura) */
+  if (/^https:\/\/gmail\.googleapis\.com\/gmail\/v1\/users\/me\/(threads(\?[^#]*)?|threads\/[A-Za-z0-9]+(\?[^#]*)?|messages\/[A-Za-z0-9]+\/attachments\/[A-Za-z0-9_-]+)$/.test(url)) {
+    if (metodo !== 'GET' || !delConsiglio_(em)) throw noPermesso_();
+    return chiama_('GET', url, undefined, tokenPosta_(em));
+  }
+  /* Drive: solo l'elenco dei PDF nelle cartelle dei verbali */
+  if ((m = /^https:\/\/www\.googleapis\.com\/drive\/v3\/files\?(.*)$/.exec(url))) {
+    var p = parametri_(m[1]), c = /^'([A-Za-z0-9_-]+)' in parents and trashed=false and mimeType='application\/pdf'$/.exec(p.q || '');
+    if (metodo !== 'GET' || !c || cartelleVerbali_().indexOf(c[1]) < 0 || !delConsiglio_(em)) throw noPermesso_();
+    return chiama_('GET', url);
+  }
+  /* Google Calendar: solo il calendario «Bagaera» dell'app (o crearlo, se non c'è ancora) */
+  if ((m = /^https:\/\/www\.googleapis\.com\/calendar\/v3\/calendars(?:\/([^/?#]+)(\/(events|acl)(\/[^/?#]+)?)?)?(\?[^#]*)?$/.exec(url))) {
+    if (!delConsiglio_(em)) throw noPermesso_();
+    var g = prendi_('config/gcal') || {};
+    if (!m[1]) { if (metodo !== 'POST' || g.calendarId) throw noPermesso_(); return chiama_('POST', url, corpo); }
+    if (decodeURIComponent(m[1]) !== g.calendarId) throw noPermesso_();
+    if (!m[2] && metodo !== 'GET') throw noPermesso_();
+    return chiama_(metodo, url, corpo);
+  }
+  throw noPermesso_();
+}
+/* cerca nella posta di chi chiede e prende oggetto e mittente di ogni conversazione in un colpo solo */
+function gmailCerca_(em, q, max) {
+  if (!delConsiglio_(em)) throw noPermesso_();
+  var base = 'https://gmail.googleapis.com/gmail/v1/users/me/', tok = tokenPosta_(em);
+  var l = chiama_('GET', base + 'threads?maxResults=' + Math.min(50, Number(max) || 25) + '&q=' + encodeURIComponent(String(q || '')), undefined, tok);
+  var ts = l.threads || []; if (!ts.length) return { threads: [] };
+  var rs = UrlFetchApp.fetchAll(ts.map(function (t) { return { url: base + 'threads/' + t.id + '?format=metadata&metadataHeaders=Subject&metadataHeaders=From', headers: { Authorization: 'Bearer ' + tok }, muteHttpExceptions: true }; }));
+  return { threads: rs.map(function (r) { try { return JSON.parse(r.getContentText()); } catch (e) { return {}; } }).filter(function (d) { return d && d.id; }) };
+}
+/* Drive dei verbali: scarica un PDF (solo se sta in una cartella dei verbali) */
+function driveScarica_(em, id) {
+  if (!delConsiglio_(em) || !/^[A-Za-z0-9_-]{10,80}$/.test(id)) throw noPermesso_();
+  var f = chiama_('GET', 'https://www.googleapis.com/drive/v3/files/' + id + '?fields=parents,mimeType&supportsAllDrives=true');
+  var dentro = (f.parents || []).some(function (x) { return cartelleVerbali_().indexOf(x) >= 0; });
+  if (!dentro) throw noPermesso_();
+  var r = UrlFetchApp.fetch('https://www.googleapis.com/drive/v3/files/' + id + '?alt=media&supportsAllDrives=true', { headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }, muteHttpExceptions: true });
+  if (r.getResponseCode() >= 300) throw errore_('no_accesso', "L'account del consiglio non riesce a scaricare il file dal Drive.");
+  return { b64: Utilities.base64Encode(r.getContent()) };
+}
+/* Drive dei verbali: mette un PDF in una cartella dei verbali */
+function driveCarica_(em, cartella, nome, b64) {
+  if (!delConsiglio_(em) || cartelleVerbali_().indexOf(cartella) < 0) throw noPermesso_();
+  nome = nome.replace(/[\\/:*?"<>|]+/g, ' ').slice(0, 120) || 'verbale.pdf';
+  var bytes = Utilities.base64Decode(b64);
+  if (!bytes.length || bytes.length > 12e6) throw errore_('tool_error', 'Il PDF è vuoto o troppo grande.');
+  var conf = 'bagaera' + Date.now(), meta = JSON.stringify({ name: nome, parents: [cartella], mimeType: 'application/pdf' });
+  var testa = Utilities.newBlob('--' + conf + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + meta + '\r\n--' + conf + '\r\nContent-Type: application/pdf\r\n\r\n').getBytes();
+  var coda = Utilities.newBlob('\r\n--' + conf + '--').getBytes();
+  var r = UrlFetchApp.fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&supportsAllDrives=true&fields=id,name', { method: 'post',
+    contentType: 'multipart/related; boundary=' + conf, payload: testa.concat(bytes).concat(coda), headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }, muteHttpExceptions: true });
+  var j = {}; try { j = JSON.parse(r.getContentText() || '{}'); } catch (e) {}
+  if (r.getResponseCode() >= 300) throw errore_(r.getResponseCode() === 403 || r.getResponseCode() === 404 ? 'no_accesso' : 'upstream_error', (j.error && j.error.message) || ('HTTP ' + r.getResponseCode()));
+  return j;
+}
+/* Google si usa con l'account del consiglio (non con l'eventuale account di servizio); per la posta con il permesso di chi chiede */
+function chiama_(metodo, url, corpo, token) {
+  var o = { method: String(metodo).toLowerCase(), contentType: 'application/json', headers: { Authorization: 'Bearer ' + (token || ScriptApp.getOAuthToken()) }, muteHttpExceptions: true };
+  if (corpo !== undefined && corpo !== null) o.payload = JSON.stringify(corpo);
+  var r = UrlFetchApp.fetch(url, o), c = r.getResponseCode(), j = {};
+  try { j = JSON.parse(r.getContentText() || '{}'); } catch (e) {}
+  if (c === 403 || c === 404) {
+    var cosa = /sheets/.test(url) ? 'questo foglio' : /calendar/.test(url) ? 'il calendario «Bagaera»' : /drive/.test(url) ? 'questo file o cartella del Drive' : 'questa cosa';
+    throw errore_('no_accesso', "L'account dello script (" + Session.getEffectiveUser().getEmail() + ') non vede ' + cosa + ': va condiviso con lui. ' + ((j.error && j.error.message) || ''));
+  }
+  if (c >= 300) throw errore_('upstream_error', (j.error && j.error.message) || ('HTTP ' + c));
+  return j;
+}
+
+/* ---------------- la posta di ciascuno: permesso dato una volta, tenuto qui ---------------- */
+
+function segreto_(silenzio) {
+  var x = PropertiesService.getScriptProperties().getProperty('CLIENT_SECRET');
+  if (!x && !silenzio) throw errore_('config', "Manca CLIENT_SECRET nelle proprietà dello script (Impostazioni progetto → Proprietà script).");
+  return x || '';
+}
+/* il «biglietto» di Google che arriva con il permesso: dice di chi è la casella */
+function chiDalBiglietto_(idt) {
+  try { var p = String(idt || '').split('.')[1].replace(/-/g, '+').replace(/_/g, '/'); while (p.length % 4) p += '='; return JSON.parse(Utilities.newBlob(Utilities.base64Decode(p)).getDataAsString()); } catch (e) { return {}; }
+}
+/* l'app torna da Google con un codice: lo cambio con il permesso permanente e lo tengo a nome di chi l'ha dato */
+function postaCollega_(em, code, redirectUri) {
+  if (!delConsiglio_(em)) throw noPermesso_();
+  if (!code || !/^https:\/\/(www\.)?bagaera\.it\/app\/?$/.test(redirectUri)) throw errore_('tool_error', 'Richiesta non valida.');
+  var r = UrlFetchApp.fetch('https://oauth2.googleapis.com/token', { method: 'post', muteHttpExceptions: true,
+    payload: { code: code, client_id: CLIENT_ID, client_secret: segreto_(), redirect_uri: redirectUri, grant_type: 'authorization_code' } });
+  var j = {}; try { j = JSON.parse(r.getContentText() || '{}'); } catch (e) {}
+  if (r.getResponseCode() !== 200 || !j.refresh_token) throw errore_('tool_error', 'Google non ha dato il permesso permanente (' + (j.error_description || j.error || ('HTTP ' + r.getResponseCode())) + '). Riprova da «Collega la tua posta».');
+  var b = chiDalBiglietto_(j.id_token);
+  if (String(b.email || '').toLowerCase() !== em || b.aud !== CLIENT_ID) {
+    UrlFetchApp.fetch('https://oauth2.googleapis.com/revoke?token=' + encodeURIComponent(j.refresh_token), { method: 'post', muteHttpExceptions: true });
+    throw errore_('tool_error', 'Hai scelto un account Google diverso da quello con cui sei nell\'app (' + em + '): riprova scegliendo quello.');
+  }
+  PropertiesService.getScriptProperties().setProperty('posta_' + em, j.refresh_token);
+  CacheService.getScriptCache().put('pt_' + em, j.access_token, 3000);
+  return { collegata: true, email: em };
+}
+function postaScollega_(em) {
+  var pr = PropertiesService.getScriptProperties(), rt = pr.getProperty('posta_' + em);
+  if (rt) UrlFetchApp.fetch('https://oauth2.googleapis.com/revoke?token=' + encodeURIComponent(rt), { method: 'post', muteHttpExceptions: true });
+  pr.deleteProperty('posta_' + em); CacheService.getScriptCache().remove('pt_' + em);
+  return { collegata: false };
+}
+/* permesso di un'ora per leggere la posta di em, preso con la sua chiave di rinnovo (tenuto 50 minuti) */
+function tokenPosta_(em) {
+  var c = CacheService.getScriptCache(), t = c.get('pt_' + em); if (t) return t;
+  var pr = PropertiesService.getScriptProperties(), rt = pr.getProperty('posta_' + em);
+  if (!rt) throw errore_('posta_da_collegare', 'Collega la tua posta: tocca «Collega la tua posta» qui sotto, una volta sola.');
+  var r = UrlFetchApp.fetch('https://oauth2.googleapis.com/token', { method: 'post', muteHttpExceptions: true,
+    payload: { client_id: CLIENT_ID, client_secret: segreto_(), refresh_token: rt, grant_type: 'refresh_token' } });
+  var j = {}; try { j = JSON.parse(r.getContentText() || '{}'); } catch (e) {}
+  if (r.getResponseCode() !== 200 || !j.access_token) {
+    if (j.error === 'invalid_grant') pr.deleteProperty('posta_' + em);
+    throw errore_('posta_da_collegare', 'Il permesso della tua posta non vale più (tolto dall\'account Google o password cambiata): ricollegala, una volta.');
+  }
+  c.put('pt_' + em, j.access_token, 3000);
+  return j.access_token;
+}
+
