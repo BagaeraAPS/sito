@@ -1534,6 +1534,8 @@ body.kiosk #neve, body.nv-ferma #neve, body.gx-dentro #neve, body.kiosk .nv-top 
 .nv-regalo.tocca { cursor: pointer; }
 .nv-regalo.trema { animation: nv-trema .5s ease; transform-box: fill-box; transform-origin: 50% 100%; }
 @keyframes nv-trema { 20% { transform: rotate(-7deg); } 40% { transform: rotate(6deg); } 60% { transform: rotate(-4deg); } 80% { transform: rotate(2deg); } }
+.nv-lungo .nv-regalo.trema { animation-name: nv-trema-l; }
+@keyframes nv-trema-l { 20% { transform: rotate(-2.5deg); } 40% { transform: rotate(2deg); } 60% { transform: rotate(-1.4deg); } 80% { transform: rotate(.7deg); } }
 .nv-suggerimento { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); z-index: 2; margin: 0; padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.92); color: #5a0f17;
   font-weight: 700; font-size: .85rem; white-space: nowrap; box-shadow: 0 4px 12px -4px rgba(0,0,0,.4); pointer-events: none; }
 .nv-azioni { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 14px 0 4px; }
@@ -1566,13 +1568,15 @@ body.kiosk #neve, body.nv-ferma #neve, body.gx-dentro #neve, body.kiosk .nv-top 
   radial-gradient(ellipse at 50% 0%, #27467f 0%, #132a56 45%, #0a1530 100%); }
 .nv-ov-neve { position: absolute; inset: 0; pointer-events: none; }
 .nv-ov-terra { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 22vh; }
-.nv-ov-scena { position: absolute; left: 0; right: 0; bottom: 9vh; height: min(46vh, 360px); }
-.nv-ov-albero { position: absolute; left: 6%; bottom: 0; height: 100%; width: auto; max-width: 40%; }
-.nv-ov-regali { position: absolute; left: 22%; bottom: 0; display: flex; gap: 4px; align-items: flex-end; }
-.nv-ov-pacco { width: clamp(38px, 11vw, 64px); height: auto; transform: scale(0); transform-origin: 50% 100%; }
+/* 10/12 («va fuori dai bordi»): albero e Babbo Natale misurati sulla larghezza oltre che sull'altezza, così sul telefono non si
+   sovrappongono; l'albero poggia a terra e i regali stanno davanti al tronco */
+.nv-ov-scena { position: absolute; left: 0; right: 0; margin: 0 auto; max-width: 900px; bottom: 9vh; --h: min(46vh, 360px); height: var(--h); --alb: min(calc(var(--h) * .7), 34%); }
+.nv-ov-albero { position: absolute; left: 5%; bottom: 0; width: var(--alb); height: auto; }
+.nv-ov-regali { position: absolute; left: calc(5% + var(--alb) / 2); bottom: -4px; transform: translateX(-50%); display: flex; gap: 3px; align-items: flex-end; }
+.nv-ov-pacco { width: clamp(30px, min(calc(var(--h) * .2), 10vw), 60px); height: auto; transform: scale(0); transform-origin: 50% 100%; }
 .nv-ov.fase-2 .nv-ov-pacco { animation: nv-pop .5s cubic-bezier(.3, 1.6, .5, 1) both; animation-delay: calc(var(--i) * .28s); }
 @keyframes nv-pop { from { transform: scale(0) translateY(-30px); } to { transform: scale(1); } }
-.nv-ov-babbo { position: absolute; right: 4%; bottom: 0; height: 80%; aspect-ratio: 140 / 150; transform: translateX(110vw); }
+.nv-ov-babbo { position: absolute; right: 4%; bottom: 0; width: min(calc(var(--h) * .75), 54%); height: auto; aspect-ratio: 140 / 150; transform: translateX(110vw); }
 .nv-babbo { width: 100%; height: 100%; display: block; }
 .nv-ov.fase-1 .nv-ov-babbo { animation: nv-cammina 2.4s cubic-bezier(.25, .7, .35, 1) both; }
 .nv-ov.fase-1 .nv-babbo { animation: nv-saltella .4s ease-in-out 6 alternate; }
@@ -1581,7 +1585,7 @@ body.kiosk #neve, body.nv-ferma #neve, body.gx-dentro #neve, body.kiosk .nv-top 
 .nv-ov.fase-3 .nv-babbo { animation: nv-saluta .5s ease-in-out 4 alternate; transform-origin: 50% 100%; }
 @keyframes nv-saluta { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
 .nv-fumetto { position: absolute; right: 62%; top: -6%; margin: 0; padding: 8px 12px; border-radius: 14px; background: #fff; color: #5a0f17; font-weight: 800; font-size: clamp(.85rem, 3.4vw, 1.05rem); line-height: 1.2;
-  white-space: nowrap; box-shadow: 0 6px 18px -8px rgba(0,0,0,.5); opacity: 0; transform: scale(.6); transform-origin: 100% 100%; transition: opacity .25s, transform .3s cubic-bezier(.3, 1.6, .5, 1); }
+  width: max-content; max-width: min(56vw, 250px); box-shadow: 0 6px 18px -8px rgba(0,0,0,.5); opacity: 0; transform: scale(.6); transform-origin: 100% 100%; transition: opacity .25s, transform .3s cubic-bezier(.3, 1.6, .5, 1); }
 .nv-fumetto::after { content: ""; position: absolute; right: 8px; bottom: -7px; border: 7px solid transparent; border-top-color: #fff; border-bottom: 0; }
 .nv-ov.fase-3 .nv-fumetto { opacity: 1; transform: scale(1); }
 .nv-ov.fase-4 .nv-fumetto { opacity: 0; }
@@ -1638,6 +1642,23 @@ body.kiosk #neve, body.nv-ferma #neve, body.gx-dentro #neve, body.kiosk .nv-top 
 .lsp-sugv p { margin: 0; }
 .lsp-come p { margin: 0; } .lsp-come ul { margin: 0; padding-left: 1.2em; }
 .lsp-sug .pb p { margin: 0 0 6px; }
+/* 10/12: Finanze → Da registrare */
+.dr-r .dr-ic { width: 34px; height: 34px; border-radius: 50%; background: var(--surf); border: 1px solid var(--line); display: grid; place-items: center; flex: 0 0 auto; }
+.dr-r .dr-ic svg { width: 18px; height: 18px; }
+.dr-ok svg { width: 16px; height: 16px; vertical-align: -3px; }
+.dr-tot { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.dr-forse .btn { margin-top: 8px; }
+.dr-att svg, .dr-gemelli svg { width: 16px; height: 16px; vertical-align: -3px; }
+.dr-gemelli ul, .dr-simili ul { margin: 6px 0; padding-left: 1.1em; }
+.dr-simili li .btn { margin-top: 6px; }
+.dr-cam .li { align-items: center; }
+/* 10/12 sera: più movimenti in una riga */
+.dr-ck { width: 20px; height: 20px; border-radius: 6px; border: 2px solid var(--rule); display: grid; place-items: center; background: var(--surf); }
+.dr-su .dr-ck { background: var(--verde); border-color: var(--verde); color: #fff; }
+.dr-ck svg { width: 14px; height: 14px; }
+.dr-selon .dr-r { scroll-margin-bottom: 150px; }
+.dr-selbar { position: sticky; bottom: calc(var(--tab-h, 64px) + 12px); z-index: 4; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px; padding: 10px 12px; border-radius: 14px; background: var(--surf); border: 1px solid var(--line); box-shadow: var(--shadow); }
+.dr-ins-l .li { padding: 6px 12px; }
 
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><symbol id="s-picto" viewBox="269.6 205.0 810.8 440.4"><path d="M457.42,452.1c-20.6,7.13,5.64,36.68,17.82,61.08,12.18,24.39-20.1,38.9-48.45,40.88-28.35,1.98-18.46,5.93-25.05,42.2-7.1,39.07-29.7,21.74-33.68,18.34-.55-.47-1.1-.92-1.66-1.38-19.49-15.99-22.26-44.2,1.06-55.86,23.74-11.87,59.34-21.1,58.02-50.11-1.32-29.01-32.34-36.92-21.44-72.53,10.89-35.6,10.89-54.06-6.25-55.38-6.9-.53-11.88,6.42-17.34,15-7.77,12.2-19.16,20.77-35.37,20.77-18.11,0-43.08-3.22-63.7-26.82-18.79-21.5-15.6-44.93,13.05-45.59,34.68-.8,15.1,17.06,27.35,38.64,6.81,12,20.94,26.93,29.21,9.21,9.23-19.78,27.03-66.59,58.02-51.43,30.99,15.16,21.48,39.42,48.72,49.17,15.24,5.45-2.97,10.25-9.55-50.96-1.55-14.44-4.91-58.21,27.08-58.21s58.01,1.98,55.22,28.35c-2.79,26.37-44.33,60-43.01,85.71,1.32,25.71,13.16,35.22,31.19,23.74,0,0,31.49-31.29,66.66-28.95,35.16,2.34,43.66,31.65,63,24.18,0,0,27.03-10.33,35.52-26.21,11.68-21.85-74.24-19.22-54.52-51.81,19.72-32.59,75.91-51.88,88.03-19.81,12.12,32.06-14.15,67.66-14.16,67.66,0,0,32.39-26.37,45.82-14.51,13.43,11.87,15.8,32.97,23.85,34.28,8.04,1.32,17.01-25.05,32.31-19.78,15.3,5.27,57.25,19.78,85.73,9.23,28.47-10.55,43.39-14.5,43.4-14.51,0,0-51.91-.32-59.35-23.46-6.93-21.56-2.2-63.57,59.35-45.11,61.56,18.46,81.34,28.91,64.19,50.72-17.14,21.81-52.75,32.35-31.65,46.86,0,0,42.17,33.08,61.94,10.24,17-19.63,47.96-94.13-18.43-114.42-46.02-14.06-47.47-68.25-15.82-87.53,31.65-19.28,89.67-4.79,85.71,17.63-3.96,22.43-15.82,11.79-36.92,12.49-21.1.7-38.24,13.89,0,38.94,38.24,25.05,39.38,94.49,17.14,130.55-17.3,28.06-36.92,46.15-69.89,35.6-32.97-10.55-65.93-42.2-65.93-5.27s60.66,27.69,47.47,71.21c-13.19,43.52-51.43,51.43-2.64,61.98s32.97,51.43-19.78,56.7c-52.75,5.27-94.53,7.91-88.8-39.56,5.73-47.47,14.58-66.32,30-50.11,22.44,23.58-34.89,58.8,12.33,65.21,48.18,6.54,53.53-15.17,31.07-29.61-22.48-14.46-26.79-34.28-14.92-55.38,11.87-21.1,2.31-43.17-16.65-46.64-18.96-3.47-96.67-19.29-79.57,9.72,17.1,29.01,25.81,48.79,8.93,56.7-16.88,7.91-59.39-3.96-65.17-19.78-5.78-15.82,10.71-35.6,25.54-23.74,14.84,11.87,18.52-10.21,12.72-22.91-5.8-12.7-8.96-46.98,26.91-43.03,35.86,3.96,32.58-19.88,21.03-21.1-41.35-4.38-65.24,20.65-72.47,29.75-2.3,2.9-5.81,4.68-9.5,4.54-13.94-.54-10.36-25.06-22.11-43.52-13.43-21.1-41.95,3.96-27.05,30.33,10.06,17.8,3.35,40.41-5.69,58.09-13.42,26.24-2.79,58.49,23.45,71.91,11.78,6.02,27.31,11.34,47.76,15.05,26.1,4.74-11.85,52.75-24.5,55.38-12.65,2.64-19-6.59-4.24-25.05,12.38-15.49-3.62-18.91-31.69-15.72-17.07,1.94-34.27-4.1-45.9-16.75-11.85-12.89-15.94-30.38-.19-58.52,4.27-7.63-33.24-1.32-41.16,19.78-7.91,21.1,9.23,54.06-25.05,84.39-34.28,30.33-63.3,15.82-81.09,13.19-17.8-2.64.66-30.33,33.62-25.05,32.97,5.27,39.26-14.58,25.47-64.44-11.6-41.93,19.63-77.62,64.24-66.02,41.34,10.75,9.16-31.48-24.32-37.01-33.67-5.55-34.25-24.77-54.68-24.77-47.16,0-50.08,68.07-50.05,72.2,0,.13,0,.26-.02.39-2.37,27.46,3.64,21.54,10.7,45.21,7.08,23.74-17.53,41.47-36.65,46.75-19.12,5.27-3.96,18.46,10.71,39.56,14.67,21.1-37.74,25.05-50.93,20.44-13.19-4.62-13.19-16.48,5.27-17.99,18.46-1.5,9.89-16.96-5.93-26.19-11.87-6.92-3.36-22.96,16.68-32.33,20.79-9.73,24.56-23.74,18.52-54.85-5.1-26.27-14.29-68.77-38.85-60.27Z"/></symbol><symbol id="s-word" viewBox="44.2 711.6 1261.5 163.4"><path d="M44.23,714.98h98.68c29.98,0,50.8,13.65,50.8,39.16,0,15-7.16,24.84-22.15,30.21,21.26,4.92,32.22,18.12,32.22,38.49,0,29.09-22.38,48.78-64,48.78H44.23v-156.64ZM127.25,777.64c16.33,0,26.18-7.61,26.18-19.69s-9.18-18.35-26.18-18.35h-38.27v38.04h38.27ZM134.41,844.77c18.35,0,29.09-8.06,29.09-23.05s-10.29-22.83-29.09-22.83h-45.43v45.88h45.43ZM393.08,871.62h-44.76l-10.52-26.41h-71.38l-10.52,26.41h-44.76l68.03-156.64h45.87l68.03,156.64ZM328.86,822.84l-26.63-67.36-26.86,67.36h53.48ZM569.62,763.54l-34.01,12.98c-10.07-19.24-25.51-32.89-50.12-32.89-29.09,0-44.08,18.8-44.08,47.89,0,32,18.12,50.13,50.35,50.13,27.53,0,42.07-13.2,46.1-28.64h-53.93v-24.62h90.85v83.24h-35.81v-39.16c-9.4,29.09-29.76,42.52-59.3,42.52-46.77,0-78.77-33.34-78.77-82.12s30.88-81.23,87.94-81.23c47.66,0,73.62,23.27,80.78,51.91ZM768.09,871.62h-44.76l-10.52-26.41h-71.38l-10.52,26.41h-44.76l68.03-156.64h45.87l68.03,156.64ZM703.86,822.84l-26.63-67.36-26.86,67.36h53.48ZM924.49,871.62h-139.41v-156.64h134.94v26.85h-90.18v37.37h81.23v22.38h-81.23v42.07h94.66v27.97ZM1110.65,759.07c0,22.15-13.2,38.71-31.55,45.43l37.37,67.13h-46.99l-33.12-63.77h-38.27v63.77h-44.76v-156.64h106.52c29.98,0,50.79,15.89,50.79,44.08ZM1038.15,785.47c19.92,0,29.99-9.17,29.99-22.38s-9.62-21.26-29.99-21.26h-40.05v43.64h40.05ZM1305.77,871.62h-44.76l-10.52-26.41h-71.38l-10.52,26.41h-44.76l68.03-156.64h45.87l68.03,156.64ZM1241.55,822.84l-26.63-67.36-26.86,67.36h53.48Z"/></symbol><symbol id="s-o1" viewBox="0 0 99.8 129.8"><path d="M49.2,129.6C42.4,128.7 39.7,125.8 39.8,119.3C39.8,114.4 41.4,105.1 42.8,102.5C44.2,99.6 46.3,99.5 48.2,102.3C49.9,104.5 49.8,106.7 48.2,110.9C46.4,115.7 46.2,116.4 46.2,117.4C46.1,120.0 48.0,121.2 53.3,121.7C62.8,122.7 66.4,117.9 59.9,112.8C53.7,107.8 52.5,103.3 55.7,96.0C57.5,91.8 57.6,88.9 56.1,86.0C54.9,83.5 53.4,82.5 50.0,81.7C41.1,79.8 33.1,79.3 30.7,80.5C29.3,81.1 28.7,82.1 28.9,83.2C29.0,83.6 30.0,85.7 31.0,87.8C34.8,95.5 35.3,99.0 33.0,101.1C31.6,102.3 30.5,102.6 27.6,102.6C22.2,102.5 16.0,99.8 14.5,96.7C13.1,93.9 14.1,89.9 16.7,88.3C18.1,87.5 19.2,87.6 20.9,88.8C21.8,89.3 22.7,89.8 23.1,89.8C25.1,89.7 25.9,86.1 24.6,82.3C23.0,77.3 23.4,72.9 25.7,70.7C27.1,69.3 27.5,69.1 31.8,69.1C36.2,69.1 37.4,68.8 38.7,67.7C40.4,66.1 39.9,63.5 37.7,62.8C36.3,62.4 32.5,62.6 30.0,63.2C25.9,64.3 21.6,67.1 18.7,70.6C17.2,72.5 16.5,73.0 15.3,73.0C13.7,73.0 12.8,71.6 11.8,67.7C9.8,59.3 8.2,57.1 2.7,54.8C0.7,53.9 0.0,53.2 0.0,52.0C-0.0,50.1 3.1,48.2 6.4,48.0L8.3,47.9L9.6,49.3C10.9,50.6 11.3,51.3 13.9,56.9C15.2,59.7 16.2,59.6 18.9,56.4C20.8,53.9 22.1,53.0 23.4,53.0C23.8,53.0 25.7,53.6 27.7,54.3C32.9,56.0 36.2,56.7 40.1,56.9C44.0,57.1 45.3,56.9 48.9,55.5C50.4,54.9 53.4,53.8 55.5,53.0L59.3,51.6L56.5,51.3C50.1,50.6 45.5,48.5 44.0,45.5C43.1,43.7 42.7,39.4 43.3,36.7C43.7,34.7 44.9,32.6 46.3,31.5C49.7,28.8 54.4,29.0 63.4,32.1C81.7,38.6 83.1,41.9 71.7,51.9C65.8,57.0 65.6,58.0 70.2,61.4C75.1,65.0 79.6,66.4 82.8,65.4C87.5,63.8 92.6,50.2 91.5,42.3C90.6,35.7 87.3,31.6 80.9,29.1C74.0,26.5 70.5,21.6 70.5,14.8C70.5,11.8 70.8,10.1 71.9,7.8C73.5,4.5 76.3,2.1 80.1,0.8C82.9,-0.1 89.0,-0.2 92.1,0.7C95.4,1.6 97.7,3.1 98.9,4.8C100.3,6.9 99.6,10.9 97.7,11.9C97.0,12.3 96.6,12.3 94.8,12.1C87.5,11.3 83.9,12.4 83.6,15.3C83.3,17.5 84.9,19.7 88.6,22.6C95.4,27.9 98.1,34.4 98.1,45.2C98.1,54.2 96.6,59.5 92.0,66.3C88.7,71.3 85.1,73.9 81.0,74.2C77.3,74.4 74.7,73.6 67.9,69.9C62.0,66.7 60.4,66.2 59.0,66.9C57.7,67.5 57.4,68.5 57.4,71.5C57.4,73.9 57.4,74.3 58.1,75.5C59.0,77.4 61.0,79.2 64.2,81.2C67.2,83.1 68.8,84.4 69.6,85.9C71.8,89.6 70.4,95.3 65.5,103.0C63.3,106.5 63.0,107.1 63.0,108.1C63.0,109.6 64.1,110.3 68.7,111.6C75.0,113.4 77.3,115.5 77.4,119.1C77.4,123.0 73.1,127.0 67.2,128.3C63.7,129.2 52.2,130.0 49.2,129.6Z"/></symbol><symbol id="s-o2" viewBox="0 0 127.5 126.2"><path d="M62.2,126.0C59.3,125.6 57.5,124.5 57.1,122.7C56.8,121.3 58.3,120.0 60.7,119.5C64.1,118.9 64.8,118.4 64.8,116.8C64.8,115.1 63.4,113.2 60.4,110.8C57.8,108.8 57.5,107.5 58.8,104.8C59.6,103.1 61.8,101.0 64.6,99.4C72.1,95.0 73.0,90.9 69.9,75.7C67.2,62.7 63.2,57.3 58.2,59.8C55.0,61.4 55.6,64.4 61.0,74.3C64.6,81.1 65.1,82.3 64.9,84.5C64.7,87.7 62.7,90.1 58.6,92.1C55.7,93.5 53.5,94.1 49.3,94.6C42.7,95.4 42.5,95.6 42.0,102.6C41.7,106.9 40.9,111.2 40.3,113.2C38.3,118.8 34.2,119.3 29.5,114.4C25.3,109.9 24.2,104.2 26.6,99.7C27.7,97.5 29.1,96.5 34.8,93.6C45.0,88.5 47.7,85.8 48.5,80.4C49.0,77.1 48.0,73.9 44.8,68.6C40.7,61.8 40.5,59.7 42.5,51.4C44.0,45.1 44.3,42.6 44.2,40.0C44.0,36.8 42.8,35.0 40.6,34.6C38.7,34.2 37.2,35.4 35.0,39.0C31.2,45.2 28.2,47.0 21.7,46.7C13.5,46.3 7.0,42.7 2.6,36.2C-0.4,31.7 -0.9,27.0 1.4,24.2C2.9,22.5 6.7,21.5 10.2,22.0C13.8,22.5 14.4,23.3 14.7,28.2C15.0,32.2 15.5,34.2 17.0,36.5C19.7,40.8 22.3,42.1 24.1,40.2C24.6,39.7 25.4,38.1 26.1,36.3C29.1,29.1 31.3,25.2 34.0,22.5C37.1,19.4 39.8,18.8 43.4,20.6C46.7,22.2 48.9,24.7 51.3,29.4C54.0,34.5 55.4,36.1 58.9,37.6L60.3,38.2L59.9,37.7C58.6,35.6 57.1,30.2 56.2,24.1C55.5,19.2 55.4,10.3 56.1,7.7C56.9,4.3 58.6,1.8 60.7,0.7C61.8,0.1 62.0,0.1 66.9,0.1C73.9,0.1 77.0,0.9 79.3,2.9C80.8,4.3 81.3,5.5 81.4,7.9C81.7,12.0 80.5,14.8 74.4,24.3C68.6,33.5 67.5,36.7 68.3,41.8C69.5,49.7 73.6,51.2 79.3,45.9C83.0,42.5 87.9,39.5 92.0,38.2C93.6,37.7 94.4,37.6 97.5,37.6C102.8,37.6 104.9,38.5 110.4,42.9C113.8,45.6 114.9,46.1 116.9,46.0C122.5,45.7 125.3,46.9 126.9,50.4C128.9,54.7 125.4,56.8 116.4,56.8C110.9,56.7 107.7,55.5 103.1,51.6C100.2,49.1 99.0,48.5 97.0,48.3C87.4,47.4 80.8,58.5 80.7,75.5L80.6,79.9L81.4,81.8C84.2,88.4 84.7,90.3 84.3,93.1C83.5,97.9 79.4,102.3 73.4,104.6C70.9,105.6 70.5,105.9 70.0,106.7C69.3,108.0 70.1,109.7 73.8,115.3C76.7,119.6 77.1,120.5 76.4,122.1C75.3,124.8 68.2,126.7 62.2,126.0Z"/></symbol><symbol id="s-o3" viewBox="0 0 122.2 129.8"><path d="M17.0,129.4C12.9,128.7 8.0,127.3 7.3,126.7C5.8,125.3 7.2,121.9 10.2,120.0C13.2,118.1 16.2,117.6 20.8,118.1C26.2,118.8 28.8,117.8 30.4,114.6C32.0,111.6 31.9,105.8 30.1,97.9C28.4,89.9 28.4,90.4 28.6,86.5C28.7,82.4 29.1,80.8 30.5,77.9C34.3,69.9 41.6,66.7 50.9,68.9C55.8,70.0 57.8,69.6 57.8,67.5C57.7,63.0 49.9,56.6 42.2,54.9C38.8,54.1 35.7,52.7 33.1,50.6C27.2,46.1 22.8,46.0 16.3,49.9C2.9,58.1 -2.7,58.0 1.2,49.6C3.2,45.5 6.3,42.0 10.8,39.0C20.7,32.5 29.7,32.2 37.5,38.3C42.9,42.4 43.4,42.8 44.7,43.2C46.3,43.6 47.1,43.5 49.5,42.4C55.8,39.3 61.1,34.0 60.6,31.2C60.3,29.4 58.6,28.2 51.8,25.6C41.9,21.7 39.5,19.3 41.2,14.8C43.9,7.7 54.1,0.5 61.9,0.1C69.3,-0.3 72.9,3.9 72.8,13.1C72.8,18.4 71.7,22.7 69.0,28.2C68.0,30.0 67.7,30.9 68.0,30.7C73.2,27.0 75.8,25.6 78.3,25.2C82.1,24.5 83.9,26.2 87.4,33.9C90.1,39.9 91.0,40.3 93.8,36.8C98.6,30.8 99.1,30.6 106.1,33.1C108.3,33.8 111.9,34.9 114.1,35.3C120.1,36.7 122.2,37.9 122.2,39.8C122.3,41.0 121.4,42.0 119.8,42.8C118.8,43.3 118.1,43.4 114.6,43.5C109.9,43.7 107.7,44.2 104.3,45.9C100.3,47.8 97.1,50.3 94.2,54.0C92.1,56.5 90.5,57.1 88.7,55.9C87.5,55.1 86.9,53.6 85.9,49.5C84.4,43.4 83.3,40.7 81.7,38.9C78.5,35.2 73.2,38.1 72.2,44.2C71.8,46.3 72.2,48.6 73.5,51.6C74.8,54.7 75.1,55.9 75.1,59.2C75.1,63.6 74.0,67.8 71.6,73.2C70.1,76.7 69.7,78.7 69.7,82.5C69.7,86.4 70.2,88.6 71.6,91.7C74.9,98.7 80.6,102.3 92.7,105.4C97.6,106.6 98.3,107.0 98.8,108.8C99.6,112.0 96.1,119.3 91.3,124.3C88.6,127.0 86.3,127.9 84.5,126.8C82.3,125.5 82.8,122.1 86.0,117.5C87.4,115.4 87.7,114.3 87.1,113.2C86.1,111.5 83.1,111.1 74.7,111.6C71.6,111.8 70.8,111.8 69.2,111.4C63.2,110.1 57.8,105.1 56.4,99.6C55.4,95.6 56.1,90.8 58.6,85.0C59.7,82.4 59.7,82.3 57.7,82.3C54.9,82.2 50.5,84.3 48.0,86.8C45.2,89.6 44.5,92.1 44.5,100.1C44.5,107.8 44.0,111.2 42.1,115.1C40.9,117.8 39.4,119.9 36.9,122.4C30.9,128.4 24.3,130.7 17.0,129.4Z"/></symbol><symbol id="s-o4" viewBox="0 0 325.6 400.0"><path d="M92.8,398.6C70.9,391.2 50.5,366.3 59.2,357.6C61.6,355.2 62.6,355.1 76.4,355C97.1,354.9 108,351.5 111.2,344C112.5,340.9 112,339.3 108.2,334.1C98.5,320.8 95.2,303.9 99.8,290.7C104.6,276.7 116.6,267.4 140.5,259C144,257.8 143.3,257.3 135.4,255.4C91.3,244.7 66.3,218.8 70,187.4C72.1,168.9 81.4,143.2 92.8,124.2C100.6,111.3 103.3,105.1 105,97.2C106.6,88.9 106.8,73.1 105.2,67.1C101.3,51.7 82.7,41 54.4,37.9C51.4,37.5 48.1,37.1 47,37C45.9,36.8 37.4,36.6 28,36.4C8.8,36.1 8.4,36.1 4.7,32.8C-1.1,27.7 -1.7,17.3 3.4,8.6C8.1,0.5 20.5,-1.7 44.2,1.3C77.6,5.6 84.2,6.7 96.4,9.9C126.8,17.8 142.1,32.1 146.7,56.6C147.6,61.6 147.7,81.5 146.9,87.4C144.4,105.2 140.2,120 129.2,150.4C118.8,179.2 117.3,185.1 118.8,191.6C123.4,211.6 158.4,217.3 165.2,199.2C167.6,192.8 166.4,187.2 160.3,176.5C153.3,164.3 153,160.4 158,153.8C164.3,145.4 176,141 192.2,141C225.8,141 247.6,159.7 241.3,183C240.2,186.9 237.5,192.5 233.3,199.7C217.5,226.6 219.4,234.5 240,227.6C273.8,216.3 295.5,179.2 280.9,157.9C270.9,143.4 239.8,126.6 207.7,118.4C182.3,111.9 167,91.3 168.8,66.1C170.9,38.1 188.7,17 216.2,9.8C242.4,3 287.6,10.5 309.6,25.2C327.4,37.1 330.9,54.6 317.9,66.6C309.9,74.1 306.9,74.1 274.2,67.3C263.9,65.1 262.6,64.8 256.9,63.8C240.4,60.9 233.9,62 236.8,67.5C240.2,74 248.8,79.7 267.8,88.3C300.5,103.2 312.1,116.5 317.8,145.5C327.8,197.2 306.4,243.5 260.2,270.2C242.4,280.5 233.9,296.1 236.4,314.3C237.9,324.9 245.6,337.9 253.4,342.8C261.8,348.1 270.5,345.7 280.4,335.4C288.2,327.1 290.3,319 287.4,308C284.4,296.6 291.5,286.6 302.6,286.6C335.1,286.6 321.3,374.1 286.3,389.5C262.6,400 226.7,379.2 212,346.4C207.6,336.6 205.9,329.8 203.8,314.2C202.1,301.5 197.9,293.9 190.7,290.5C179.1,284.9 157.2,290.7 145.7,302.3C137.2,310.8 137.2,319.4 145.7,333.9C154.1,348.2 156.4,356.2 154.4,363.8C150.9,377.4 133.7,392.4 115.8,397.7C113.8,398.3 111.3,399.1 110.2,399.4C106.2,400.6 97.3,400.1 92.8,398.6Z"/></symbol><symbol id="s-o5" viewBox="0 0 304.4 400.0"><path d="M78.6,399.1C61,395 50.9,388.7 44.3,377.7C33.5,359.9 36,342.9 50.4,334.7C56.3,331.4 63.9,330.9 74.6,333.2C86.9,335.8 99.3,334.1 105.3,328.8C113.1,322 118.4,303.2 121.6,271.8C121.8,269.6 122.1,267.4 122.2,266.8C123.7,258.3 123.7,228 122.1,221.8C119.7,212 109.1,207.1 99.7,211.4C93.9,214 91.1,218.4 90.4,226C87,262.6 74.1,281.3 52,281.9C34.9,282.4 28.1,274.8 26,253.2C23.9,230.5 17.3,209.3 5.7,188.3C1,179.6 -0,176.8 -0,171.6C0,163.5 4,158.5 13.3,154.9C15.3,154.2 18,153.2 19.2,152.7C22.8,151.3 31.8,151.4 34.8,152.8C43.4,156.9 47.2,164 50.6,182.8C54.3,202.7 61.5,214.5 66.6,209C69.4,206.1 70,198.5 68.8,183.8C67.8,171.1 68.4,152.7 70.2,144.9C73.3,131.5 81.7,125.2 96.2,125.2C105.7,125.2 112.4,117.9 109.2,110.9C108.1,108.4 106.3,107.5 97.7,105C83.5,100.9 77.3,97.8 71.4,91.8C55.1,75.3 57.3,40.7 75.3,30.1C83.5,25.2 88.6,24.5 111.8,25.2C121.8,25.5 128.2,22.8 133.9,15.9C134.7,14.9 137.2,11.9 139.4,9.2C144.7,2.8 148.1,-0 150.5,-0C152.7,0 153.3,1.6 154,9.2C155.2,23.8 156.7,30.3 159,30.7C160.2,31 161.4,29.7 164.8,24.2C173.4,10.4 179.2,7.3 183.9,14.2C188.4,20.8 190.2,43.3 187.6,59.6C184.6,77.7 179.4,94.8 173.6,105.5C171,110.2 171.6,110.3 177.9,106.7C233.5,74 272.4,84.4 292.2,137.3C296.9,150 301,168.6 302.8,185.6C303.1,187.9 303.5,191.2 303.7,192.8C303.9,194.5 304.2,202.6 304.3,210.9C304.5,227.7 303.9,231.5 300,241.7C291.7,262.9 270.3,274.6 253.5,267C242.6,262.1 242.2,253.3 251.4,223.2C258.4,200.3 260.5,188.2 259.6,175.9C257.8,152.7 240.5,131.5 223.2,131.5C217.2,131.5 215.2,132.3 210.9,136.6C204.4,143 205,145.3 216.1,156.7C227.5,168.6 231.1,174.5 233.5,185.7C234.3,189.7 234.5,207 233.7,213C231.7,228.7 228.6,242.9 220.5,274C220,275.7 218.7,280.6 217.6,285C216.4,289.4 215.3,294 215,295.2C214.7,296.4 213.9,300.3 213.1,303.8C209.8,318.4 209.3,325.6 211.2,329.4C214.3,335.6 218.7,334.8 243.6,323.8C267.2,313.4 274.7,313.6 280.2,325C288.1,341.4 280.2,375.4 265.8,386.9C252.3,397.7 226.1,396 204.4,382.8C186.1,371.6 185,367.2 186,306.8C187,245.9 186.1,230.7 180.5,222.4C173.4,211.6 163.3,233.1 159.2,267.6C156,294.3 156,316.1 159.2,345.4C162.3,373.1 144.4,393.6 113.2,398.4C111.6,398.6 109.1,399.1 107.7,399.4C103.6,400.3 82.9,400.2 78.6,399.1Z"/></symbol><symbol id="s-o6" viewBox="0 0 400.0 390.0"><path d="M277.6,389.6C277.1,389.3 275.3,388.8 273.6,388.4C252.8,382.8 237.5,361.7 240.6,342.8C242.2,332.6 246.1,318 251.8,299.6C256.4,284.9 256.4,280.1 251.6,273.3C248.4,268.7 241.2,263.9 234.3,261.8C230.8,260.7 230.7,260.9 230.3,266.4C225.6,346.1 160.3,373.7 88.2,326.5C64.6,311 47.6,311.5 40.7,327.9C31.5,349.5 9.9,357.3 1.4,342.1C-1.2,337.4 -0.8,332.8 2.8,324.4C9.6,308.5 10.7,302.5 8.4,293.2C6.1,283.8 8.5,275.1 14.5,271C26.4,262.8 50.3,267 85.8,283.3C105.3,292.3 116.1,293.7 128.3,288.8C142.8,283 159,263.8 167.3,242.5C180.6,208.7 173.5,159.5 153.6,147.9C137.8,138.6 117.6,143.8 110.2,158.9C102,175.8 104.4,201.6 114.2,201.6C116.1,201.6 117.1,200.4 118.3,196.9C123.9,180.5 142,175.5 156.9,186.3C172.5,197.7 155.4,231.7 130.4,239.2C99.3,248.5 72.5,220.7 63.4,169.8C63.1,167.8 62.6,165.2 62.4,164C55.9,127.8 65.2,102.8 87.2,96.7C94.6,94.6 108.1,93.9 116.4,95.1C126.5,96.6 133,97.7 137.4,98.8C138.3,99 140.6,99.6 142.6,100C144.6,100.5 149.1,101.5 152.6,102.4C172.6,107.3 175.7,107.7 183.7,106.8C201.3,104.9 201.9,95.9 185.5,81.9C171.5,70 164,54.7 164,38.1C164,17.9 177,5.6 202.4,1.6C205.1,1.2 208.3,0.6 209.3,0.4C216.5,-1.1 236.2,0.1 246.6,2.6C273.6,9.2 284.4,30.6 274.9,58.6C274.1,61 271.2,67.5 268.5,73C255.5,99.3 251.4,113.4 256.2,115.5C258.5,116.6 260.4,115.9 267.9,111.3C302.3,90.4 333.3,87.6 356.7,103.1C374,114.6 389.6,137.9 397.3,163.6C402.9,182.1 399.4,202.2 390,206.9C379.1,212.3 365.6,200.1 351.9,172.6C334.8,138.2 324.2,131.7 302.7,142.4C286.6,150.5 268.4,164.9 259.9,176.2C248.3,191.5 250,203.2 264.8,211.6C299.8,231.2 311.9,255.3 303.6,288.8C300.9,299.8 295.8,311.3 289.1,321.9C284.6,329.2 283.8,331.6 285,335.8C287.1,343.5 293.6,347.1 299.5,343.8C302.2,342.3 306.3,338 312,330.6C322.9,316.4 329.1,312 337.5,312.5C346.6,313.1 355.1,319.6 359.4,329.4C365.7,343.6 361.9,359.8 350.2,369.1C343.2,374.8 319.8,384.4 305.6,387.6C303.5,388.1 300.4,388.8 298.6,389.2C295.1,390.1 279.5,390.3 277.6,389.6Z"/></symbol>
@@ -2039,7 +2060,7 @@ window.addEventListener("hashchange", () => {
 function nomePagina(h) {
   const r = String(h || "").replace(/^#/, "") || "home";
   const i = r.indexOf("-"), n = i > 0 ? r.slice(0, i) : r, a = i > 0 ? r.slice(i + 1) : "";
-  const fissi = { home: "Home", calendario: "Calendario", eventi: "Eventi", gruppi: "Gruppi", mison: "Mi son", strumenti: "Strumenti", avvisi: "Avvisi", progetti: "Progetti", medaglie: "Medaglie", storico: "Storico", carico: "Carico", novita: "Novità", spesaev: "Spesa eventi" };
+  const fissi = { home: "Home", calendario: "Calendario", eventi: "Eventi", gruppi: "Gruppi", mison: "Mi son", strumenti: "Strumenti", avvisi: "Avvisi", progetti: "Progetti", medaglie: "Medaglie", storico: "Storico", carico: "Carico", novita: "Novità", spesaev: "Spesa eventi", dareg: "Da registrare" };
   if (fissi[r]) return fissi[r];
   if (n === "ev" && S.cal[a]) return S.cal[a].titolo;
   if (n === "gr" && GRUPPI[a]) return GRUPPI[a].nome;
@@ -4283,7 +4304,7 @@ function apriAnticipo(uid, id, gestione) {
       <div class="list" style="border:2px solid var(--rule)">
         <div class="li">${ic("check", "chev")}<span class="grow small">Inviata il ${esc(fTs(a.creato))}${a.modificato ? ` · modificata il ${esc(fTs(a.modificato))}` : ""}</span></div>
         ${a.corretto ? `<div class="li">${ic("edit", "chev")}<span class="grow small">Categoria corretta da ${esc(primoNome(a.corretto.da))} il ${esc(fTs(a.corretto.at))}${a.corretto.prima ? ` (prima: ${esc(perLabel(a.corretto.prima))})` : ""}</span></div>` : ""}
-        ${a.approvato ? `<div class="li">${ic("check", "chev")}<span class="grow small">Approvata da ${esc(primoNome(a.approvato.da))} il ${esc(fTs(a.approvato.at))}${a.registro ? ` · registro ${a.registro.anno}, n. ${a.registro.n}` : ""}</span></div>` : ""}
+        ${a.approvato ? `<div class="li">${ic("check", "chev")}<span class="grow small">Approvata da ${esc(primoNome(a.approvato.da))} il ${esc(fTs(a.approvato.at))}${a.registro ? (a.registro.n ? ` · registro ${a.registro.anno}, n. ${a.registro.n}` : a.registro.escluso ? " · non va sul registro" : " · sul registro (a mano)") : ""}</span></div>` : ""}
         ${a.stato === "rimborsato" ? `<div class="li">${ic("euro", "chev")}<span class="grow small">Rimborsata ${e.mezzo ? (e.mezzo === "Bonifico" ? "con bonifico" : "in " + esc(e.mezzo.toLowerCase())) : ""} il ${esc(fDataIt(e.data || ""))} da ${esc(primoNome(e.da))}${e.corretto ? ` · corretto da ${esc(primoNome(e.corretto.da))} il ${esc(fTs(e.corretto.at))}${e.corretto.prima && e.corretto.prima.mezzo && e.corretto.prima.mezzo !== e.mezzo ? ` (prima: ${esc(e.corretto.prima.mezzo.toLowerCase())})` : ""}` : ""}</span></div>` : ""}
         ${a.stato === "rifiutato" ? `<div class="li">${ic("x", "chev")}<span class="grow small">Non approvata da ${esc(primoNome(e.da))}${e.nota ? `: «${esc(e.nota)}»` : ""}</span></div>` : ""}
       </div>
@@ -4421,7 +4442,7 @@ function azioniTesoriere(uid, id, a) {
     return `<form data-form="ant-rimborsa" data-u="${uid}" data-id="${id}" class="soft"><h3>Segna come rimborsato</h3>
       <div class="field"><span>Come</span><div class="opts">${radio("mezzo", "Contanti", "Contanti", a.mezzo !== "Bonifico")}${radio("mezzo", "Bonifico", "Bonifico", a.mezzo === "Bonifico")}</div></div>
       <label class="field"><span>Quando</span><input class="in" type="date" name="data" value="${oggi()}" required></label>
-      ${a.registro ? `<label class="check"><input type="checkbox" name="reg" checked><span>Aggiorna il registro (movimento n. ${a.registro.n}): data del rimborso e conto da cui escono i soldi (contanti = cassa, bonifico = conto corrente)</span></label>` : ""}
+      ${a.registro && a.registro.n && !a.registro.insieme ? `<label class="check"><input type="checkbox" name="reg" checked><span>Aggiorna il registro (movimento n. ${a.registro.n}): data del rimborso e conto da cui escono i soldi (contanti = cassa, bonifico = conto corrente)</span></label>` : ""}
       <p class="err" hidden></p><div class="btns"><button class="btn pri">${ic("euro")}Rimborsato</button></div></form>`;
   }
   /* 6/12: un rimborso chiuso si corregge (come e quando), o si riapre se non è ancora stato dato */
@@ -4431,7 +4452,7 @@ function azioniTesoriere(uid, id, a) {
       <p class="small muted">Se l'hai segnato in modo sbagliato, cambia come e quando sono stati dati i soldi.</p>
       <div class="field"><span>Come</span><div class="opts">${radio("mezzo", "Contanti", "Contanti", e.mezzo !== "Bonifico")}${radio("mezzo", "Bonifico", "Bonifico", e.mezzo === "Bonifico")}</div></div>
       <label class="field"><span>Quando</span><input class="in" type="date" name="data" value="${esc(e.data || oggi())}" max="${oggi()}" required></label>
-      ${a.registro ? `<label class="check"><input type="checkbox" name="reg" checked><span>Correggi anche il registro (movimento n. ${a.registro.n}): data del rimborso e conto da cui sono usciti i soldi (contanti = cassa, bonifico = conto corrente)</span></label>` : ""}
+      ${a.registro && a.registro.n && !a.registro.insieme ? `<label class="check"><input type="checkbox" name="reg" checked><span>Correggi anche il registro (movimento n. ${a.registro.n}): data del rimborso e conto da cui sono usciti i soldi (contanti = cassa, bonifico = conto corrente)</span></label>` : ""}
       <p class="err" hidden></p>
       <div class="btns"><button class="btn pri">${ic("check")}Salva la correzione</button><button type="button" class="btn" data-act="ant-riapri" data-u="${uid}" data-id="${id}">${ic("undo")}Non è ancora rimborsato</button></div></form>`;
   }
@@ -4492,7 +4513,7 @@ FORMS["ant-rimborsa"] = async (f) => {
   const uid = f.dataset.u, id = f.dataset.id, a = anticipiTutti().find((x) => x.uid === uid && x.id === id); if (!a) return;
   const data = fv(f, "data"), mezzo = (f.querySelector('[name="mezzo"]:checked') || {}).value || "Contanti";
   let sp = null;
-  if (a.registro && fv(f, "reg")) { try { sp = (await rimborsoSulRegistro(a.registro, { data, conto: contoRimborso(mezzo), importo: a.importo })).spostato; } catch (e) { return fErr(f, "Non ho aggiornato il registro: " + spiegaMcp(e) + " Togli la spunta per segnarlo solo qui."); } }
+  if (a.registro && a.registro.n && !a.registro.insieme && fv(f, "reg")) { try { sp = (await rimborsoSulRegistro(a.registro, { data, conto: contoRimborso(mezzo), importo: a.importo })).spostato; } catch (e) { return fErr(f, "Non ho aggiornato il registro: " + spiegaMcp(e) + " Togli la spunta per segnarlo solo qui."); } }
   await scriviEsito(uid, id, { stato: "rimborsato", esito: { da: ME(), at: Date.now(), mezzo, data } });
   if (sp) await wUpd("esiti/" + uid, { voci: { [id]: { registro: { conto: sp } } } });
   closeSheet(); toast(`Segnato come rimborsato ${mezzo === "Bonifico" ? "con bonifico" : "in contanti"}: ${primoNome(uid)} lo vede nel suo profilo.${sp ? ` Sul registro l'uscita ora è ${sp === "cc" ? "dal conto corrente" : "dalla cassa"}.` : ""}`);
@@ -4501,7 +4522,7 @@ const contoRimborso = (mezzo) => (mezzo === "Bonifico" ? "cc" : "cassa");
 FORMS["ant-rimb-correggi"] = async (f) => {
   const uid = f.dataset.u, id = f.dataset.id, a = anticipiTutti().find((x) => x.uid === uid && x.id === id); if (!a || a.stato !== "rimborsato") return;
   const e = a.esito || {}, data = fv(f, "data"), mezzo = (f.querySelector('[name="mezzo"]:checked') || {}).value || "Contanti";
-  const reg = !!(a.registro && fv(f, "reg"));
+  const reg = !!(a.registro && a.registro.n && !a.registro.insieme && fv(f, "reg"));
   if (mezzo === (e.mezzo || "Contanti") && data === e.data && !reg) return fErr(f, "Non hai cambiato niente.");
   const btn = f.querySelector("button.pri"); btn.disabled = true; btn.textContent = "Correggo…";
   let sp = null;
@@ -4512,9 +4533,9 @@ FORMS["ant-rimb-correggi"] = async (f) => {
 };
 ACT["ant-riapri"] = (el) => {
   const uid = el.dataset.u, id = el.dataset.id, a = anticipiTutti().find((x) => x.uid === uid && x.id === id); if (!a || a.stato !== "rimborsato") return;
-  confirmSheet({ title: "Non è ancora rimborsato?", text: `Il rimborso di ${nm(uid)} (${euro(a.importo)}) torna tra quelli da rimborsare${a.registro ? `; sul registro tolgo la data del rimborso dal movimento n. ${a.registro.n}` : ""}.`, ok: "Riapri", onOk: async () => {
+  confirmSheet({ title: "Non è ancora rimborsato?", text: `Il rimborso di ${nm(uid)} (${euro(a.importo)}) torna tra quelli da rimborsare${a.registro && a.registro.n && !a.registro.insieme ? `; sul registro tolgo la data del rimborso dal movimento n. ${a.registro.n}` : ""}.`, ok: "Riapri", onOk: async () => {
     let nota = "";
-    if (a.registro) { try { await rimborsoSulRegistro(a.registro, { data: null }); } catch (er) { nota = ` Il registro non l'ho cambiato (${spiegaMcp(er)}): togli a mano la data del rimborso dal movimento n. ${a.registro.n}.`; } }
+    if (a.registro && a.registro.n && !a.registro.insieme) { try { await rimborsoSulRegistro(a.registro, { data: null }); } catch (er) { nota = ` Il registro non l'ho cambiato (${spiegaMcp(er)}): togli a mano la data del rimborso dal movimento n. ${a.registro.n}.`; } }
     await wUpd("esiti/" + uid, { voci: { [id]: { stato: "approvato", esito: { da: ME(), at: Date.now(), riaperto: { da: ME(), at: Date.now(), prima: a.esito || null } } } } });
     toast(`Riaperto: è di nuovo tra quelli da rimborsare.${nota}`);
   } });
@@ -4527,7 +4548,7 @@ ACT["ant-tick"] = async (el) => {
   const mezzo = a.registro && a.registro.conto ? (a.registro.conto === "cc" ? "Bonifico" : "Contanti") : a.mezzo || "Contanti";
   await scriviEsito(uid, id, { stato: "rimborsato", esito: { da: ME(), at: Date.now(), mezzo, data } });
   let nota = "";
-  if (a.registro) { try { await segnaRimborsoRegistro(a.registro, data); } catch (e) { nota = " Non ho aggiornato il registro: " + spiegaMcp(e); } }
+  if (a.registro && a.registro.n && !a.registro.insieme) { try { await segnaRimborsoRegistro(a.registro, data); } catch (e) { nota = " Non ho aggiornato il registro: " + spiegaMcp(e); } }
   toast(`Rimborsato ${mezzo === "Bonifico" ? "con bonifico" : "in contanti"}: se non è così, aprilo e correggilo.${nota}`, { label: "Annulla", fn: () => scriviEsito(uid, id, prima) });
 };
 ACT["ant-rifiuta"] = (el) => {
@@ -4553,6 +4574,7 @@ route("finanze", () => {
     <div class="pagehead"><div class="stack"><span class="eyebrow">Dal registro contabile · tesoriere</span><h1>Finanze</h1></div>
       <div class="btns"><div class="seg" role="group" aria-label="Anno">${anni.map((y) => `<button data-act="fin-anno" data-v="${y}" aria-pressed="${y === anno}">${y}</button>`).join("")}</div>
       <button class="btn pri" data-act="fin-registra">${ic("plus")}Registra</button></div></div>
+    ${typeof bloccoDaRegistrare === "function" ? bloccoDaRegistrare() : ""}
     <div id="finBox">${st && st.dati ? htmlFinanze(st.dati) : st && st.err ? `<div class="notice bad">${esc(st.err)}</div><div class="btns">${WEB && !fogliOk() ? bottoneGoogle("sheets") : ""}${WEB && !fogliOk() && motivoRinnovo() ? `<p class="small muted" style="flex-basis:100%">${esc(motivoRinnovo())}</p>` : ""}<button class="btn" data-act="fin-ricarica">Riprova</button></div>` : `<div class="loading">${omini()}<p class="eyebrow">Leggo il registro ${anno}…</p></div>`}</div>
     <div class="btns"><a class="btn sm" href="#pagamenti">${ic("bank")}Pagamenti da fare</a><a class="btn sm" href="#carte">${ic("card")}Carte e budget</a><a class="btn sm" href="#rimborsi">${ic("hand")}Rimborsi</a></div>
     <div class="btns"><button class="btn sm" data-act="fin-ricarica">${ic("undo")}Aggiorna</button><a class="btn sm" href="https://claude.ai/code/artifact/5d580d4d-17cd-485f-a4a1-61fab8352011" target="_blank" rel="noopener">${ic("ext")}Dashboard completa</a>${isAdmin() ? `<button class="btn sm ghost" data-act="fin-registri">Registri per anno</button>` : ""}</div>
@@ -5403,7 +5425,7 @@ function formPag(p) {
   const fm = firmatari();
   const evs = eventi().filter((e) => e.tipo === "evento" && giorniTra(e.data, oggi()) < 60).sort(ordinaEv);
   openSheet({ title: p ? (p.stato === "fatto" ? "Pagamento fatto" : "Pagamento da fare") : "Nuovo pagamento", eyebrow: "Pagamenti", body: `<form data-form="pag" data-id="${p ? p.id : ""}" id="fPg" class="stack">
-    ${p && p.stato === "fatto" ? `<div class="notice small">${ic("check")} Pagato il ${esc(fDataIt(p.fatto.data))} da ${esc(nm(p.fatto.da))}${p.fatto.registro ? ` · registro ${p.fatto.registro.anno} n. ${p.fatto.registro.n}` : ""}.</div>` : ""}
+    ${p && p.stato === "fatto" ? `<div class="notice small">${ic("check")} Pagato il ${esc(fDataIt(p.fatto.data))} da ${esc(nm(p.fatto.da))}${p.fatto.registro ? (p.fatto.registro.n ? ` · registro ${p.fatto.registro.anno} n. ${p.fatto.registro.n}` : p.fatto.registro.escluso ? " · non va sul registro" : " · sul registro (a mano)") : ""}.</div>` : ""}
     <div class="fields"><label class="field"><span>A chi</span><input class="in" name="ben" required maxlength="80" value="${esc((p && p.beneficiario) || "")}" placeholder="es. Service Audio Brianza" ${p ? "" : "autofocus"}></label>
       <label class="field"><span>Quanto</span><span class="money"><b>€</b><input name="imp" inputmode="decimal" required value="${p ? esc(String(p.importo).replace(".", ",")) : ""}"></span></label></div>
     <label class="field"><span>Causale</span><input class="in" name="causale" maxlength="140" value="${esc((p && p.causale) || "")}" placeholder="es. Saldo fattura n. 12 – FF Winter"></label>
@@ -5490,6 +5512,7 @@ function testaDaRegistrare(lista) {
 }
 /* le righe del registro già collegate a qualcosa dell'app (carte e pagamenti): non si propongono */
 function righeUsate() {
+  if (typeof righeCollegate === "function") return righeCollegate();   /* 10/12: tutte le cose dell'app collegate al registro */
   const u = new Set(), metti = (r) => { if (r && r.n) u.add(`${r.anno}:${r.n}`); };
   Object.values(S.cartemov).forEach((m) => metti(m.registro));
   Object.values(S.pagamenti || {}).forEach((p) => metti(p.fatto && p.fatto.registro));
@@ -5691,7 +5714,7 @@ async function cambiaVoceSpesa(evId, s, voce) {
     if (s.anticipo) {
       const a = anticipiTutti().find((x) => x.id === s.anticipo && x.uid === s.da);
       if (a && a.per && a.per.tipo === "evento" && a.per.id === evId) await wUpd("anticipi/" + a.uid, { voci: { [a.id]: { per: { ...a.per, voce }, corretto: { da: ME(), at: Date.now(), prima: (a.corretto && a.corretto.prima) || a.per } } } });
-      if (a && a.registro && typeof correggiDescRegistro === "function") {
+      if (a && a.registro && a.registro.n && !a.registro.insieme && typeof correggiDescRegistro === "function") {
         try { const ok = await correggiDescRegistro(a.registro, (d) => nuovaDescRegistro(d, nomeV(vecchia), nomeV(voce))); if (ok) nota.push(`sul registro (n. ${a.registro.n}) ora c'è «${nomeV(voce) || "senza voce"}»`); }
         catch (e) { nota.push(`il registro non l'ho cambiato (${spiegaMcp(e)}): la voce tra parentesi del movimento n. ${a.registro.n} è ancora «${nomeV(vecchia)}»`); }
       }
@@ -7482,7 +7505,7 @@ ACT["lsp-drink"] = (el) => {
 };
 FORMS["lsp-drink"] = async (f) => {
   const id = f.dataset.id, l = S.ordini[id], d = f.dataset.d; if (!isListaSp(l)) return;
-  const w = Number(fv(f, "peso")) || 1, pesi = { ...(l.pesi || {}) }; if (w === 1) delete pesi[normD(d)]; else pesi[normD(d)] = w;
+  const w = Number(fv(f, "peso")) || 1, pesi = { ...(l.pesi || {}), [normD(d)]: w }; // 1 e non «togli»: l'aggiornamento del sito unisce i campi, una chiave tolta resterebbe
   await wUpd("ordini/" + id, { pesi, agg: Date.now() }); closeSheet();
   toast(w === 1 ? `${d}: normale.` : `${d}: ${w > 1 ? "va di più" : "va meno"}. I suggerimenti sono aggiornati.`);
 };
@@ -7738,7 +7761,8 @@ async function giaNelRegistro(c) {
   const r = await leggiRegistro(String(c.data || oggi()).slice(0, 4), true);
   const giorni = (a, b) => Math.abs((new Date(a) - new Date(b)) / 864e5);
   const parole = String(c.sponsorNome || "").toLowerCase().split(/[^a-zà-ù0-9]+/).filter((w) => w.length >= 4);
-  const cand = r.righe.filter((x) => Math.abs((x.ce || 0) + (x.be || 0) - Number(c.importo)) < 0.005 && giorni(x.data, c.data) <= 15)
+  const usate = typeof righeCollegate === "function" ? righeCollegate() : new Set(), anno = String(c.data || oggi()).slice(0, 4);
+  const cand = r.righe.filter((x) => !usate.has(`${anno}:${x.n}`) && Math.abs((x.ce || 0) + (x.be || 0) - Number(c.importo)) < 0.005 && giorni(x.data, c.data) <= 15)
     .map((x) => ({ x, nome: parole.some((w) => (x.desc + " " + x.tag).toLowerCase().includes(w)) }))
     .sort((a, b) => b.nome - a.nome || giorni(a.x.data, c.data) - giorni(b.x.data, c.data));
   return cand[0] || null;
@@ -7805,6 +7829,362 @@ ACT["sp-nuovo-giro"] = () => {
   confirmSheet({ title: `Iniziare il giro ${nuovo}?`, text: `Gli sponsor tornano «Da contattare» senza promesse. Lo stato del giro ${esc(g)} resta nello storico di ognuno, e i contributi già registrati restano dove sono.`, ok: "Inizia il nuovo giro", onOk: async () => {
     for (const s of sponsors().filter((x) => !isComm(x))) await wUpd("sponsor/" + s.id, { storico: { [g]: { stato: s.stato, promesso: s.promesso || 0, referenti: refDi(s), importo: totSponsor(s.id, g) + ((((s.storico || {})[g] || {}).fonte === "registro") ? Number(((s.storico || {})[g] || {}).importo) || 0 : 0), fonte: (((s.storico || {})[g] || {}).fonte) || "app" } }, stato: "da_contattare", promesso: 0, giro: nuovo });
     await wSet("config/associazione", { ...strip(cfg("associazione")), giro: nuovo, giroIniziato: new Date().toISOString() }); toast(`Giro ${nuovo} iniziato.`); } });
+};
+
+/* ================= DA REGISTRARE (Finanze, 10 dicembre 2026) =================
+   «Nella pagina finanze, mi puoi mettere un qualcosa dove vedere tutte le spese/entrate che non sono state registrate? Magari sono
+   state segnate in giro per l'app ma non sono entrate nel registro contabile.»
+   Tutto quello che l'app sa di soldi entrati o usciti, senza il collegamento al registro (`registro`):
+   - spese con le carte (cartemov, tipo spesa)                       → cartemov/<id>.registro
+   - rimborsi approvati o rimborsati                                 → esiti/<uid>.voci[id].registro
+   - pagamenti fatti                                                 → pagamenti/<id>.fatto.registro
+   - contributi degli sponsor non annullati                          → contributi/<id>.registro
+   - quote delle tessere pagate (non quelle importate dal CSV)       → tessere/<id>.registro
+   - incassi della cassa delle serate chiuse (contanti e POS)        → serate/<id>.registro.{cash, card}
+   - spese segnate da un gruppo nel suo budget (non rimborsi, pagamenti o carte) → budget/<g>.spese[id].registro
+   Per ognuna: scriverla sul registro (riga nuova, campi già pronti), collegarla alla riga che c'è già («Controlla col registro»
+   cerca lo stesso importo entro 15 giorni, 30 per la cassa), «L'ho già scritta a mano» (registro = { manuale }) o «Non va sul registro»
+   (registro = { manuale, escluso }: le altre pagine la vedono come scritta a mano; qui si può rimettere). */
+const FONTI_DR = {
+  carta: { n: "Carte", ic: "card", h: "#carte-registro" }, rimborso: { n: "Rimborsi", ic: "hand", h: "#rimborsi" }, pagamento: { n: "Pagamenti", ic: "bank", h: "#pagamenti" },
+  contributo: { n: "Sponsor", ic: "euro", h: "#sponsor" }, tessera: { n: "Tessere", ic: "card", h: "#soci" }, cassa: { n: "Cassa", ic: "reg" }, gruppo: { n: "Spese dei gruppi", ic: "wallet" },
+};
+const evTitolo = (id) => (id && S.cal[id] ? S.cal[id].titolo : "");
+/* tutte le voci, anche quelle già sistemate se `tutte` */
+function vociDaRegistrare(tutte) {
+  const out = [], add = (x) => { if (!(Number(x.importo) > 0)) return; const imp = Math.round(Number(x.importo) * 100) / 100;
+    const cambiato = !!(x.reg && !x.reg.escluso && x.reg.importo != null && Math.abs(Number(x.reg.importo) - imp) > 0.005);
+    if (!tutte && x.reg) return; out.push({ ...x, importo: imp, cambiato, data: String(x.data || oggi()).slice(0, 10) }); };
+  for (const m of Object.values(S.cartemov || {})) if (m.tipo === "spesa" && !m.eliminata)
+    add({ k: "carta:" + m.id, fonte: "carta", tipo: "U", importo: m.importo, data: m.data, titolo: m.desc, chi: nm(m.chi), dove: `con la ${nomeCarta(m.carta)}`, reg: m.registro,
+      desc: descConVoce(m.desc, m.evento, voceCarta(m), `carta ${nomeCarta(m.carta)}, ${nm(m.chi)}`), codice: "UA1", conto: "cc", tag: evTitolo(m.evento) || (m.budget ? nomeBudget(m.budget) : "Associazione"),
+      segna: (r) => wUpd("cartemov/" + m.id, { registro: r }) });
+  for (const a of anticipiTutti()) if (a.stato === "approvato" || a.stato === "rimborsato")
+    add({ k: "rimborso:" + a.uid + ":" + a.id, fonte: "rimborso", tipo: "U", importo: a.importo, data: a.data, titolo: a.desc, chi: nm(a.uid), dove: a.stato === "rimborsato" ? "rimborsato" : "approvato, da rimborsare", reg: a.registro,
+      desc: descAnticipo(a), codice: "UA1", conto: contoRimborso((a.esito && a.esito.mezzo) || a.mezzo), tag: tagDi(a), anticipo: nm(a.uid),
+      segna: (r) => wUpd("esiti/" + a.uid, { voci: { [a.id]: { registro: r } } }) });
+  for (const p of Object.values(S.pagamenti || {})) if (p.stato === "fatto" && p.fatto)
+    add({ k: "pagamento:" + p.id, fonte: "pagamento", tipo: "U", importo: p.importo, data: p.fatto.data, titolo: [p.causale || "Pagamento", p.beneficiario].filter(Boolean).join(" – "), chi: p.beneficiario, dove: "pagato da " + nm(p.fatto.da), reg: p.fatto.registro,
+      desc: descConVoce([p.causale || "Pagamento", p.beneficiario].join(" – "), p.evento, vocePag(p)), codice: "UA2", conto: p.metodo === "Contanti" ? "cassa" : "cc", tag: evTitolo(p.evento) || (p.budget ? nomeBudget(p.budget) : "Associazione"),
+      segna: (r) => wUpd("pagamenti/" + p.id, { fatto: { registro: r } }) });
+  for (const c of Object.values(S.contributi || {})) if (!c.annullato)
+    add({ k: "contributo:" + c.id, fonte: "contributo", tipo: "E", importo: c.importo, data: c.data, titolo: "Contributo – " + (c.sponsorNome || (S.sponsor[c.sponsorId] || {}).nome || "sponsor"), chi: c.sponsorNome || (S.sponsor[c.sponsorId] || {}).nome || "", dove: "ricevuta " + numRicevuta(c.ricevuta), reg: c.registro,
+      desc: descContributo(c), codice: c.codice || (tagSpDefault() !== "Associazione" ? "EC2" : "EA4"), conto: c.metodo === "Contanti" ? "cassa" : "cc", tag: c.tag || tagSpDefault(),
+      segna: (r) => wUpd("contributi/" + c.id, { registro: r }) });
+  for (const t of Object.values(S.tessere || {})) if (t.pagata && !t.importato)
+    add({ k: "tessera:" + t.id, fonte: "tessera", tipo: "E", importo: t.quota, data: t.data || (t.creato ? isoOf(new Date(t.creato)) : `${t.anno}-01-01`), titolo: `Quota ${t.anno} – ${t.nome}`, chi: t.nome, dove: `tessera n. ${t.numero}${t.metodo ? " · " + t.metodo.toLowerCase() : ""}`, reg: t.registro,
+      desc: `Quota associativa ${t.anno} – ${t.nome}`, codice: "EA1", conto: t.metodo === "Contanti" ? "cassa" : "cc", tag: "Tesseramento",
+      segna: (r) => wUpd("tessere/" + t.id, { registro: r }) });
+  for (const s of Object.values(S.serate || {})) if (s.status === "chiuso" && !s.prova && s.report) for (const [q, nome, conto] of [["cash", "contanti", "cassa"], ["card", "POS", "cc"]]) {
+    const cosa = s.kind === "riunione" ? "Consumi" : "Incasso bar";
+    add({ k: `cassa:${s.id}:${q}`, fonte: "cassa", tipo: "E", importo: s.report[q], data: s.date || (s.closedAt ? isoOf(new Date(s.closedAt)) : oggi()), titolo: `${cosa} ${s.name} (${nome})`, chi: "", dove: s.kind === "riunione" ? "consumi di una riunione" : "cassa della serata", reg: (s.registro || {})[q], h: "#serata-" + s.id,
+      desc: `${cosa} ${s.name} (${nome})`, codice: "EC2", conto, tag: evTitolo(s.calendarioId) || s.name,
+      segna: (r) => wUpd("serate/" + s.id, { registro: { [q]: r } }) });
+  }
+  for (const [g, b] of Object.entries(S.budget || {})) if (GRUPPI[g]) for (const [id, sp] of Object.entries((b && b.spese) || {})) if (!sp.anticipo && !sp.pagamento && !sp.carta)
+    add({ k: `gruppo:${g}:${id}`, fonte: "gruppo", tipo: "U", importo: sp.importo, data: sp.data, titolo: sp.desc, chi: nm(sp.da), dove: "segnata da " + GRUPPI[g].nome, reg: sp.registro, h: "#gr-" + g,
+      desc: descConVoce(sp.desc, sp.evento, sp.voce, GRUPPI[g].nome), codice: "UA1", conto: "cassa", tag: evTitolo(sp.evento) || GRUPPI[g].nome,
+      segna: (r) => wUpd("budget/" + g, { spese: { [id]: { registro: r } } }) });
+  return out.sort((a, b) => a.data.localeCompare(b.data) || a.k.localeCompare(b.k));
+}
+const esclusoDR = (x) => !!(x.reg && x.reg.escluso);
+const giorniDR = (a, b) => Math.abs((new Date(a) - new Date(b)) / 864e5);
+const impRigaDR = (tipo, y) => (tipo === "E" ? (y.ce || 0) + (y.be || 0) : (y.cu || 0) + (y.bu || 0));
+/* forse lo stesso movimento segnato due volte nell'app (es. la stessa spesa con la carta e anche come spesa del gruppo):
+   stessa entrata/uscita, stesso importo, entro 3 giorni. Non tra due tessere (stessa quota lo stesso giorno è normale) né tra contanti e POS della stessa serata. */
+function gemelliDR(x, tutte) {
+  const serata = (y) => (y.fonte === "cassa" ? y.k.split(":")[1] : null);
+  return (tutte || vociDaRegistrare(true)).filter((y) => y.k !== x.k && !esclusoDR(y) && y.tipo === x.tipo && Math.abs(y.importo - x.importo) < 0.005 && giorniDR(y.data, x.data) <= 3
+    && !(x.fonte === "tessera" && y.fonte === "tessera") && !(serata(x) && serata(x) === serata(y)));
+}
+const statoDR = (y) => (y.reg ? (y.reg.n ? `già sul registro, n. ${y.reg.n}` : "già segnata come scritta a mano") : "anche lei da registrare");
+/* le righe del registro già collegate a qualcosa: non si propongono due volte */
+function righeCollegate() { const u = new Set(); for (const x of vociDaRegistrare(true)) if (x.reg && x.reg.n) u.add(`${x.reg.anno}:${x.reg.n}`); return u; }
+async function nelRegistroDR(x, usate) {
+  const anno = x.data.slice(0, 4); if (!registri()[anno]) return null;
+  const r = await leggiRegistro(anno), giorni = giorniDR, max = x.fonte === "cassa" ? 30 : 15, imp = (y) => impRigaDR(x.tipo, y);
+  const parole = [x.titolo, x.chi].join(" ").toLowerCase().split(/[^a-zà-ù0-9]+/).filter((w) => w.length >= 4);
+  const cand = r.righe.filter((y) => !usate.has(`${anno}:${y.n}`) && Math.abs(imp(y) - x.importo) < 0.005 && giorni(y.data, x.data) <= max && (x.fonte === "rimborso" || !y.anticipoNome))
+    .map((y) => ({ y, nome: parole.some((w) => (y.desc + " " + y.tag + " " + (y.anticipoNome || "")).toLowerCase().includes(w)) }))
+    .sort((a, b) => b.nome - a.nome || giorni(a.y.data, x.data) - giorni(b.y.data, x.data));
+  return cand[0] || null;
+}
+
+/* ---------- in Finanze: il riquadro ---------- */
+function bloccoDaRegistrare() {
+  const tutte = vociDaRegistrare(true), l = tutte.filter((x) => !x.reg), cam = tutte.filter((x) => x.cambiato), gem = l.filter((x) => gemelliDR(x, tutte).length);
+  if (!l.length && !cam.length) return `<p class="small muted dr-ok">${ic("check")} Tutto quello che è segnato nell'app è sul registro.</p>`;
+  const ent = l.filter((x) => x.tipo === "E").reduce((s, x) => s + x.importo, 0), usc = l.filter((x) => x.tipo === "U").reduce((s, x) => s + x.importo, 0);
+  const per = Object.keys(FONTI_DR).map((f) => [f, l.filter((x) => x.fonte === f).length]).filter(([, n]) => n);
+  return `<section class="panel dr-box"><div class="ph"><h3>Da registrare</h3><span class="pill warn">${l.length + cam.length}</span></div><div class="pb">
+    ${l.length ? `<p class="small">${l.length === 1 ? "Un movimento segnato nell'app non è" : `${l.length} movimenti segnati nell'app non sono`} sul registro contabile: <b>${esc(euro(ent))}</b> di entrate e <b>${esc(euro(usc))}</b> di uscite.</p>
+    <p class="small muted">${per.map(([f, n]) => `${FONTI_DR[f].n} ${n}`).join(" · ")}</p>` : ""}
+    ${gem.length ? `<p class="small dr-att">${ic("alert")} ${gem.length === 1 ? "Uno potrebbe essere segnato due volte" : `${gem.length} potrebbero essere segnati due volte`} nell'app: controllali prima di registrarli.</p>` : ""}
+    ${cam.length ? `<p class="small dr-att">${ic("alert")} ${cam.length === 1 ? "Un importo è cambiato" : `${cam.length} importi sono cambiati`} dopo la registrazione: va corretto il registro.</p>` : ""}
+    <div class="btns"><a class="btn sm pri" href="#dareg">${ic("chart")}Vedi quali sono</a></div></div></section>`;
+}
+
+/* ---------- la pagina ---------- */
+route("dareg", () => {
+  if (!can.finanze()) return soloConsiglio();
+  const tutte = vociDaRegistrare(true), esc_ = tutte.filter(esclusoDR), da = tutte.filter((x) => !x.reg), cam = tutte.filter((x) => x.cambiato);
+  const filtro = FONTI_DR[S.ui.drF] ? S.ui.drF : "", mostra = S.ui.drEsclusi ? esc_ : da;
+  const lista = mostra.filter((x) => !filtro || x.fonte === filtro), match = S.ui.drMatch || {};
+  const ent = lista.filter((x) => x.tipo === "E").reduce((s, x) => s + x.importo, 0), usc = lista.filter((x) => x.tipo === "U").reduce((s, x) => s + x.importo, 0);
+  const matchG = S.ui.drMatchG || {}, ins = S.ui.drInsieme || {}, sel = S.ui.drSel ? new Set(S.ui.drSel) : null;
+  const trovate = lista.filter((x) => match[x.k] || matchG[x.k]).length, ctrl = S.ui.drControllo || "";
+  return `<div class="wrap">${backLink("finanze", "Finanze")}
+    <div class="pagehead"><div class="stack"><span class="eyebrow">Segnati nell'app, non sul registro</span><h1>Da registrare</h1></div></div>
+    ${cam.length && !S.ui.drEsclusi ? `<section class="panel dr-cam"><div class="ph"><h3>Cambiati dopo la registrazione</h3><span class="pill bad">${cam.length}</span></div><div class="pb"><p class="small">L'importo nell'app non è più quello scritto sul registro (es. una cassa riaperta e richiusa). Correggi la riga sul registro, poi tocca «Corretto».</p></div>
+      <div class="list">${cam.map((x) => `<div class="li dr-r"><span class="dr-ic">${ic(FONTI_DR[x.fonte].ic)}</span><span class="grow"><span class="t">${esc(x.titolo || x.desc)}</span><br><span class="s">${x.reg.n ? `registro ${esc(String(x.reg.anno))}, n. ${x.reg.n}` : "scritto a mano"}: ${esc(euro(x.reg.importo))}, ora ${esc(euro(x.importo))}</span></span>
+        <button class="btn sm" data-act="dr-corretto" data-k="${esc(x.k)}">Corretto</button></div>`).join("")}</div></section>` : ""}
+    <div class="chips hscroll" role="group" aria-label="Da dove arrivano"><button class="chip" data-act="dr-f" data-v="" aria-pressed="${!filtro}">Tutti <em>${mostra.length}</em></button>${Object.entries(FONTI_DR).map(([f, o]) => { const n = mostra.filter((x) => x.fonte === f).length; return n ? `<button class="chip" data-act="dr-f" data-v="${f}" aria-pressed="${filtro === f}">${o.n} <em>${n}</em></button>` : ""; }).join("")}</div>
+    ${S.ui.drEsclusi ? `<div class="notice small">Questi sono segnati come «non va sul registro». Aprine uno per rimetterlo tra quelli da registrare. <button class="lnk" data-act="dr-esclusi">Torna a quelli da registrare</button></div>` : ""}
+    <section class="panel">${lista.length ? `<div class="pb stack s"><p class="small">${lista.length === 1 ? "Un movimento" : `${lista.length} movimenti`}, dal più vecchio: <b>${esc(euro(ent))}</b> di entrate e <b>${esc(euro(usc))}</b> di uscite.${S.ui.drEsclusi ? "" : " Aprine uno per scriverlo sul registro o collegarlo alla riga che c'è già."}</p>
+      ${S.ui.drEsclusi ? "" : `<div class="row"><button class="btn sm" data-act="dr-controlla" ${ctrl === "in corso" ? "disabled" : ""}>${ic("chart")}${ctrl === "in corso" ? "Controllo…" : "Controlla col registro"}</button><button class="btn sm ${sel ? "pri" : ""}" data-act="dr-sel-on">${ic("check")}${sel ? "Fine" : "Più insieme"}</button>
+      ${ctrl === "fatto" ? `<span class="small muted">${trovate ? `${trovate} ${trovate === 1 ? "sembra già scritto" : "sembrano già scritti"} («forse n. …»): aprili e collegali.` : "Nessuno sembra già scritto sul registro."}</span>` : ctrl.startsWith("errore") ? `<span class="small" style="color:var(--bad)">${esc(ctrl.slice(7))}</span>` : ""}</div>`}
+      ${sel ? `<p class="small muted">Tocca i movimenti da mettere in una riga sola del registro (es. le quote delle tessere di un mese), poi «Registra insieme» o «Collega a una riga».</p>` : ""}</div>
+      <div class="list${sel ? " dr-selon" : ""}">${lista.map((x) => rigaDR(x, match[x.k], S.ui.drEsclusi ? [] : gemelliDR(x, tutte), matchG[x.k] && ins[matchG[x.k]], sel)).join("")}</div>
+      `
+      : `<div class="pb">${empty(S.ui.drEsclusi ? "Nessuno escluso" : "Tutto registrato", S.ui.drEsclusi ? "" : filtro ? "Da qui non manca niente sul registro." : "Tutto quello che è segnato nell'app è sul registro contabile.")}</div>`}</section>
+    ${sel && lista.length ? barraSelDR(sel) : ""}
+    ${esc_.length && !S.ui.drEsclusi ? `<p class="small muted">${esc_.length === 1 ? "Uno è segnato" : `${esc_.length} sono segnati`} come «non va sul registro». <button class="lnk" data-act="dr-esclusi">Vedili</button></p>` : ""}
+    <p class="small muted">Contano: spese con le carte, rimborsi approvati, pagamenti fatti, contributi degli sponsor, quote delle tessere (non quelle importate dal file, di solito già nel registro), incassi della cassa delle serate (contanti e POS) e spese segnate dai gruppi nel loro budget. Ogni movimento compare una volta sola: le spese con le carte e i rimborsi che finiscono nel budget di un evento o di un gruppo non si ripetono.</p>
+  </div>`;
+});
+function rigaDR(x, m, gem, g, sel) {
+  const f = FONTI_DR[x.fonte], su = sel && sel.has(x.k);
+  return `<button class="li dr-r${su ? " dr-su" : ""}" data-act="${sel ? "dr-sel" : "dr-apri"}" data-k="${esc(x.k)}" ${sel ? `aria-pressed="${!!su}"` : ""}><span class="dr-ic">${sel ? `<span class="dr-ck">${su ? ic("check") : ""}</span>` : ic(f.ic)}</span><span class="grow"><span class="t">${esc(x.titolo || x.desc)}</span><br>
+    <span class="s">${esc(f.n)} · ${esc(fDataIt(x.data))}${x.dove ? " · " + esc(x.dove) : ""}</span>${m || g || (gem && gem.length) ? `<br>` : ""}${m ? `<span class="pill info">forse n. ${m.y.n}</span>` : ""}${g ? `<span class="pill info">forse insieme ad altri ${g.keys.length - 1} nel n. ${g.y.n}</span>` : ""}${gem && gem.length ? ` <span class="pill warn dr-gem">forse doppione</span>` : ""}</span>
+    <span class="v ${x.tipo === "E" ? "pos" : ""}">${x.tipo === "E" ? "+" : "−"}${esc(euro(x.importo))}<small>${x.tipo === "E" ? "entrata" : "uscita"}</small></span></button>`;
+}
+ACT["dr-f"] = (el) => { S.ui.drF = el.dataset.v; render(true); };
+ACT["dr-esclusi"] = () => { S.ui.drEsclusi = !S.ui.drEsclusi; S.ui.drF = ""; render(true); };
+ACT["dr-controlla"] = async () => {
+  S.ui.drControllo = "in corso"; render(true);
+  try { const usate = righeCollegate(), out = {};
+    const da = vociDaRegistrare().filter((y) => !esclusoDR(y));
+    for (const x of da) { const g = await nelRegistroDR(x, usate); if (g) { out[x.k] = g; usate.add(`${x.data.slice(0, 4)}:${g.y.n}`); } }
+    const gr = await gruppiNelRegistroDR(da.filter((x) => !out[x.k]), usate);
+    S.ui.drMatch = out; S.ui.drInsieme = gr.ins; S.ui.drMatchG = gr.per; S.ui.drControllo = "fatto";
+  } catch (e) { console.warn(e); S.ui.drControllo = "errore " + "Non riesco a leggere il registro: " + spiegaMcp(e); }
+  render(true);
+};
+const voceDR = (k) => vociDaRegistrare(true).find((x) => x.k === k) || null;
+ACT["dr-apri"] = (el) => apriDR(el.dataset.k);
+function apriDR(k) {
+  const x = voceDR(k); if (!x) return; const f = FONTI_DR[x.fonte], m = (S.ui.drMatch || {})[k], anno = x.data.slice(0, 4), haReg = !!registri()[anno], h = x.h || f.h;
+  const gem = x.reg ? [] : gemelliDR(x);
+  openSheet({ title: esc(x.titolo || x.desc), eyebrow: esc(f.n), body: `<div class="stack s">
+    <div class="ctot dr-tot"><div><b>${x.tipo === "E" ? "+" : "−"}${esc(euro(x.importo))}</b><span>${x.tipo === "E" ? "entrata" : "uscita"}</span></div><div><b>${esc(fDataIt(x.data))}</b><span>data</span></div></div>
+    <p class="small muted">${[x.chi, x.dove].filter(Boolean).map(esc).join(" · ")}${h ? ` · <a href="${h}" data-act="sheet-close-go" data-h="${h.slice(1)}">vedi dov'è segnato</a>` : ""}</p>
+    ${!x.reg && (S.ui.drMatchG || {})[k] && (S.ui.drInsieme || {})[(S.ui.drMatchG || {})[k]] ? (() => { const gi = S.ui.drInsieme[S.ui.drMatchG[k]], xs = gi.keys.map(voceDR).filter(Boolean);
+      return `<div class="notice small dr-forse">Nel registro il <b>n. ${gi.y.n}</b> del ${esc(fDataIt(gi.y.data))} «${esc(gi.y.desc)}» (${esc(euro(impRigaDR(x.tipo, gi.y)))}) potrebbe raccogliere questo e altri ${xs.length - 1} movimenti:<ul>${xs.map((y) => `<li>${esc(y.titolo || y.desc)} · ${esc(fDataIt(y.data))} · ${esc(euro(y.importo))}</li>`).join("")}</ul>
+        <button class="btn sm" data-act="dr-collega-ins" data-rk="${esc(S.ui.drMatchG[k])}">${ic("check")}Collega tutti e ${xs.length} al n. ${gi.y.n}</button></div>`; })() : ""}
+    ${gem.length ? `<div class="notice small dr-gemelli">${ic("alert")} <b>Forse è segnato due volte.</b> Con lo stesso importo e la data vicina c'è anche:<ul>${gem.map((y) => `<li>«${esc(y.titolo || y.desc)}» (${esc(FONTI_DR[y.fonte].n)}, ${esc(fDataIt(y.data))}): ${esc(statoDR(y))}</li>`).join("")}</ul>Se è la stessa spesa, registrane una sola e segna l'altra «Non va sul registro».</div>` : ""}
+    ${esclusoDR(x) ? `<div class="notice small">Segnato come «non va sul registro» da ${esc(primoNome(x.reg.da))}. <button class="lnk" data-act="dr-rimetti" data-k="${esc(k)}">Rimettilo tra quelli da registrare</button></div>`
+    : x.reg ? `<div class="notice small">${ic("check")} ${x.reg.n ? `Sul registro ${esc(String(x.reg.anno))}, movimento n. ${x.reg.n}${x.reg.insieme ? `, in una riga sola insieme ad altri ${compagniDR(x).length} movimenti` : ""}.` : "Segnato come già scritto sul registro a mano."}${x.cambiato ? ` L'importo però è cambiato: sul registro ${esc(euro(x.reg.importo))}, ora ${esc(euro(x.importo))}.` : ""}
+      <br><button class="lnk" data-act="dr-scollega" data-k="${esc(k)}">Non è così: togli il collegamento${x.reg.insieme ? " (a tutto il gruppo)" : ""}</button></div>`
+    : `${m ? `<div class="notice small dr-forse">Nel registro c'è il <b>n. ${m.y.n}</b> del ${esc(fDataIt(m.y.data))}: «${esc(m.y.desc)}»${m.y.tag ? ` (${esc(m.y.tag)})` : ""}, ${esc(euro(x.importo))}. ${bottoneCollegaDR(x, m.y)}</div>` : ""}
+    ${haReg ? `<form data-form="dr-reg" id="fDr" data-k="${esc(k)}" class="soft stack s"><h3>Scrivi sul registro ${anno}</h3>
+      <label class="field"><span>Descrizione</span><input class="in" name="desc" maxlength="140" value="${esc(x.desc)}"></label>
+      <div class="fields"><label class="field"><span>Voce</span><select class="in" name="codice">${VOCI[x.tipo].map(([c, l]) => opt(c, `${l} (${c})`, c === x.codice)).join("")}</select></label>
+        <label class="field"><span>Evento / tag</span><input class="in" name="tag" maxlength="60" value="${esc(x.tag || "Associazione")}"></label>
+        <label class="field"><span>Conto</span><select class="in" name="conto">${opt("cassa", "Cassa (contanti)", x.conto === "cassa")}${opt("cc", "Conto corrente", x.conto !== "cassa")}</select></label></div>
+      ${x.anticipo ? `<p class="small muted">Con «Rimborso? Sì» e il nome di chi ha anticipato (${esc(x.anticipo)}).</p>` : ""}
+      <div class="dr-simili" hidden></div>
+      <p class="err" hidden></p><button class="btn sm pri">${ic("chart")}Registra ${x.tipo === "E" ? "l'entrata" : "l'uscita"}</button></form>`
+      : `<div class="notice small">Il registro del ${anno} non è collegato all'app: scrivilo a mano e segnalo qui sotto.</div>`}
+    <div class="btns"><button class="btn sm" data-act="dr-mano" data-k="${esc(k)}">L'ho già scritto a mano</button><button class="btn sm ghost" data-act="dr-escludi" data-k="${esc(k)}">Non va sul registro</button></div>`}
+    </div>`, foot: `<button class="btn ghost" data-act="sheet-close">Chiudi</button>` });
+}
+const bottoneCollegaDR = (x, y) => `<button class="btn sm" data-act="dr-collega" data-k="${esc(x.k)}" data-anno="${x.data.slice(0, 4)}" data-n="${y.n}" data-riga="${y.riga || ""}" data-conto="${(x.tipo === "E" ? y.ce : y.cu) ? "cassa" : "cc"}">${ic("check")}È questo, collegalo al n. ${y.n}</button>`;
+async function segnaDR(k, registro, msg) {
+  const x = voceDR(k); if (!x) return;
+  await x.segna({ ...registro, importo: x.importo, da: ME(), at: Date.now() });
+  if (S.ui.drMatch) delete S.ui.drMatch[k];
+  closeSheet(); toast(msg); render(true);
+}
+/* già sistemato (anche da un altro telefono, o da un'altra pagina): non si scrive di nuovo */
+function giaFattoDR(x) {
+  if (!x || !x.reg) return false;
+  closeSheet(); toast(x.reg.n ? `È già sul registro: movimento n. ${x.reg.n}${x.reg.da && x.reg.da !== ME() ? ` (l'ha segnato ${primoNome(x.reg.da)})` : ""}.` : "È già segnato: niente da scrivere."); render(true);
+  return true;
+}
+/* niente doppioni sul registro: un movimento alla volta, e prima di scrivere si rilegge il registro */
+const DR_IN_CORSO = new Set();
+FORMS["dr-reg"] = async (f) => {
+  const x = voceDR(f.dataset.k); if (!x || giaFattoDR(x) || DR_IN_CORSO.has(x.k)) return;
+  DR_IN_CORSO.add(x.k);
+  const btn = f.querySelector("button.pri"), testo = (x.tipo === "E" ? "Registra l'entrata" : "Registra l'uscita"); btn.disabled = true; btn.textContent = "Controllo il registro…";
+  try {
+    const anno = x.data.slice(0, 4), conto = fv(f, "conto") === "cassa" ? "cassa" : "cc", codice = fv(f, "codice"), tag = fv(f, "tag") || "Associazione";
+    if (!f.dataset.forza) {
+      /* un gemello già sul registro: quasi certamente la stessa spesa segnata due volte */
+      const gia = gemelliDR(x).filter((y) => y.reg && !esclusoDR(y));
+      if (gia.length) {
+        const box = f.querySelector(".dr-simili"); box.hidden = false;
+        box.innerHTML = `<div class="notice small"><b>Forse è già sul registro:</b><ul>${gia.map((y) => `<li>«${esc(y.titolo || y.desc)}» (${esc(FONTI_DR[y.fonte].n)}, ${esc(fDataIt(y.data))}), ${esc(statoDR(y))}</li>`).join("")}</ul>Se è la stessa spesa segnata due volte, questa non va scritta.
+          <div class="btns"><button type="button" class="btn sm pri" data-act="dr-escludi" data-k="${esc(x.k)}">È la stessa: non va sul registro</button><button type="button" class="btn sm" data-act="dr-forza">È un'altra: scrivi la riga</button></div></div>`;
+        btn.hidden = true; return;
+      }
+      const r0 = await leggiRegistro(anno, true), usate = righeCollegate();
+      const simili = r0.righe.filter((y) => !usate.has(`${anno}:${y.n}`) && Math.abs(impRigaDR(x.tipo, y) - x.importo) < 0.005 && giorniDR(y.data, x.data) <= 3);
+      if (simili.length) {
+        const box = f.querySelector(".dr-simili"); box.hidden = false;
+        box.innerHTML = `<div class="notice small"><b>Sul registro c'è già una riga così:</b><ul>${simili.slice(0, 3).map((y) => `<li>n. ${y.n} del ${esc(fDataIt(y.data))}: «${esc(y.desc)}»${y.tag ? ` (${esc(y.tag)})` : ""}, ${esc(euro(impRigaDR(x.tipo, y)))} ${bottoneCollegaDR(x, y)}</li>`).join("")}</ul>Se è lo stesso movimento collegalo; se è un altro, scrivi la riga nuova.
+          <div class="btns"><button type="button" class="btn sm" data-act="dr-forza">È un altro: scrivi la riga nuova</button></div></div>`;
+        btn.hidden = true; return;
+      }
+    }
+    if (giaFattoDR(voceDR(x.k))) return;
+    btn.textContent = "Scrivo…";
+    const r = await scriviMovimento(anno, { tipo: x.tipo, conto, importo: x.importo, data: x.data, desc: fv(f, "desc") || x.desc, codice, tag, anticipo: x.anticipo || "" });
+    await segnaDR(x.k, { anno: Number(r.anno), n: r.n, riga: r.riga, codice, tag, conto }, `Scritto sul registro: movimento n. ${r.n}.`);
+    caricaFinanze(anno, true);
+  } catch (e) { btn.disabled = false; btn.innerHTML = ic("chart") + testo; fErr(f, "Non ho scritto sul registro: " + spiegaMcp(e)); }
+  finally { DR_IN_CORSO.delete(x.k); }
+};
+ACT["dr-forza"] = (el) => { const f = el.closest("form"); if (!f) return; f.dataset.forza = "1"; const b = f.querySelector("button.pri") || document.querySelector(`button[form="${f.id}"]`); b.hidden = false; b.disabled = false; f.querySelector(".dr-simili").hidden = true; f.requestSubmit ? f.requestSubmit(b) : b.click(); };
+ACT["dr-collega"] = (el) => {
+  const x = voceDR(el.dataset.k); if (!x || giaFattoDR(x)) return;
+  if (righeCollegate().has(`${el.dataset.anno}:${el.dataset.n}`)) return toast(`Il movimento n. ${el.dataset.n} è già collegato a un'altra cosa dell'app.`);
+  return segnaDR(el.dataset.k, { anno: Number(el.dataset.anno), n: Number(el.dataset.n), riga: Number(el.dataset.riga) || null, conto: el.dataset.conto, collegato: true }, `Collegato al movimento n. ${el.dataset.n}.`);
+};
+ACT["dr-mano"] = (el) => { const x = voceDR(el.dataset.k); if (!x || giaFattoDR(x)) return; return segnaDR(el.dataset.k, { manuale: true }, "Segnato come già scritto sul registro."); };
+ACT["dr-escludi"] = (el) => { const x = voceDR(el.dataset.k); if (!x || giaFattoDR(x)) return; return segnaDR(el.dataset.k, { manuale: true, escluso: true }, "Segnato: non va sul registro. Lo ritrovi in fondo alla pagina."); };
+ACT["dr-rimetti"] = async (el) => { const x = voceDR(el.dataset.k); if (!x) return; await x.segna(null); closeSheet(); toast("Rimesso tra quelli da registrare."); render(true); };
+ACT["dr-corretto"] = async (el) => { const x = voceDR(el.dataset.k); if (!x || !x.reg) return; await x.segna({ importo: x.importo, corretto: { da: ME(), at: Date.now(), prima: x.reg.importo } }); toast("Segnato: il registro è a posto."); render(true); };
+
+/* ---------- più movimenti in una riga sola (10/12, sera) ----------
+   «In passato venivano segnate più spese accorpate (tipo le tessere): come viene gestito? Si possono ancora accorpare?»
+   - «Controlla col registro» cerca anche le righe che raccolgono più movimenti dello stesso tipo (stessa fonte, entro 60 giorni prima
+     e 7 dopo la riga): la somma deve tornare al centesimo (`sottoinsiemeDR`, i più vicini di data per primi) → «forse insieme ad altri N nel n. X».
+   - «Più insieme»: si scelgono i movimenti e si fa «Registra insieme» (una riga con il totale) o «Collega a una riga» (una che c'è già).
+   Ogni movimento del gruppo ricorda la stessa riga con `insieme` (lo stesso codice per tutti) e il suo importo. */
+const compagniDR = (x) => (x.reg && x.reg.insieme ? vociDaRegistrare(true).filter((y) => y.k !== x.k && y.reg && y.reg.insieme === x.reg.insieme) : []);
+function sottoinsiemeDR(cands, target) {
+  const T = Math.round(target * 100); if (!(T > 0) || T > 500000 || cands.length < 2) return null;
+  const c = cands.map((x) => Math.round(x.importo * 100)), da = new Int16Array(T + 1).fill(-1); da[0] = -2;
+  for (let i = 0; i < c.length; i++) { const v = c[i]; if (!(v > 0)) continue; for (let s = T; s >= v; s--) if (da[s] === -1 && da[s - v] !== -1) da[s] = i; if (da[T] !== -1) break; }
+  if (da[T] === -1) return null;
+  const out = []; let s = T; while (s > 0) { const i = da[s]; out.push(cands[i]); s -= c[i]; }
+  return out.length >= 2 ? out : null;
+}
+async function gruppiNelRegistroDR(resto, usate) {
+  const ins = {}, per = {}, presi = new Set(), anni = [...new Set(resto.map((x) => x.data.slice(0, 4)))].filter((a) => registri()[a]);
+  for (const anno of anni) {
+    const r = await leggiRegistro(anno);
+    for (const y of r.righe) {
+      if (usate.has(`${anno}:${y.n}`)) continue;
+      const tipo = (y.ce || 0) + (y.be || 0) > 0 ? "E" : (y.cu || 0) + (y.bu || 0) > 0 ? "U" : null; if (!tipo) continue;
+      const imp = impRigaDR(tipo, y), dist = (x) => giorniDR(x.data, y.data);
+      const vicini = resto.filter((x) => !presi.has(x.k) && x.tipo === tipo && x.data.slice(0, 4) === anno && x.data <= addDays(y.data, 7) && x.data >= addDays(y.data, -60)).sort((a, b) => dist(a) - dist(b));
+      for (const f of [...new Set(vicini.map((x) => x.fonte))]) {
+        const g = sottoinsiemeDR(vicini.filter((x) => x.fonte === f).slice(0, 60), imp); if (!g) continue;
+        const rk = `${anno}:${y.n}`; ins[rk] = { y, anno, keys: g.map((x) => x.k) }; g.forEach((x) => { presi.add(x.k); per[x.k] = rk; }); usate.add(rk); break;
+      }
+    }
+  }
+  return { ins, per };
+}
+async function segnaGruppoDR(xs, reg, msg) {
+  const gid = genId("ins");
+  for (const x of xs) await x.segna({ ...reg, insieme: gid, importo: x.importo, da: ME(), at: Date.now() });
+  S.ui.drSel = null; if (S.ui.drMatch) xs.forEach((x) => delete S.ui.drMatch[x.k]);
+  closeSheet(); toast(msg); render(true);
+}
+ACT["dr-collega-ins"] = (el) => {
+  const gi = (S.ui.drInsieme || {})[el.dataset.rk]; if (!gi) return;
+  const xs = gi.keys.map(voceDR).filter(Boolean); if (xs.some((x) => x.reg)) return toast("Qualcuno di questi è già stato registrato o collegato: rifai «Controlla col registro».");
+  if (righeCollegate().has(`${gi.anno}:${gi.y.n}`)) return toast(`Il movimento n. ${gi.y.n} è già collegato a un'altra cosa dell'app.`);
+  delete S.ui.drInsieme[el.dataset.rk];
+  return segnaGruppoDR(xs, { anno: Number(gi.anno), n: gi.y.n, riga: gi.y.riga || null, conto: (xs[0].tipo === "E" ? gi.y.ce : gi.y.cu) ? "cassa" : "cc", collegato: true }, `Collegati ${xs.length} movimenti al n. ${gi.y.n}.`);
+};
+ACT["dr-scollega"] = (el) => {
+  const x = voceDR(el.dataset.k); if (!x || !x.reg) return; const tutti = [x, ...compagniDR(x)];
+  confirmSheet({ title: tutti.length > 1 ? `Togliere il collegamento a ${tutti.length} movimenti?` : "Togliere il collegamento?", text: "Tornano tra quelli da registrare. La riga del registro non cambia.", ok: "Togli",
+    onOk: async () => { for (const y of tutti) await y.segna(null); toast("Collegamento tolto."); render(true); } });
+};
+/* la scelta */
+const selezionatiDR = () => (S.ui.drSel || []).map(voceDR).filter((x) => x && !x.reg);
+ACT["dr-sel-on"] = () => { S.ui.drSel = S.ui.drSel ? null : []; render(true); };
+ACT["dr-sel"] = (el) => { const l = S.ui.drSel || (S.ui.drSel = []), k = el.dataset.k, i = l.indexOf(k); if (i >= 0) l.splice(i, 1); else l.push(k); render(true); };
+function barraSelDR() {
+  const xs = selezionatiDR(), tipi = new Set(xs.map((x) => x.tipo)), tot = xs.reduce((s, x) => s + x.importo, 0), ok = xs.length >= 2 && tipi.size === 1;
+  return `<div class="dr-selbar"><span class="grow small"><b>${xs.length} ${xs.length === 1 ? "scelto" : "scelti"}</b>${xs.length ? ` · ${esc(euro(Math.round(tot * 100) / 100))}` : ""}${tipi.size > 1 ? `<br><span class="dr-dc">solo entrate o solo uscite</span>` : ""}</span>
+    <button class="btn sm pri" data-act="dr-sel-reg" ${ok ? "" : "disabled"}>Registra insieme</button><button class="btn sm" data-act="dr-sel-collega" ${ok ? "" : "disabled"}>Collega a una riga</button></div>`;
+}
+function testoInsiemeDR(xs) {
+  const f = new Set(xs.map((x) => x.fonte)), anno = xs[0].data.slice(0, 4), tit = xs.map((x) => x.titolo || x.desc);
+  if (f.size === 1 && f.has("tessera")) return `Quote associative ${anno} (${xs.length} tessere)`;
+  if (f.size === 1 && f.has("cassa")) return `Incassi bar: ${tit.map((t) => t.replace(/^Incasso bar /, "")).join("; ")}`.slice(0, 140);
+  return (f.size === 1 ? `${FONTI_DR[xs[0].fonte].n}: ` : "") + tit.join("; ").slice(0, 130);
+}
+const comuneDR = (xs, k, d) => { const v = new Set(xs.map((x) => x[k])); return v.size === 1 ? xs[0][k] : d; };
+ACT["dr-sel-reg"] = () => {
+  const xs = selezionatiDR(); if (xs.length < 2 || new Set(xs.map((x) => x.tipo)).size > 1) return;
+  const tipo = xs[0].tipo, tot = Math.round(xs.reduce((s, x) => s + x.importo, 0) * 100) / 100, data = xs.map((x) => x.data).sort().pop();
+  openSheet({ title: "Registra insieme", eyebrow: `${xs.length} movimenti · ${esc(euro(tot))}`, body: `<form data-form="dr-ins-reg" id="fDrI" class="stack s">
+    <div class="list dr-ins-l" style="border:1px solid var(--line)">${xs.map((x) => `<div class="li"><span class="grow small">${esc(x.titolo || x.desc)} · ${esc(fDataIt(x.data))}</span><span class="small">${esc(euro(x.importo))}</span></div>`).join("")}</div>
+    <p class="small">Una riga sola sul registro con il totale: <b>${tipo === "E" ? "entrata" : "uscita"} di ${esc(euro(tot))}</b>.</p>
+    <label class="field"><span>Descrizione</span><input class="in" name="desc" maxlength="140" value="${esc(testoInsiemeDR(xs))}"></label>
+    <div class="fields"><label class="field"><span>Data</span><input class="in" type="date" name="data" value="${data}"></label>
+      <label class="field"><span>Voce</span><select class="in" name="codice">${VOCI[tipo].map(([c, l]) => opt(c, `${l} (${c})`, c === comuneDR(xs, "codice", VOCI[tipo][0][0]))).join("")}</select></label></div>
+    <div class="fields"><label class="field"><span>Evento / tag</span><input class="in" name="tag" maxlength="60" value="${esc(comuneDR(xs, "tag", "Associazione"))}"></label>
+      <label class="field"><span>Conto</span><select class="in" name="conto">${opt("cassa", "Cassa (contanti)", comuneDR(xs, "conto", "cc") === "cassa")}${opt("cc", "Conto corrente", comuneDR(xs, "conto", "cc") !== "cassa")}</select></label></div>
+    <div class="dr-simili" hidden></div><p class="err" hidden></p></form>`,
+    foot: `<button class="btn ghost" data-act="sheet-close">Annulla</button><button class="btn pri" type="submit" form="fDrI">${ic("chart")}Registra ${xs.length} in una riga</button>` });
+};
+FORMS["dr-ins-reg"] = async (f) => {
+  const xs = selezionatiDR(); if (xs.length < 2 || DR_IN_CORSO.has("insieme")) return;
+  const tipo = xs[0].tipo, tot = Math.round(xs.reduce((s, x) => s + x.importo, 0) * 100) / 100, data = fv(f, "data") || xs.map((x) => x.data).sort().pop(), anno = data.slice(0, 4);
+  if (!registri()[anno]) return fErr(f, `Il registro del ${anno} non è collegato all'app.`);
+  const btn = $('button[form="fDrI"]'); DR_IN_CORSO.add("insieme"); btn.disabled = true; btn.textContent = "Controllo il registro…";
+  try {
+    const conto = fv(f, "conto") === "cassa" ? "cassa" : "cc", codice = fv(f, "codice"), tag = fv(f, "tag") || "Associazione";
+    if (!f.dataset.forza) {
+      const r0 = await leggiRegistro(anno, true), usate = righeCollegate();
+      const simili = r0.righe.filter((y) => !usate.has(`${anno}:${y.n}`) && Math.abs(impRigaDR(tipo, y) - tot) < 0.005 && giorniDR(y.data, data) <= 7);
+      if (simili.length) {
+        const box = f.querySelector(".dr-simili"); box.hidden = false;
+        box.innerHTML = `<div class="notice small"><b>Sul registro c'è già una riga con questo totale:</b><ul>${simili.slice(0, 3).map((y) => `<li>n. ${y.n} del ${esc(fDataIt(y.data))}: «${esc(y.desc)}», ${esc(euro(tot))} <button type="button" class="btn sm" data-act="dr-ins-collega" data-anno="${anno}" data-n="${y.n}" data-riga="${y.riga || ""}" data-conto="${(tipo === "E" ? y.ce : y.cu) ? "cassa" : "cc"}" data-imp="${tot}">${ic("check")}Collegali al n. ${y.n}</button></li>`).join("")}</ul>
+          <div class="btns"><button type="button" class="btn sm" data-act="dr-forza">È un'altra: scrivi la riga</button></div></div>`;
+        btn.disabled = false; btn.innerHTML = ic("chart") + `Registra ${xs.length} in una riga`; btn.hidden = true; return;
+      }
+    }
+    if (xs.some((x) => (voceDR(x.k) || {}).reg)) { closeSheet(); toast("Qualcuno di questi intanto è stato registrato: controlla e riprova."); render(true); return; }
+    btn.textContent = "Scrivo…";
+    const anticipo = xs.every((x) => x.fonte === "rimborso" && x.anticipo === xs[0].anticipo) ? xs[0].anticipo : "";
+    const r = await scriviMovimento(anno, { tipo, conto, importo: tot, data, desc: fv(f, "desc") || testoInsiemeDR(xs), codice, tag, anticipo });
+    await segnaGruppoDR(xs, { anno: Number(r.anno), n: r.n, riga: r.riga, codice, tag, conto, totale: tot }, `Scritti ${xs.length} movimenti in una riga: n. ${r.n}.`);
+    caricaFinanze(anno, true);
+  } catch (e) { btn.disabled = false; btn.hidden = false; btn.innerHTML = ic("chart") + `Registra ${xs.length} in una riga`; fErr(f, "Non ho scritto sul registro: " + spiegaMcp(e)); }
+  finally { DR_IN_CORSO.delete("insieme"); }
+};
+ACT["dr-sel-collega"] = async () => {
+  const xs = selezionatiDR(); if (xs.length < 2 || new Set(xs.map((x) => x.tipo)).size > 1) return;
+  const tipo = xs[0].tipo, tot = Math.round(xs.reduce((s, x) => s + x.importo, 0) * 100) / 100, data = xs.map((x) => x.data).sort().pop(), anno = data.slice(0, 4);
+  const corpo = (html) => `<p class="small">${xs.length} movimenti, ${tipo === "E" ? "entrate" : "uscite"} per <b>${esc(euro(tot))}</b>. Scegli la riga del registro ${anno} che li raccoglie.</p>${html}`;
+  openSheet({ title: "Collega a una riga", eyebrow: `${xs.length} movimenti`, body: corpo(`<p class="small muted">Leggo il registro…</p>`), foot: `<button class="btn ghost" data-act="sheet-close">Annulla</button>` });
+  try {
+    const r = await leggiRegistro(anno, true), usate = righeCollegate();
+    const righe = r.righe.filter((y) => !usate.has(`${anno}:${y.n}`) && impRigaDR(tipo, y) > 0)
+      .map((y) => ({ y, imp: impRigaDR(tipo, y), dt: giorniDR(y.data, data) })).sort((a, b) => (Math.abs(a.imp - tot) < 0.005 ? 0 : 1) - (Math.abs(b.imp - tot) < 0.005 ? 0 : 1) || a.dt - b.dt).slice(0, 40);
+    if (!S.sheet) return;
+    S.sheet.body = corpo(righe.length ? `<div class="list" style="border:1px solid var(--line)">${righe.map(({ y, imp }) => `<button class="li" data-act="dr-ins-collega" data-anno="${anno}" data-n="${y.n}" data-riga="${y.riga || ""}" data-conto="${(tipo === "E" ? y.ce : y.cu) ? "cassa" : "cc"}" data-imp="${imp}">
+        <span class="grow"><span class="t">n. ${y.n} · ${esc(y.desc)}</span><br><span class="s">${esc(fDataIt(y.data))}${y.tag ? " · " + esc(y.tag) : ""}${Math.abs(imp - tot) < 0.005 ? ` · <b>stesso totale</b>` : ` · importo diverso`}</span></span><span class="v">${esc(euro(imp))}</span></button>`).join("")}</div>`
+      : `<p class="small muted">Nel registro ${anno} non ci sono righe libere di questo tipo.</p>`);
+    drawSheet();
+  } catch (e) { if (S.sheet) { S.sheet.body = corpo(`<p class="err">Non riesco a leggere il registro: ${esc(spiegaMcp(e))}</p>`); drawSheet(); } }
+};
+ACT["dr-ins-collega"] = (el) => {
+  const xs = selezionatiDR(); if (xs.length < 2) return;
+  const tot = Math.round(xs.reduce((s, x) => s + x.importo, 0) * 100) / 100, imp = Number(el.dataset.imp), n = el.dataset.n, anno = el.dataset.anno;
+  if (righeCollegate().has(`${anno}:${n}`)) return toast(`Il movimento n. ${n} è già collegato a un'altra cosa dell'app.`);
+  const fai = () => segnaGruppoDR(xs, { anno: Number(anno), n: Number(n), riga: Number(el.dataset.riga) || null, conto: el.dataset.conto, collegato: true }, `Collegati ${xs.length} movimenti al n. ${n}.`);
+  if (Math.abs(imp - tot) < 0.005) return fai();
+  confirmSheet({ title: "L'importo non torna", text: `Il movimento n. ${n} è di ${euro(imp)}, i ${xs.length} movimenti scelti fanno ${euro(tot)}. Collegarli lo stesso?`, ok: "Collega lo stesso", onOk: fai });
 };
 
 /* ================= TRASLOCO: da claude.ai al sito ================= */
@@ -8563,7 +8943,7 @@ function bloccoSponsorizzate() {
 /* ================= GIOCHI: la parte vera sta in un file a parte (giochi.txt) =================
    L'app resta leggera: il file dei giochi si scarica solo quando qualcuno apre la sezione, poi resta in memoria
    (e il telefono lo tiene anche senza rete). Qui c'è solo il caricatore e la pagina d'attesa. */
-const GIOCHI_V = "b0f8015552";
+const GIOCHI_V = "7d276154c8";
 const GIOCHI = { stato: null, err: "" }; /* null · carico · ok · errore */
 function caricaGiochi() {
   if (GIOCHI.stato) return; /* già scaricato, in arrivo o andato male (si riprova solo col pulsante) */
@@ -9054,6 +9434,26 @@ ACT["pres-vis"] = (el) => {
    - Tutte le voci restano nella pagina #novita (Mi son → Novità dell'app). */
 const NOVITA = [
   {
+    id: "2026-12-10-5", data: "10 dicembre 2026", titolo: "Classifiche dei giochi",
+    punti: [
+      { ic: "medal", t: "Classifiche aperte", d: "Le classifiche della settimana dei giochi si vedono subito, anche prima di giocare. Resta da sbloccare solo quella di Wordy: prima trovi la parola, poi vedi com'è andata agli altri." },
+      { ic: "lock", t: "Classifiche da sbloccare", d: "In fondo a Giochi lo sviluppatore sceglie quali classifiche restano da sbloccare.", consiglio: true },
+    ],
+  },
+  {
+    id: "2026-12-10-4", data: "10 dicembre 2026", titolo: "Più movimenti in una riga",
+    punti: [
+      { ic: "chart", t: "Movimenti accorpati", d: "In «Da registrare», «Controlla col registro» riconosce anche le righe che raccolgono più movimenti (es. le quote delle tessere di un mese) e li collega tutti insieme. Con «Più insieme» ne scegli alcuni e li scrivi in una riga sola, o li colleghi a una riga che c'è già.", consiglio: true },
+      { ic: "star", t: "Costumi di Crossy", d: "Costano meno; quelli non ancora sbloccati si possono solo provare, per giocarci servono i gettoni. Il costume scelto resta finché non lo cambi e la lista non torna più in cima.", consiglio: true },
+    ],
+  },
+  {
+    id: "2026-12-10-3", data: "10 dicembre 2026", titolo: "Cosa manca nel registro",
+    punti: [
+      { ic: "chart", t: "Da registrare", d: "In Finanze il riquadro «Da registrare»: le spese e le entrate segnate in giro per l'app che non sono sul registro contabile (carte, rimborsi, pagamenti, sponsor, tessere, cassa delle serate, spese dei gruppi). Si scrivono sul registro da lì, si collegano alla riga che c'è già o si segnano come scritte a mano. Se una spesa sembra segnata due volte, o la riga c'è già sul registro, l'app si ferma e chiede.", consiglio: true },
+    ],
+  },
+  {
     id: "2026-12-10-2", data: "10 dicembre 2026", titolo: "Quanto prendere per il bar",
     punti: [
       { ic: "sparkle", t: "Quantità suggerite", d: "Nella spesa per gli eventi scrivi le persone (anche a occhio), la stagione e quanto alcol e quanti soft drink vi aspettate: l'app suggerisce quante bottiglie prendere di ogni prodotto, con le dosi dei drink e il ghiaccio.", consiglio: true },
@@ -9235,7 +9635,7 @@ route("novita", () => `<div class="wrap" style="max-width:760px">
   ${novitaVisibili().map((n) => `<div class="panel"><div class="pb">${htmlNovita(n)}</div></div>`).join("") || `<p class="muted">Ancora niente.</p>`}
 </div>`);
 /* Mi son: il collegamento */
-const linkNovita = () => `<section class="panel"><div class="list">${typeof linkGiro === "function" ? linkGiro() : ""}<a class="li" href="#novita"><span class="ic">${ic("sparkle")}</span><span class="grow"><span class="t">Novità dell'app</span><br><span class="s">${NOVITA[0] ? "Ultimo aggiornamento: " + esc(NOVITA[0].data) : "Cosa è cambiato"}</span></span>${ic("chev")}</a></div></section>`;
+const linkNovita = () => `<section class="panel"><div class="list">${typeof linkGiro === "function" ? linkGiro() : ""}${typeof linkLettera === "function" ? linkLettera() : ""}<a class="li" href="#novita"><span class="ic">${ic("sparkle")}</span><span class="grow"><span class="t">Novità dell'app</span><br><span class="s">${NOVITA[0] ? "Ultimo aggiornamento: " + esc(NOVITA[0].data) : "Cosa è cambiato"}</span></span>${ic("chev")}</a></div></section>`;
 
 /* ================= IL GIRO DELL'APP (2/12) =================
    «Al primissimo accesso mettiamo una specie di tutorial che spiega un po' il giro». Scelte dell'utente: schermate da scorrere
@@ -10103,7 +10503,7 @@ function pallinaSvg(p, r = 10.5) {
 const NV_CARTE = [["#c62828", "#f2c94c"], ["#1f7a3c", "#f2f2f2"], ["#d9a520", "#9b1c24"], ["#2f6fd0", "#f2c94c"], ["#8a4bb3", "#f2f2f2"], ["#f2f2f2", "#c62828"]];
 /* un regalo incartato (o aperto) alto h, con la base a terra in (x, y) */
 function regaloSvg(x, y, w, h, i, opz = {}) {
-  const [carta, nastro] = NV_CARTE[i % NV_CARTE.length], aperto = !!opz.aperto, coperchio = aperto ? `transform="rotate(-18 ${x - w / 2} ${y - h})" class="nv-coperchio"` : "";
+  const [carta, nastro] = NV_CARTE[i % NV_CARTE.length], aperto = !!opz.aperto, coperchio = aperto ? `transform="rotate(${opz.giro || -18} ${x - w / 2} ${y - h})" class="nv-coperchio"` : "";
   return `<g class="nv-regalo${aperto ? " aperto" : ""}${opz.act ? " tocca" : ""}" ${opz.act ? `data-act="${opz.act}" data-g="${esc(opz.g || "")}" role="button" tabindex="0" aria-label="${esc(opz.label || "Regalo")}"` : 'aria-hidden="true"'}>
     <rect x="${x - w / 2}" y="${y - h}" width="${w}" height="${h}" rx="2" fill="${carta}"/><rect x="${x - 3}" y="${y - h}" width="6" height="${h}" fill="${nastro}"/>
     ${aperto ? `<rect x="${x - w / 2 + 3}" y="${y - h + 2}" width="${w - 6}" height="6" fill="rgba(0,0,0,.25)"/>` : `<rect x="${x - w / 2}" y="${y - h * 0.55}" width="${w}" height="5" fill="${nastro}"/>`}
@@ -10131,9 +10531,13 @@ function lucine() {
   }
   return h;
 }
+const NV_LUNGO = 4;
 function svgAlbero({ appendi = false, regali = [], aperti = false } = {}) {
   const { palline, presi } = pallineAlbero(), posti = postiAlbero();
-  const pos = regali.length ? regali.map((g, i) => [180 + (i - (regali.length - 1) / 2) * Math.min(62, 300 / regali.length), g, i]) : [[118, "", 0], [250, "", 2], [205, "", 4]];
+  /* il quinto regalo è un pacchetto lungo, sdraiato davanti agli altri (10/12: «ci sarà un quinto pacchetto, questo sarà più lungo») */
+  const lungo = regali.length > NV_LUNGO ? regali[NV_LUNGO] : null, dietro = regali.filter((g) => g !== lungo);
+  const pos = dietro.length ? dietro.map((g, k) => [180 + (k - (dietro.length - 1) / 2) * Math.min(62, 300 / dietro.length), g, regali.indexOf(g)]) : [[118, "", 0], [250, "", 2], [205, "", 4]];
+  const opzR = (g) => ({ aperto: aperti, act: aperti ? "nv-gioca" : "nv-sbircia", g, etichetta: !aperti, label: aperti ? `Regalo aperto: ${NOMI_GIOCHI[g] || g}` : "Regalo incartato" });
   const grad = Object.entries(PALLINE).map(([k, c]) => `<radialGradient id="nvg-${k}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".25" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/></radialGradient>`).join("");
   return `<svg class="nv-albero" data-grande viewBox="0 0 360 470" role="img" aria-label="L'albero di Bagaera con ${palline.length} ${palline.length === 1 ? "pallina" : "palline"}">
     <defs>${grad}<linearGradient id="nvg-pino" x1="0" x2="1"><stop offset="0" stop-color="#2a8a44"/><stop offset=".55" stop-color="#1b6b35"/><stop offset="1" stop-color="#0f4a24"/></linearGradient>
@@ -10147,12 +10551,14 @@ function svgAlbero({ appendi = false, regali = [], aperti = false } = {}) {
     <circle cx="180" cy="44" r="30" fill="url(#nvg-alone)" class="nv-alone"/><path d="${stellaSvg(180, 44, 19)}" fill="#f6c93b" stroke="#b8860b" stroke-width="1.4"/><path d="${stellaSvg(180, 44, 9)}" fill="#fff3c4"/>
     ${appendi ? posti.map(([x, y], i) => (presi.has(i) ? "" : `<circle class="nv-libero" data-act="nv-posto" data-s="${i}" role="button" tabindex="0" aria-label="Posto libero" cx="${x}" cy="${y}" r="9.5"/>`)).join("") : ""}
     ${palline.map((p) => pallinaSvg(p)).join("")}
-    ${pos.map(([x, g, i]) => regaloSvg(x, 452 - (i % 2) * 3, i % 3 === 1 ? 46 : 38, i % 3 === 2 ? 30 : 36, i, g ? { aperto: aperti, act: aperti ? "nv-gioca" : "nv-sbircia", g, etichetta: !aperti, label: aperti ? `Regalo aperto: ${NOMI_GIOCHI[g] || g}` : "Regalo incartato" } : {})).join("")}
+    ${pos.map(([x, g, i]) => regaloSvg(x, 452 - (i % 2) * 3, i % 3 === 1 ? 46 : 38, i % 3 === 2 ? 30 : 36, i, g ? opzR(g) : {})).join("")}
+    ${lungo ? `<g class="nv-lungo">${regaloSvg(180, 462, 118, 19, NV_LUNGO, { ...opzR(lungo), giro: -7 })}${aperti ? `<g class="nv-nome-regalo" aria-hidden="true" pointer-events="none"><rect x="136" y="445.5" width="88" height="14" rx="7" fill="#fff8e1" stroke="#d9a520"/><text x="180" y="455.8" text-anchor="middle" font-size="9.5" font-weight="800" fill="#5a0f17">${esc((NOMI_GIOCHI[lungo] || lungo).slice(0, 16))}</text></g>` : ""}</g>` : ""}
     ${aperti ? pos.filter(([, g]) => g).map(([x, g, i]) => { const y = 393 - (pos.length > 2 && i % 2 ? 21 : 0); return `<g class="nv-nome-regalo" aria-hidden="true"><rect x="${x - 44}" y="${y}" width="88" height="17" rx="8.5" fill="#fff8e1" stroke="#d9a520"/><text x="${x}" y="${y + 12.5}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#5a0f17">${esc((NOMI_GIOCHI[g] || g).slice(0, 16))}</text></g>`; }).join("") : ""}
   </svg>`;
 }
 /* i regali di questo Natale: i giochi che lo sviluppatore ha messo sotto l'albero */
-const regaliNatale = () => Object.keys(cfg("giochi").regalo || {}).filter((g) => (cfg("giochi").regalo || {})[g] && NOMI_GIOCHI[g]);
+/* nell'ordine in cui sono stati messi sotto l'albero (dal 10/12 config/giochi.regalo[g] = quando; prima true) */
+const regaliNatale = () => { const r = cfg("giochi").regalo || {}; return Object.keys(r).filter((g) => r[g] && NOMI_GIOCHI[g]).sort((a, b) => (Number(r[a]) || 0) - (Number(r[b]) || 0)); };
 function tra(ms, corto) {
   const m = Math.max(0, Math.round((ms - Date.now()) / 60000)), g = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mi = m % 60;
   if (g >= 2) return `tra ${g} giorni${h && !corto ? ` e ${h} ${h === 1 ? "ora" : "ore"}` : ""}`;
@@ -10182,7 +10588,7 @@ route("albero", () => {
       : `<button class="btn pri" data-act="nv-appendi" data-v="1">${ic("plus")}Appendi la tua pallina</button>`}
       <span class="small muted">${palline.length ? `${palline.length} ${palline.length === 1 ? "pallina appesa" : "palline appese"}` : "Ancora nessuna pallina: appendi la prima!"}</span></div>
     ${regali.length ? (passato ? `<div class="notice nv-aperti">${ic("regalo")}<span><b>Babbo Natale è passato!</b> I regali sono aperti: tocca un pacchetto per giocare.${nataleDaRileggere() ? ` <button class="lnk" data-act="nv-rileggi">Rileggi la letterina</button>` : ""}</span></div>`
-      : `<div class="notice nv-conto">${ic("regalo")}<span>Sotto l'albero ${regali.length === 1 ? "c'è un regalo" : `ci sono ${regali.length} regali`} per tutti i soci. Si aprono la mattina di Natale, <b data-nv-conto>${esc(tra(q))}</b>. Niente sbirciatine!</span></div>`) : ""}
+      : `<div class="notice nv-conto">${ic("regalo")}<span>Sotto l'albero ${regali.length === 1 ? "c'è un regalo" : `ci sono ${regali.length} regali`} per tutti i soci. Si aprono la mattina di Natale, <b data-nv-conto>${esc(tra(q))}</b>. Niente sbirciatine!</span></div>`)  : passato && nataleDaRileggere() ? `<div class="notice nv-aperti">${ic("regalo")}<span><b>Babbo Natale è passato!</b> Ti ha lasciato una letterina. <button class="lnk" data-act="nv-rileggi">Rileggila</button></span></div>` : ""}
     <section class="panel"><div class="ph"><h3>Gli auguri</h3>${auguri.length ? `<span class="pill">${auguri.length}</span>` : ""}</div>
       ${auguri.length ? `<div class="list">${auguri.map((p) => `<button class="li" data-act="nv-pallina" data-u="${esc(p.id)}">${av(p.id)}<span class="grow"><span class="t">${esc(nm(p.id))}</span><br><span class="s nv-augurio">${esc(p.testo)}</span></span><i class="nv-pallino" style="background:${PALLINE[p.colore][1]}" title="Pallina ${esc(PALLINE[p.colore][0].toLowerCase())}"></i></button>`).join("")}</div>`
         : `<div class="pb"><p class="small muted">Quando appendi la tua pallina puoi lasciare un augurio: lo leggono tutti i soci.</p></div>`}</section>
@@ -10262,7 +10668,18 @@ const letteraNatale = () => { const c = cfg("natale"); return (c.lettera && anno
 const firmaNatale = () => cfg("natale").firma || NV_FIRMA;
 function nataleVisto() { const a = String(annoNatale()); return (ls.get("bagaera-natale-visto") || "") >= a || String((S.prefs || {}).nataleVisto || "") >= a; }
 const nataleDaVedere = () => WEB && !!ME() && !S.adminMode && babboPassato() && !nataleVisto();
-const nataleDaRileggere = () => babboPassato();
+/* rileggere la letterina (10/12: «si potrà poi rivedere da qualche parte la lettera di Babbo Natale?»): dall'albero (nelle feste)
+   e da Mi son, anche dopo il 6 gennaio, finché lo sviluppatore non prepara quella del Natale dopo (allora quella vecchia non c'è
+   più e la nuova è ancora una sorpresa). Si apre subito sulla letterina, senza la scena. */
+function ultimoNatale() {
+  const c = cfg("natale"), q = Number(c.quando) > 0 ? Number(c.quando) : null;
+  if (q) return Date.now() >= q ? q : null;
+  const d = Date.parse(annoNatale() + "-12-25T08:00:00+01:00");
+  return Date.now() >= d ? d : Date.parse(annoNatale() - 1 + "-12-25T08:00:00+01:00");
+}
+const nataleDaRileggere = () => WEB && !!ME() && !!ultimoNatale();
+const letteraUltima = () => nvDec(cfg("natale").lettera || "") || NV_LETTERA;
+const linkLettera = () => (typeof nataleDaRileggere === "function" && nataleDaRileggere() ? `<a class="li" href="#mison" data-act="nv-rileggi"><span class="ic">${ic("regalo")}</span><span class="grow"><span class="t">La letterina di Babbo Natale</span><br><span class="s">Quella che ti ha lasciato a Natale</span></span>${ic("chev")}</a>` : "");
 function segnaNataleVisto() {
   const a = String(annoNatale()); ls.set("bagaera-natale-visto", a);
   if (S.prefs && String(S.prefs.nataleVisto || "") >= a) return;
@@ -10279,40 +10696,59 @@ function controllaNatale() {
 }
 /* l'omino vestito da Babbo Natale: il primo dei sei omini, senza faccia (8/12: «togli la faccia e utilizza il primo dei 6»),
    con cappello, barba bianca, cintura e il sacco nella mano */
-const babboSvg = () => `<svg class="nv-babbo" viewBox="-26 -12 140 150" aria-hidden="true">
-  <g class="nv-sacco"><path d="M-8 50c-4 4-6 8-5 11" fill="none" stroke="#5c3a17" stroke-width="2.5"/><path d="M-19 66c-4 14 3 27 14 27s19-12 15-26c-2-8-8-11-14-11s-12 3-15 10z" fill="#8a5a2b"/><path d="M-10 58c3 2 8 2 11 0" fill="none" stroke="#5c3a17" stroke-width="3"/><circle cx="-4" cy="76" r="5" fill="#c62828"/><path d="M-6.5 73.5l5 5M-1.5 73.5l-5 5" stroke="#f6c93b" stroke-width="1.6"/></g>
+/* 10/12: «va fuori dai bordi»: barba, cintura e stivali ora sono ritagliati sulla sagoma dell'omino (clipPath con il suo
+   tracciato, letto dal simbolo #s-o1), il cappello sta sulla testa (che punta a destra, x 43–80, y 29–52) senza toccare il
+   braccio alzato, il sacco pende dalla mano sinistra */
+const pathOmino = (n) => { const e = document.querySelector(`#s-o${n} path`); return e ? e.getAttribute("d") : ""; };
+const babboSvg = () => { const d = pathOmino(1); return `<svg class="nv-babbo" viewBox="-26 -12 140 150" aria-hidden="true">
+  ${d ? `<defs><clipPath id="nv-corpo"><path d="${d}"/></clipPath></defs>` : ""}
+  <g class="nv-sacco"><path d="M4.5 53.5c-1.5 3.5-4 6-7 8" fill="none" stroke="#5c3a17" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M-7 63c-9 6-11 20-4 26 5 4 15 4 19-1 6-7 3-21-6-25-3-1.5-6-1.5-9 0z" fill="#8a5a2b"/><path d="M-9.5 64.5c3 1.6 8 1.6 11 0" fill="none" stroke="#5c3a17" stroke-width="2.6" stroke-linecap="round"/>
+    <circle cx="-2" cy="77" r="4.6" fill="#c62828"/><path d="M-4.3 74.7l4.6 4.6M.3 74.7l-4.6 4.6" stroke="#f6c93b" stroke-width="1.5"/></g>
   <use href="#s-o1" x="0" y="0" width="99.8" height="129.8" fill="#c8262a"/>
-  <path d="M44 40c1 10 7 18 14 20 8-2 13-9 14-17-7 4-20 3-28-3z" fill="#fff"/>
-  <path d="M45 32c-1-12 4-22 12-27 6-4 14-3 18 1l-4 4c-3-2-7-2-9 1 6 6 9 16 8 27z" fill="#c8262a"/><circle cx="71" cy="7" r="5" fill="#fff"/>
-  <path d="M42 34c9-6 22-6 32 2" fill="none" stroke="#fff" stroke-width="6.5" stroke-linecap="round"/>
-  <path d="M30 73c12-4 26-4 37 1" fill="none" stroke="#1d1d1b" stroke-width="6" stroke-linecap="round"/><rect x="44" y="69" width="9" height="8" rx="1.5" fill="#f6c93b" stroke="#1d1d1b" stroke-width="1.4"/>
-</svg>`;
-function apriBabbo(prova) {
+  ${d ? `<g clip-path="url(#nv-corpo)">
+    <rect x="38" y="37" width="48" height="10" fill="#f3c6a5"/>
+    <path d="M38 44.6C52 47 70 46.4 88 42.4V47C80 54 68 57 59 56C51 55 44 52 38 48.5z" fill="#fff"/>
+    <rect x="20" y="70.6" width="46" height="5.8" fill="#1d1d1b"/>
+    <rect x="-4" y="44" width="9.5" height="16" fill="#fff"/><rect x="93" y="-4" width="12" height="18" fill="#fff"/>
+    <rect x="8" y="88.6" width="32" height="22" fill="#1d1d1b"/><rect x="34" y="113.5" width="56" height="20" fill="#1d1d1b"/></g>
+    <rect x="38" y="70" width="7.4" height="7" rx="1.4" fill="#f6c93b" stroke="#1d1d1b" stroke-width="1.3"/>` : ""}
+  <g class="nv-barba"><ellipse cx="45.6" cy="42.6" rx="3.2" ry="4.6" fill="#fff"/><ellipse cx="77.6" cy="42.8" rx="3.1" ry="4.2" fill="#fff"/>
+    <path d="M43.8 44.5C42.5 50.5 44 56 47.5 59.5C47.5 63.5 51 66 54.5 65.3C56 69.5 61 70.5 63.5 67.3C67 68.8 71 66 70.5 61.8C74.5 60.5 77 56.5 76 52.8C79.5 50.5 81 46.8 79.8 43.2C70 47.5 54 48 43.8 44.5z" fill="#fff"/>
+    <path d="M49.5 55.5q2.2 2 4.4.8M57 61.6q2.4 2 4.8.3M65.6 58.6q2.2 1.4 4.2-.6M71.6 52.2q1.6 1.2 3.2-.2M53 50.6q2 1.4 4 .4M62.4 54.2q2 1.2 4-.2" fill="none" stroke="#d9dee6" stroke-width="1.1" stroke-linecap="round"/>
+    <path d="M61 45.8C57 43.9 51.4 44.5 48.6 47.8C52.8 49.1 57.6 48.5 61 46.8C64.4 48.5 69.6 48.9 73.8 47.3C71 44.3 65 43.9 61 45.8z" fill="#fff" stroke="#d9dee6" stroke-width=".7"/></g>
+  <path d="M44.5 36.5C43.5 26 44.5 16 40 9.5C48 11 56 17 62.5 24.5C68 29.5 73.5 34 77 38.6z" fill="#c8262a"/><path d="M44.5 36.5C43.5 26 44.5 16 40 9.5C43 14 45 22 47 35z" fill="#000" opacity=".12"/>
+  <path d="M41.6 37.6Q60 31.4 80.4 40.2" fill="none" stroke="#fff" stroke-width="6.4" stroke-linecap="round"/>
+  <circle cx="39.5" cy="8.6" r="4.8" fill="#fff"/>
+</svg>`; };
+/* modo: false = la mattina di Natale (conta come vista), "prova" = anteprima dello sviluppatore, "rileggi" = si rilegge */
+function apriBabbo(modo) {
   if ($("#natale")) return;
-  const nome = nomeMio(), regali = regaliNatale();
-  const testo = letteraNatale().replace(/\{nome\}/g, nome);
+  const prova = modo === "prova" || modo === true, rileggi = modo === "rileggi";
+  const nome = nomeMio(), regali = inStagione() ? regaliNatale() : [];
+  const testo = (rileggi ? letteraUltima() : letteraNatale()).replace(/\{nome\}/g, nome);
   const par = testo.split(/\n\s*\n/).map((p) => `<p>${esc(p.trim()).replace(/\n/g, "<br>")}</p>`).join("");
   const el = document.createElement("div");
   el.id = "natale"; el.className = "nv-ov"; el.tabIndex = -1; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Una sorpresa di Natale");
-  if (prova) el.dataset.prova = "1";
+  if (prova || rileggi) el.dataset.prova = "1";
   el.innerHTML = `<div class="nv-ov-cielo"></div><span class="nv-ov-neve" aria-hidden="true">${fiocchi(34, 9)}</span>
     <svg class="nv-ov-terra" data-grande viewBox="0 0 400 110" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50Q90 16 200 40T400 30V110H0z" fill="#e9f0f8"/><path d="M0 66Q120 40 230 60T400 52V110H0z" fill="#f8fbfe"/></svg>
     <div class="nv-ov-scena" data-grande aria-hidden="true">
-      <svg class="nv-ov-albero" viewBox="0 0 120 150"><path d="M60 6l26 34H72l24 32H80l28 38H12l28-38H24l24-32H34z" fill="#1f7a3c"/><rect x="53" y="110" width="14" height="22" fill="#6b4226"/><circle cx="48" cy="52" r="4" fill="#d0312d"/><circle cx="74" cy="76" r="4" fill="#f0bb2b"/><circle cx="44" cy="96" r="4" fill="#2f6fd0"/><circle cx="80" cy="100" r="4" fill="#d0312d"/><circle cx="62" cy="64" r="3" fill="#fff"/><path d="${stellaSvg(60, 8, 9)}" fill="#f6c93b"/></svg>
+      <svg class="nv-ov-albero" viewBox="0 0 120 133"><path d="M60 6l26 34H72l24 32H80l28 38H12l28-38H24l24-32H34z" fill="#1f7a3c"/><rect x="53" y="110" width="14" height="22" fill="#6b4226"/><circle cx="48" cy="52" r="4" fill="#d0312d"/><circle cx="74" cy="76" r="4" fill="#f0bb2b"/><circle cx="44" cy="96" r="4" fill="#2f6fd0"/><circle cx="80" cy="100" r="4" fill="#d0312d"/><circle cx="62" cy="64" r="3" fill="#fff"/><path d="${stellaSvg(60, 8, 9)}" fill="#f6c93b"/></svg>
       <div class="nv-ov-regali">${[0, 1, 2].map((i) => `<svg class="nv-ov-pacco" style="--i:${i}" viewBox="0 0 60 60">${regaloSvg(30, 58, i === 1 ? 40 : 34, i === 2 ? 28 : 34, i * 2)}</svg>`).join("")}</div>
       <div class="nv-ov-babbo">${babboSvg()}<p class="nv-fumetto">Oh oh oh!<br>Buon Natale, ${esc(nome)}!</p></div>
     </div>
     <button class="btn sm nv-salta" data-act="nv-salta">Salta</button>
     <div class="nv-lettera" role="document"><div class="nv-busta">
-      <span class="eyebrow">${prova ? "Anteprima · la vedi solo tu" : "Una letterina per te"}</span>
+      <span class="eyebrow">${prova ? "Anteprima · la vedi solo tu" : rileggi ? "La letterina di Babbo Natale" : "Una letterina per te"}</span>
       <div class="nv-testo">${par}</div>
       <p class="nv-firma">${esc(firmaNatale())}</p>
-      <div class="btns"><button class="btn" data-act="nv-chiudi">Chiudi</button>${regali.length ? `<button class="btn pri" data-act="nv-regali">${ic("regalo")}Apri i regali</button>` : `<button class="btn pri" data-act="nv-regali">${ic("albero")}Vai all'albero</button>`}</div>
+      <div class="btns">${rileggi && (!inStagione() || location.hash === "#albero") ? `<button class="btn pri" data-act="nv-chiudi">Chiudi</button>` : `<button class="btn" data-act="nv-chiudi">Chiudi</button>${regali.length ? `<button class="btn pri" data-act="nv-regali">${ic("regalo")}${rileggi ? "Vai ai regali" : "Apri i regali"}</button>` : `<button class="btn pri" data-act="nv-regali">${ic("albero")}Vai all'albero</button>`}`}</div>
     </div></div>`;
   document.body.appendChild(el);
   setTimeout(() => el.focus({ preventScroll: true }), 50);
   const veloce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const fasi = veloce ? [[0, 4]] : [[60, 1], [2500, 2], [3600, 3], [5600, 4]];
+  const fasi = veloce || rileggi ? [[0, 4]] : [[60, 1], [2500, 2], [3600, 3], [5600, 4]];
   el._t = fasi.map(([ms, f]) => setTimeout(() => faseBabbo(el, f), ms));
 }
 function faseBabbo(el, f) {
@@ -10329,7 +10765,7 @@ function chiudiBabbo(poi) {
 ACT["nv-salta"] = () => { const el = $("#natale"); if (el) { (el._t || []).forEach(clearTimeout); faseBabbo(el, 4); } };
 ACT["nv-chiudi"] = () => chiudiBabbo();
 ACT["nv-regali"] = () => chiudiBabbo(() => { location.hash = "#albero"; });
-ACT["nv-rileggi"] = () => apriBabbo(true);
+ACT["nv-rileggi"] = () => apriBabbo("rileggi");
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("#natale")) chiudiBabbo(); });
 
 /* ---------------- lo sviluppatore: la sorpresa e i regali ---------------- */
@@ -10371,7 +10807,7 @@ FORMS["nv-svil"] = async (f) => {
   const prima = Object.keys(c.regalo || {}).filter((g) => c.regalo[g]).sort().join(","), dopo = [...scelti].sort().join(",");
   if (prima !== dopo) {
     const regalo = {}, stato = { ...(c.stato || {}) }, dal = { ...(c.dal || {}) }, visibili = { ...(c.visibili || {}) };
-    for (const g of scelti) { regalo[g] = true; delete dal[g]; if (!(c.regalo || {})[g]) { stato[g] = "sviluppo"; visibili[g] = false; } }
+    for (const g of scelti) { regalo[g] = (c.regalo || {})[g] || Date.now(); delete dal[g]; if (!(c.regalo || {})[g]) { stato[g] = "sviluppo"; visibili[g] = false; } }
     await wSet("config/giochi", { ...c, regalo, stato, dal, visibili });
     S.config.giochi = { ...cfg("giochi"), regalo, stato, dal, visibili };
   }
