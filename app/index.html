@@ -8943,7 +8943,7 @@ function bloccoSponsorizzate() {
 /* ================= GIOCHI: la parte vera sta in un file a parte (giochi.txt) =================
    L'app resta leggera: il file dei giochi si scarica solo quando qualcuno apre la sezione, poi resta in memoria
    (e il telefono lo tiene anche senza rete). Qui c'è solo il caricatore e la pagina d'attesa. */
-const GIOCHI_V = "7d276154c8";
+const GIOCHI_V = "829819e910";
 const GIOCHI = { stato: null, err: "" }; /* null · carico · ok · errore */
 function caricaGiochi() {
   if (GIOCHI.stato) return; /* già scaricato, in arrivo o andato male (si riprova solo col pulsante) */
@@ -8984,7 +8984,7 @@ for (const ev of ["online", "offline"]) window.addEventListener(ev, () => { if (
    - sviluppo: lo vede solo lo sviluppatore; prova: anche il consiglio; tutti: tutti i soci.
    - dal: da quel momento è di tutti (uscita programmata; con `avvisa` la notifica «Nuovo gioco» la lascia l'app dello sviluppatore, v_natale.js).
    - regalo: è un regalo sotto l'albero di Natale ed esce quando passa Babbo Natale (config/natale.quando, v_natale.js). */
-const GIOCHI_PROVA = ["paletto", "faro", "palloncini", "cincin", "fuga", "zucche", "crossy"];
+const GIOCHI_PROVA = ["paletto", "faro", "palloncini", "cincin", "fuga", "zucche", "crossy", "lario"];
 /* lo sviluppatore deve avere un ruolo nel consiglio: config/giochi e config/natale li scrive solo il consiglio (regole di adesso, 8/12) */
 const sviluppatori = () => Object.keys(S.soci).filter((u) => S.soci[u] && S.soci[u].sviluppatore === true && S.soci[u].attivo !== false && isCouncil(u));
 const isSvil = (uid = ME()) => !!uid && (uid === ADMIN || (isCouncil(uid) && ((S.soci[uid] || {}).sviluppatore === true || !sviluppatori().length)));
@@ -9334,7 +9334,7 @@ function notificaEsito(uid, id, e, nota = "") {
    La leggono tutti i soci (regola «presenza»). Online = segnale da meno di 4 minuti e mezzo, non off e non nascosto.
    La collezione si ascolta solo nelle pagine che la mostrano (Giochi e Soci e tessere), per non consumare letture. */
 const PRES_OGNI = 3 * 60e3, PRES_VALE = 4.5 * 60e3;
-const NOMI_GIOCHI = { wordy: "Wordy", cruciverba: "Cruciverba", impact: "Bagaera Impact", opere: "Bagaera Kong", trenino: "Trenino", paletto: "Paletto Bagaera", beertower: "Beer Tower", faro: "Fem Fest Fall", palloncini: "Palloncini", cincin: "Cin Cin", fuga: "Fuga da Guido", crossy: "Crossy Brianza", zucche: "Gourd Ninja", memory: "Memory" };
+const NOMI_GIOCHI = { wordy: "Wordy", lario: "Giù nel Lario", cruciverba: "Cruciverba", impact: "Bagaera Impact", opere: "Bagaera Kong", trenino: "Trenino", paletto: "Paletto Bagaera", beertower: "Beer Tower", faro: "Fem Fest Fall", palloncini: "Palloncini", cincin: "Cin Cin", fuga: "Fuga da Guido", crossy: "Crossy Brianza", zucche: "Gourd Ninja", memory: "Memory" };
 S.presenza = S.presenza || {};
 let presUnsub = null, presUltima = 0, presGioco = null, presFuoriDa = 0;
 const presId = () => (typeof mioId === "function" ? mioId() : ME());
@@ -9433,6 +9433,12 @@ ACT["pres-vis"] = (el) => {
    - Non compare: nella cassa a tutto schermo, durante un gioco, sopra un altro pannello o sopra la sorpresa notturna (riprova dopo).
    - Tutte le voci restano nella pagina #novita (Mi son → Novità dell'app). */
 const NOVITA = [
+  {
+    id: "2026-12-10-6", data: "10 dicembre 2026", titolo: "Wordy conosce più parole",
+    punti: [
+      { ic: "sparkle", t: "Più parole in Wordy", d: "Ora accetta anche tanti verbi, plurali e parole con l'accento (scritte senza: «citta», «caffe»). Se ne trovi ancora una giusta che non prende, dillo al consiglio." },
+    ],
+  },
   {
     id: "2026-12-10-5", data: "10 dicembre 2026", titolo: "Classifiche dei giochi",
     punti: [
