@@ -1602,6 +1602,43 @@ body.kiosk #neve, body.nv-ferma #neve, body.gx-dentro #neve, body.kiosk .nv-top 
 .nv-busta .btn:not(.pri) { background: #fff; color: #2b1d14; border-color: #e2d6bd; }
 @media (prefers-reduced-motion: reduce) { .nv-ov, .nv-ov * { animation: none !important; transition: none !important; } .nv-ov-pacco { transform: none; } .nv-ov-babbo { transform: none; } }
 
+/* 8/12 («sistema i box»): una barra a segmenti che va su due righe (es. Carte → Movimenti con «Da registrare») diventa un
+   rettangolo con gli angoli tondi invece di una pillola, così i pulsanti non escono dagli angoli; su una riga resta una pillola */
+.seg { border-radius: 22px; }
+.seg button { border-radius: 18px; }
+/* 8/12: le mattonelle piccole degli strumenti: il testo resta ad almeno 6 px dal bordo e va a capo solo nei punti delle sillabe
+   (con il trattino); le parole da 12 lettere in su hanno un carattere un po' più piccolo */
+.tool.mini b { overflow-wrap: normal; hyphens: manual; -webkit-hyphens: manual; }
+.tool.mini b.lunga { font-size: .74rem; letter-spacing: -.01em; }
+@media (max-width: 420px) { .tool.mini { padding: 10px 5px 8px; } .tool.mini b.lunga { font-size: .62rem; } }
+/* 8/12: la scritta del budget sulla carta (es. «Decorazioni») aveva il testo a 3 px dal bordo tondo */
+.ccbud { padding: 5px 9px; }
+/* 8/12: nell'intestazione di un riquadro il titolo lungo («Prossimi appuntamenti», «La sorpresa di Natale») va a capo lui, invece
+   di spingere da solo sulla riga sotto il pulsante o la pastiglia a destra */
+.panel > .ph > h3 { flex: 1 1 9rem; min-width: 0; }
+/* 9/12: cose da fare senza la regola in Firebase, e i modelli delle liste */
+.td-regola { background: var(--warn-bg); border-left: 4px solid var(--warn); }
+.td-regola p { margin: 0; }
+.td-g { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+/* 10/12: spesa per gli eventi (Magazzino → Spesa eventi) */
+.lsp-r .v svg { width: 22px; height: 22px; display: block; margin-left: auto; }
+.lsp-dc { color: var(--warn); font-weight: 600; }
+.lsp-per .chip { position: relative; cursor: pointer; }
+.lsp-per input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.lsp-per .chip:focus-within { outline: 2px solid var(--ink); outline-offset: 2px; }
+.lsp-dr { align-items: stretch; }
+.lsp-dr .fields { margin-top: 6px; gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.lsp-tot { margin: 2px 0 0; }
+/* 10/12: il giorno di oggi con due cifre: il cerchio diventa una pastiglia invece di stringere il numero */
+.cal .d.oggi .n { width: max-content; min-width: 24px; box-sizing: border-box; padding: 0 6px; border-radius: 999px; }
+@media (min-width: 700px) { .cal .d.oggi .n { min-width: 30px; height: 30px; padding: 0 9px; } }
+/* 10/12 sera: quantità suggerite della spesa */
+.lsp-sg { color: var(--accent-ink); font-weight: 600; }
+.lsp-sugv { border-left: 4px solid var(--verde); background: var(--info-bg); padding: 10px 12px; border-radius: 8px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.lsp-sugv p { margin: 0; }
+.lsp-come p { margin: 0; } .lsp-come ul { margin: 0; padding-left: 1.2em; }
+.lsp-sug .pb p { margin: 0 0 6px; }
+
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><symbol id="s-picto" viewBox="269.6 205.0 810.8 440.4"><path d="M457.42,452.1c-20.6,7.13,5.64,36.68,17.82,61.08,12.18,24.39-20.1,38.9-48.45,40.88-28.35,1.98-18.46,5.93-25.05,42.2-7.1,39.07-29.7,21.74-33.68,18.34-.55-.47-1.1-.92-1.66-1.38-19.49-15.99-22.26-44.2,1.06-55.86,23.74-11.87,59.34-21.1,58.02-50.11-1.32-29.01-32.34-36.92-21.44-72.53,10.89-35.6,10.89-54.06-6.25-55.38-6.9-.53-11.88,6.42-17.34,15-7.77,12.2-19.16,20.77-35.37,20.77-18.11,0-43.08-3.22-63.7-26.82-18.79-21.5-15.6-44.93,13.05-45.59,34.68-.8,15.1,17.06,27.35,38.64,6.81,12,20.94,26.93,29.21,9.21,9.23-19.78,27.03-66.59,58.02-51.43,30.99,15.16,21.48,39.42,48.72,49.17,15.24,5.45-2.97,10.25-9.55-50.96-1.55-14.44-4.91-58.21,27.08-58.21s58.01,1.98,55.22,28.35c-2.79,26.37-44.33,60-43.01,85.71,1.32,25.71,13.16,35.22,31.19,23.74,0,0,31.49-31.29,66.66-28.95,35.16,2.34,43.66,31.65,63,24.18,0,0,27.03-10.33,35.52-26.21,11.68-21.85-74.24-19.22-54.52-51.81,19.72-32.59,75.91-51.88,88.03-19.81,12.12,32.06-14.15,67.66-14.16,67.66,0,0,32.39-26.37,45.82-14.51,13.43,11.87,15.8,32.97,23.85,34.28,8.04,1.32,17.01-25.05,32.31-19.78,15.3,5.27,57.25,19.78,85.73,9.23,28.47-10.55,43.39-14.5,43.4-14.51,0,0-51.91-.32-59.35-23.46-6.93-21.56-2.2-63.57,59.35-45.11,61.56,18.46,81.34,28.91,64.19,50.72-17.14,21.81-52.75,32.35-31.65,46.86,0,0,42.17,33.08,61.94,10.24,17-19.63,47.96-94.13-18.43-114.42-46.02-14.06-47.47-68.25-15.82-87.53,31.65-19.28,89.67-4.79,85.71,17.63-3.96,22.43-15.82,11.79-36.92,12.49-21.1.7-38.24,13.89,0,38.94,38.24,25.05,39.38,94.49,17.14,130.55-17.3,28.06-36.92,46.15-69.89,35.6-32.97-10.55-65.93-42.2-65.93-5.27s60.66,27.69,47.47,71.21c-13.19,43.52-51.43,51.43-2.64,61.98s32.97,51.43-19.78,56.7c-52.75,5.27-94.53,7.91-88.8-39.56,5.73-47.47,14.58-66.32,30-50.11,22.44,23.58-34.89,58.8,12.33,65.21,48.18,6.54,53.53-15.17,31.07-29.61-22.48-14.46-26.79-34.28-14.92-55.38,11.87-21.1,2.31-43.17-16.65-46.64-18.96-3.47-96.67-19.29-79.57,9.72,17.1,29.01,25.81,48.79,8.93,56.7-16.88,7.91-59.39-3.96-65.17-19.78-5.78-15.82,10.71-35.6,25.54-23.74,14.84,11.87,18.52-10.21,12.72-22.91-5.8-12.7-8.96-46.98,26.91-43.03,35.86,3.96,32.58-19.88,21.03-21.1-41.35-4.38-65.24,20.65-72.47,29.75-2.3,2.9-5.81,4.68-9.5,4.54-13.94-.54-10.36-25.06-22.11-43.52-13.43-21.1-41.95,3.96-27.05,30.33,10.06,17.8,3.35,40.41-5.69,58.09-13.42,26.24-2.79,58.49,23.45,71.91,11.78,6.02,27.31,11.34,47.76,15.05,26.1,4.74-11.85,52.75-24.5,55.38-12.65,2.64-19-6.59-4.24-25.05,12.38-15.49-3.62-18.91-31.69-15.72-17.07,1.94-34.27-4.1-45.9-16.75-11.85-12.89-15.94-30.38-.19-58.52,4.27-7.63-33.24-1.32-41.16,19.78-7.91,21.1,9.23,54.06-25.05,84.39-34.28,30.33-63.3,15.82-81.09,13.19-17.8-2.64.66-30.33,33.62-25.05,32.97,5.27,39.26-14.58,25.47-64.44-11.6-41.93,19.63-77.62,64.24-66.02,41.34,10.75,9.16-31.48-24.32-37.01-33.67-5.55-34.25-24.77-54.68-24.77-47.16,0-50.08,68.07-50.05,72.2,0,.13,0,.26-.02.39-2.37,27.46,3.64,21.54,10.7,45.21,7.08,23.74-17.53,41.47-36.65,46.75-19.12,5.27-3.96,18.46,10.71,39.56,14.67,21.1-37.74,25.05-50.93,20.44-13.19-4.62-13.19-16.48,5.27-17.99,18.46-1.5,9.89-16.96-5.93-26.19-11.87-6.92-3.36-22.96,16.68-32.33,20.79-9.73,24.56-23.74,18.52-54.85-5.1-26.27-14.29-68.77-38.85-60.27Z"/></symbol><symbol id="s-word" viewBox="44.2 711.6 1261.5 163.4"><path d="M44.23,714.98h98.68c29.98,0,50.8,13.65,50.8,39.16,0,15-7.16,24.84-22.15,30.21,21.26,4.92,32.22,18.12,32.22,38.49,0,29.09-22.38,48.78-64,48.78H44.23v-156.64ZM127.25,777.64c16.33,0,26.18-7.61,26.18-19.69s-9.18-18.35-26.18-18.35h-38.27v38.04h38.27ZM134.41,844.77c18.35,0,29.09-8.06,29.09-23.05s-10.29-22.83-29.09-22.83h-45.43v45.88h45.43ZM393.08,871.62h-44.76l-10.52-26.41h-71.38l-10.52,26.41h-44.76l68.03-156.64h45.87l68.03,156.64ZM328.86,822.84l-26.63-67.36-26.86,67.36h53.48ZM569.62,763.54l-34.01,12.98c-10.07-19.24-25.51-32.89-50.12-32.89-29.09,0-44.08,18.8-44.08,47.89,0,32,18.12,50.13,50.35,50.13,27.53,0,42.07-13.2,46.1-28.64h-53.93v-24.62h90.85v83.24h-35.81v-39.16c-9.4,29.09-29.76,42.52-59.3,42.52-46.77,0-78.77-33.34-78.77-82.12s30.88-81.23,87.94-81.23c47.66,0,73.62,23.27,80.78,51.91ZM768.09,871.62h-44.76l-10.52-26.41h-71.38l-10.52,26.41h-44.76l68.03-156.64h45.87l68.03,156.64ZM703.86,822.84l-26.63-67.36-26.86,67.36h53.48ZM924.49,871.62h-139.41v-156.64h134.94v26.85h-90.18v37.37h81.23v22.38h-81.23v42.07h94.66v27.97ZM1110.65,759.07c0,22.15-13.2,38.71-31.55,45.43l37.37,67.13h-46.99l-33.12-63.77h-38.27v63.77h-44.76v-156.64h106.52c29.98,0,50.79,15.89,50.79,44.08ZM1038.15,785.47c19.92,0,29.99-9.17,29.99-22.38s-9.62-21.26-29.99-21.26h-40.05v43.64h40.05ZM1305.77,871.62h-44.76l-10.52-26.41h-71.38l-10.52,26.41h-44.76l68.03-156.64h45.87l68.03,156.64ZM1241.55,822.84l-26.63-67.36-26.86,67.36h53.48Z"/></symbol><symbol id="s-o1" viewBox="0 0 99.8 129.8"><path d="M49.2,129.6C42.4,128.7 39.7,125.8 39.8,119.3C39.8,114.4 41.4,105.1 42.8,102.5C44.2,99.6 46.3,99.5 48.2,102.3C49.9,104.5 49.8,106.7 48.2,110.9C46.4,115.7 46.2,116.4 46.2,117.4C46.1,120.0 48.0,121.2 53.3,121.7C62.8,122.7 66.4,117.9 59.9,112.8C53.7,107.8 52.5,103.3 55.7,96.0C57.5,91.8 57.6,88.9 56.1,86.0C54.9,83.5 53.4,82.5 50.0,81.7C41.1,79.8 33.1,79.3 30.7,80.5C29.3,81.1 28.7,82.1 28.9,83.2C29.0,83.6 30.0,85.7 31.0,87.8C34.8,95.5 35.3,99.0 33.0,101.1C31.6,102.3 30.5,102.6 27.6,102.6C22.2,102.5 16.0,99.8 14.5,96.7C13.1,93.9 14.1,89.9 16.7,88.3C18.1,87.5 19.2,87.6 20.9,88.8C21.8,89.3 22.7,89.8 23.1,89.8C25.1,89.7 25.9,86.1 24.6,82.3C23.0,77.3 23.4,72.9 25.7,70.7C27.1,69.3 27.5,69.1 31.8,69.1C36.2,69.1 37.4,68.8 38.7,67.7C40.4,66.1 39.9,63.5 37.7,62.8C36.3,62.4 32.5,62.6 30.0,63.2C25.9,64.3 21.6,67.1 18.7,70.6C17.2,72.5 16.5,73.0 15.3,73.0C13.7,73.0 12.8,71.6 11.8,67.7C9.8,59.3 8.2,57.1 2.7,54.8C0.7,53.9 0.0,53.2 0.0,52.0C-0.0,50.1 3.1,48.2 6.4,48.0L8.3,47.9L9.6,49.3C10.9,50.6 11.3,51.3 13.9,56.9C15.2,59.7 16.2,59.6 18.9,56.4C20.8,53.9 22.1,53.0 23.4,53.0C23.8,53.0 25.7,53.6 27.7,54.3C32.9,56.0 36.2,56.7 40.1,56.9C44.0,57.1 45.3,56.9 48.9,55.5C50.4,54.9 53.4,53.8 55.5,53.0L59.3,51.6L56.5,51.3C50.1,50.6 45.5,48.5 44.0,45.5C43.1,43.7 42.7,39.4 43.3,36.7C43.7,34.7 44.9,32.6 46.3,31.5C49.7,28.8 54.4,29.0 63.4,32.1C81.7,38.6 83.1,41.9 71.7,51.9C65.8,57.0 65.6,58.0 70.2,61.4C75.1,65.0 79.6,66.4 82.8,65.4C87.5,63.8 92.6,50.2 91.5,42.3C90.6,35.7 87.3,31.6 80.9,29.1C74.0,26.5 70.5,21.6 70.5,14.8C70.5,11.8 70.8,10.1 71.9,7.8C73.5,4.5 76.3,2.1 80.1,0.8C82.9,-0.1 89.0,-0.2 92.1,0.7C95.4,1.6 97.7,3.1 98.9,4.8C100.3,6.9 99.6,10.9 97.7,11.9C97.0,12.3 96.6,12.3 94.8,12.1C87.5,11.3 83.9,12.4 83.6,15.3C83.3,17.5 84.9,19.7 88.6,22.6C95.4,27.9 98.1,34.4 98.1,45.2C98.1,54.2 96.6,59.5 92.0,66.3C88.7,71.3 85.1,73.9 81.0,74.2C77.3,74.4 74.7,73.6 67.9,69.9C62.0,66.7 60.4,66.2 59.0,66.9C57.7,67.5 57.4,68.5 57.4,71.5C57.4,73.9 57.4,74.3 58.1,75.5C59.0,77.4 61.0,79.2 64.2,81.2C67.2,83.1 68.8,84.4 69.6,85.9C71.8,89.6 70.4,95.3 65.5,103.0C63.3,106.5 63.0,107.1 63.0,108.1C63.0,109.6 64.1,110.3 68.7,111.6C75.0,113.4 77.3,115.5 77.4,119.1C77.4,123.0 73.1,127.0 67.2,128.3C63.7,129.2 52.2,130.0 49.2,129.6Z"/></symbol><symbol id="s-o2" viewBox="0 0 127.5 126.2"><path d="M62.2,126.0C59.3,125.6 57.5,124.5 57.1,122.7C56.8,121.3 58.3,120.0 60.7,119.5C64.1,118.9 64.8,118.4 64.8,116.8C64.8,115.1 63.4,113.2 60.4,110.8C57.8,108.8 57.5,107.5 58.8,104.8C59.6,103.1 61.8,101.0 64.6,99.4C72.1,95.0 73.0,90.9 69.9,75.7C67.2,62.7 63.2,57.3 58.2,59.8C55.0,61.4 55.6,64.4 61.0,74.3C64.6,81.1 65.1,82.3 64.9,84.5C64.7,87.7 62.7,90.1 58.6,92.1C55.7,93.5 53.5,94.1 49.3,94.6C42.7,95.4 42.5,95.6 42.0,102.6C41.7,106.9 40.9,111.2 40.3,113.2C38.3,118.8 34.2,119.3 29.5,114.4C25.3,109.9 24.2,104.2 26.6,99.7C27.7,97.5 29.1,96.5 34.8,93.6C45.0,88.5 47.7,85.8 48.5,80.4C49.0,77.1 48.0,73.9 44.8,68.6C40.7,61.8 40.5,59.7 42.5,51.4C44.0,45.1 44.3,42.6 44.2,40.0C44.0,36.8 42.8,35.0 40.6,34.6C38.7,34.2 37.2,35.4 35.0,39.0C31.2,45.2 28.2,47.0 21.7,46.7C13.5,46.3 7.0,42.7 2.6,36.2C-0.4,31.7 -0.9,27.0 1.4,24.2C2.9,22.5 6.7,21.5 10.2,22.0C13.8,22.5 14.4,23.3 14.7,28.2C15.0,32.2 15.5,34.2 17.0,36.5C19.7,40.8 22.3,42.1 24.1,40.2C24.6,39.7 25.4,38.1 26.1,36.3C29.1,29.1 31.3,25.2 34.0,22.5C37.1,19.4 39.8,18.8 43.4,20.6C46.7,22.2 48.9,24.7 51.3,29.4C54.0,34.5 55.4,36.1 58.9,37.6L60.3,38.2L59.9,37.7C58.6,35.6 57.1,30.2 56.2,24.1C55.5,19.2 55.4,10.3 56.1,7.7C56.9,4.3 58.6,1.8 60.7,0.7C61.8,0.1 62.0,0.1 66.9,0.1C73.9,0.1 77.0,0.9 79.3,2.9C80.8,4.3 81.3,5.5 81.4,7.9C81.7,12.0 80.5,14.8 74.4,24.3C68.6,33.5 67.5,36.7 68.3,41.8C69.5,49.7 73.6,51.2 79.3,45.9C83.0,42.5 87.9,39.5 92.0,38.2C93.6,37.7 94.4,37.6 97.5,37.6C102.8,37.6 104.9,38.5 110.4,42.9C113.8,45.6 114.9,46.1 116.9,46.0C122.5,45.7 125.3,46.9 126.9,50.4C128.9,54.7 125.4,56.8 116.4,56.8C110.9,56.7 107.7,55.5 103.1,51.6C100.2,49.1 99.0,48.5 97.0,48.3C87.4,47.4 80.8,58.5 80.7,75.5L80.6,79.9L81.4,81.8C84.2,88.4 84.7,90.3 84.3,93.1C83.5,97.9 79.4,102.3 73.4,104.6C70.9,105.6 70.5,105.9 70.0,106.7C69.3,108.0 70.1,109.7 73.8,115.3C76.7,119.6 77.1,120.5 76.4,122.1C75.3,124.8 68.2,126.7 62.2,126.0Z"/></symbol><symbol id="s-o3" viewBox="0 0 122.2 129.8"><path d="M17.0,129.4C12.9,128.7 8.0,127.3 7.3,126.7C5.8,125.3 7.2,121.9 10.2,120.0C13.2,118.1 16.2,117.6 20.8,118.1C26.2,118.8 28.8,117.8 30.4,114.6C32.0,111.6 31.9,105.8 30.1,97.9C28.4,89.9 28.4,90.4 28.6,86.5C28.7,82.4 29.1,80.8 30.5,77.9C34.3,69.9 41.6,66.7 50.9,68.9C55.8,70.0 57.8,69.6 57.8,67.5C57.7,63.0 49.9,56.6 42.2,54.9C38.8,54.1 35.7,52.7 33.1,50.6C27.2,46.1 22.8,46.0 16.3,49.9C2.9,58.1 -2.7,58.0 1.2,49.6C3.2,45.5 6.3,42.0 10.8,39.0C20.7,32.5 29.7,32.2 37.5,38.3C42.9,42.4 43.4,42.8 44.7,43.2C46.3,43.6 47.1,43.5 49.5,42.4C55.8,39.3 61.1,34.0 60.6,31.2C60.3,29.4 58.6,28.2 51.8,25.6C41.9,21.7 39.5,19.3 41.2,14.8C43.9,7.7 54.1,0.5 61.9,0.1C69.3,-0.3 72.9,3.9 72.8,13.1C72.8,18.4 71.7,22.7 69.0,28.2C68.0,30.0 67.7,30.9 68.0,30.7C73.2,27.0 75.8,25.6 78.3,25.2C82.1,24.5 83.9,26.2 87.4,33.9C90.1,39.9 91.0,40.3 93.8,36.8C98.6,30.8 99.1,30.6 106.1,33.1C108.3,33.8 111.9,34.9 114.1,35.3C120.1,36.7 122.2,37.9 122.2,39.8C122.3,41.0 121.4,42.0 119.8,42.8C118.8,43.3 118.1,43.4 114.6,43.5C109.9,43.7 107.7,44.2 104.3,45.9C100.3,47.8 97.1,50.3 94.2,54.0C92.1,56.5 90.5,57.1 88.7,55.9C87.5,55.1 86.9,53.6 85.9,49.5C84.4,43.4 83.3,40.7 81.7,38.9C78.5,35.2 73.2,38.1 72.2,44.2C71.8,46.3 72.2,48.6 73.5,51.6C74.8,54.7 75.1,55.9 75.1,59.2C75.1,63.6 74.0,67.8 71.6,73.2C70.1,76.7 69.7,78.7 69.7,82.5C69.7,86.4 70.2,88.6 71.6,91.7C74.9,98.7 80.6,102.3 92.7,105.4C97.6,106.6 98.3,107.0 98.8,108.8C99.6,112.0 96.1,119.3 91.3,124.3C88.6,127.0 86.3,127.9 84.5,126.8C82.3,125.5 82.8,122.1 86.0,117.5C87.4,115.4 87.7,114.3 87.1,113.2C86.1,111.5 83.1,111.1 74.7,111.6C71.6,111.8 70.8,111.8 69.2,111.4C63.2,110.1 57.8,105.1 56.4,99.6C55.4,95.6 56.1,90.8 58.6,85.0C59.7,82.4 59.7,82.3 57.7,82.3C54.9,82.2 50.5,84.3 48.0,86.8C45.2,89.6 44.5,92.1 44.5,100.1C44.5,107.8 44.0,111.2 42.1,115.1C40.9,117.8 39.4,119.9 36.9,122.4C30.9,128.4 24.3,130.7 17.0,129.4Z"/></symbol><symbol id="s-o4" viewBox="0 0 325.6 400.0"><path d="M92.8,398.6C70.9,391.2 50.5,366.3 59.2,357.6C61.6,355.2 62.6,355.1 76.4,355C97.1,354.9 108,351.5 111.2,344C112.5,340.9 112,339.3 108.2,334.1C98.5,320.8 95.2,303.9 99.8,290.7C104.6,276.7 116.6,267.4 140.5,259C144,257.8 143.3,257.3 135.4,255.4C91.3,244.7 66.3,218.8 70,187.4C72.1,168.9 81.4,143.2 92.8,124.2C100.6,111.3 103.3,105.1 105,97.2C106.6,88.9 106.8,73.1 105.2,67.1C101.3,51.7 82.7,41 54.4,37.9C51.4,37.5 48.1,37.1 47,37C45.9,36.8 37.4,36.6 28,36.4C8.8,36.1 8.4,36.1 4.7,32.8C-1.1,27.7 -1.7,17.3 3.4,8.6C8.1,0.5 20.5,-1.7 44.2,1.3C77.6,5.6 84.2,6.7 96.4,9.9C126.8,17.8 142.1,32.1 146.7,56.6C147.6,61.6 147.7,81.5 146.9,87.4C144.4,105.2 140.2,120 129.2,150.4C118.8,179.2 117.3,185.1 118.8,191.6C123.4,211.6 158.4,217.3 165.2,199.2C167.6,192.8 166.4,187.2 160.3,176.5C153.3,164.3 153,160.4 158,153.8C164.3,145.4 176,141 192.2,141C225.8,141 247.6,159.7 241.3,183C240.2,186.9 237.5,192.5 233.3,199.7C217.5,226.6 219.4,234.5 240,227.6C273.8,216.3 295.5,179.2 280.9,157.9C270.9,143.4 239.8,126.6 207.7,118.4C182.3,111.9 167,91.3 168.8,66.1C170.9,38.1 188.7,17 216.2,9.8C242.4,3 287.6,10.5 309.6,25.2C327.4,37.1 330.9,54.6 317.9,66.6C309.9,74.1 306.9,74.1 274.2,67.3C263.9,65.1 262.6,64.8 256.9,63.8C240.4,60.9 233.9,62 236.8,67.5C240.2,74 248.8,79.7 267.8,88.3C300.5,103.2 312.1,116.5 317.8,145.5C327.8,197.2 306.4,243.5 260.2,270.2C242.4,280.5 233.9,296.1 236.4,314.3C237.9,324.9 245.6,337.9 253.4,342.8C261.8,348.1 270.5,345.7 280.4,335.4C288.2,327.1 290.3,319 287.4,308C284.4,296.6 291.5,286.6 302.6,286.6C335.1,286.6 321.3,374.1 286.3,389.5C262.6,400 226.7,379.2 212,346.4C207.6,336.6 205.9,329.8 203.8,314.2C202.1,301.5 197.9,293.9 190.7,290.5C179.1,284.9 157.2,290.7 145.7,302.3C137.2,310.8 137.2,319.4 145.7,333.9C154.1,348.2 156.4,356.2 154.4,363.8C150.9,377.4 133.7,392.4 115.8,397.7C113.8,398.3 111.3,399.1 110.2,399.4C106.2,400.6 97.3,400.1 92.8,398.6Z"/></symbol><symbol id="s-o5" viewBox="0 0 304.4 400.0"><path d="M78.6,399.1C61,395 50.9,388.7 44.3,377.7C33.5,359.9 36,342.9 50.4,334.7C56.3,331.4 63.9,330.9 74.6,333.2C86.9,335.8 99.3,334.1 105.3,328.8C113.1,322 118.4,303.2 121.6,271.8C121.8,269.6 122.1,267.4 122.2,266.8C123.7,258.3 123.7,228 122.1,221.8C119.7,212 109.1,207.1 99.7,211.4C93.9,214 91.1,218.4 90.4,226C87,262.6 74.1,281.3 52,281.9C34.9,282.4 28.1,274.8 26,253.2C23.9,230.5 17.3,209.3 5.7,188.3C1,179.6 -0,176.8 -0,171.6C0,163.5 4,158.5 13.3,154.9C15.3,154.2 18,153.2 19.2,152.7C22.8,151.3 31.8,151.4 34.8,152.8C43.4,156.9 47.2,164 50.6,182.8C54.3,202.7 61.5,214.5 66.6,209C69.4,206.1 70,198.5 68.8,183.8C67.8,171.1 68.4,152.7 70.2,144.9C73.3,131.5 81.7,125.2 96.2,125.2C105.7,125.2 112.4,117.9 109.2,110.9C108.1,108.4 106.3,107.5 97.7,105C83.5,100.9 77.3,97.8 71.4,91.8C55.1,75.3 57.3,40.7 75.3,30.1C83.5,25.2 88.6,24.5 111.8,25.2C121.8,25.5 128.2,22.8 133.9,15.9C134.7,14.9 137.2,11.9 139.4,9.2C144.7,2.8 148.1,-0 150.5,-0C152.7,0 153.3,1.6 154,9.2C155.2,23.8 156.7,30.3 159,30.7C160.2,31 161.4,29.7 164.8,24.2C173.4,10.4 179.2,7.3 183.9,14.2C188.4,20.8 190.2,43.3 187.6,59.6C184.6,77.7 179.4,94.8 173.6,105.5C171,110.2 171.6,110.3 177.9,106.7C233.5,74 272.4,84.4 292.2,137.3C296.9,150 301,168.6 302.8,185.6C303.1,187.9 303.5,191.2 303.7,192.8C303.9,194.5 304.2,202.6 304.3,210.9C304.5,227.7 303.9,231.5 300,241.7C291.7,262.9 270.3,274.6 253.5,267C242.6,262.1 242.2,253.3 251.4,223.2C258.4,200.3 260.5,188.2 259.6,175.9C257.8,152.7 240.5,131.5 223.2,131.5C217.2,131.5 215.2,132.3 210.9,136.6C204.4,143 205,145.3 216.1,156.7C227.5,168.6 231.1,174.5 233.5,185.7C234.3,189.7 234.5,207 233.7,213C231.7,228.7 228.6,242.9 220.5,274C220,275.7 218.7,280.6 217.6,285C216.4,289.4 215.3,294 215,295.2C214.7,296.4 213.9,300.3 213.1,303.8C209.8,318.4 209.3,325.6 211.2,329.4C214.3,335.6 218.7,334.8 243.6,323.8C267.2,313.4 274.7,313.6 280.2,325C288.1,341.4 280.2,375.4 265.8,386.9C252.3,397.7 226.1,396 204.4,382.8C186.1,371.6 185,367.2 186,306.8C187,245.9 186.1,230.7 180.5,222.4C173.4,211.6 163.3,233.1 159.2,267.6C156,294.3 156,316.1 159.2,345.4C162.3,373.1 144.4,393.6 113.2,398.4C111.6,398.6 109.1,399.1 107.7,399.4C103.6,400.3 82.9,400.2 78.6,399.1Z"/></symbol><symbol id="s-o6" viewBox="0 0 400.0 390.0"><path d="M277.6,389.6C277.1,389.3 275.3,388.8 273.6,388.4C252.8,382.8 237.5,361.7 240.6,342.8C242.2,332.6 246.1,318 251.8,299.6C256.4,284.9 256.4,280.1 251.6,273.3C248.4,268.7 241.2,263.9 234.3,261.8C230.8,260.7 230.7,260.9 230.3,266.4C225.6,346.1 160.3,373.7 88.2,326.5C64.6,311 47.6,311.5 40.7,327.9C31.5,349.5 9.9,357.3 1.4,342.1C-1.2,337.4 -0.8,332.8 2.8,324.4C9.6,308.5 10.7,302.5 8.4,293.2C6.1,283.8 8.5,275.1 14.5,271C26.4,262.8 50.3,267 85.8,283.3C105.3,292.3 116.1,293.7 128.3,288.8C142.8,283 159,263.8 167.3,242.5C180.6,208.7 173.5,159.5 153.6,147.9C137.8,138.6 117.6,143.8 110.2,158.9C102,175.8 104.4,201.6 114.2,201.6C116.1,201.6 117.1,200.4 118.3,196.9C123.9,180.5 142,175.5 156.9,186.3C172.5,197.7 155.4,231.7 130.4,239.2C99.3,248.5 72.5,220.7 63.4,169.8C63.1,167.8 62.6,165.2 62.4,164C55.9,127.8 65.2,102.8 87.2,96.7C94.6,94.6 108.1,93.9 116.4,95.1C126.5,96.6 133,97.7 137.4,98.8C138.3,99 140.6,99.6 142.6,100C144.6,100.5 149.1,101.5 152.6,102.4C172.6,107.3 175.7,107.7 183.7,106.8C201.3,104.9 201.9,95.9 185.5,81.9C171.5,70 164,54.7 164,38.1C164,17.9 177,5.6 202.4,1.6C205.1,1.2 208.3,0.6 209.3,0.4C216.5,-1.1 236.2,0.1 246.6,2.6C273.6,9.2 284.4,30.6 274.9,58.6C274.1,61 271.2,67.5 268.5,73C255.5,99.3 251.4,113.4 256.2,115.5C258.5,116.6 260.4,115.9 267.9,111.3C302.3,90.4 333.3,87.6 356.7,103.1C374,114.6 389.6,137.9 397.3,163.6C402.9,182.1 399.4,202.2 390,206.9C379.1,212.3 365.6,200.1 351.9,172.6C334.8,138.2 324.2,131.7 302.7,142.4C286.6,150.5 268.4,164.9 259.9,176.2C248.3,191.5 250,203.2 264.8,211.6C299.8,231.2 311.9,255.3 303.6,288.8C300.9,299.8 295.8,311.3 289.1,321.9C284.6,329.2 283.8,331.6 285,335.8C287.1,343.5 293.6,347.1 299.5,343.8C302.2,342.3 306.3,338 312,330.6C322.9,316.4 329.1,312 337.5,312.5C346.6,313.1 355.1,319.6 359.4,329.4C365.7,343.6 361.9,359.8 350.2,369.1C343.2,374.8 319.8,384.4 305.6,387.6C303.5,388.1 300.4,388.8 298.6,389.2C295.1,390.1 279.5,390.3 277.6,389.6Z"/></symbol>
 </defs></svg>
@@ -1885,15 +1922,20 @@ function W(path, op, data, opts = {}) {
   const prev = chains[path] || Promise.resolve();
   const p = prev.catch(() => {}).then(() => dbCall(path, op, data));
   chains[path] = p;
-  return p.catch((e) => { if (!opts.quiet) erroreScrittura(e); throw e; }).finally(() => { S.pending--; setSync(); });
+  return p.catch((e) => { if (!opts.quiet) erroreScrittura(e, path); throw e; }).finally(() => { S.pending--; setSync(); });
 }
 const wSet = (p, d, o) => W(p, "set", d, o);
 const wUpd = (p, d, o) => W(p, "update", d, o);
 const wDel = (p, o) => W(p, "delete", null, o);
-function erroreScrittura(e) {
+/* 9/12: le parti dell'app che hanno avuto bisogno di una regola nuova in Firebase. Se il database rifiuta anche di leggerle
+   (le leggono tutti i soci), la regola non è stata incollata: lo si dice chiaro invece di «parlane con il segretario» */
+const REGOLE_NUOVE = { todo: "cose da fare degli eventi", presenza: "chi è online" };
+const regolaMancante = (coll) => !!(WEB && REGOLE_NUOVE[coll] && S.negato && S.negato[coll]);
+function erroreScrittura(e, path) {
   console.warn(e);
-  const c = e && e.code;
-  if (c === "invalid_argument" && WEB) toast("Non hai il permesso di salvare qui: se pensi sia un errore, parlane con il segretario.");
+  const c = e && e.code, coll = String(path || "").split("/")[0];
+  if (c === "invalid_argument" && regolaMancante(coll)) toast(isCouncil() ? `In Firebase manca la regola «${coll}» (${REGOLE_NUOVE[coll]}): va incollata una volta in Firestore → Regole, poi si riprova.` : "Questa parte dell'app non è ancora attiva: il consiglio deve sistemare una regola in Firebase.", null, 7500);
+  else if (c === "invalid_argument" && WEB) toast("Non hai il permesso di salvare qui: se pensi sia un errore, parlane con il segretario.");
   else if (c === "invalid_argument" && !isAdmin()) toast("Questa operazione si fa dall'account del consiglio.");
   else if (c === "quota_exceeded") toast("L'archivio è pieno: elimina qualche voce vecchia e riprova.");
   else if (c === "resource_exhausted") toast("Troppe operazioni insieme: aspetta un attimo e riprova.");
@@ -1902,11 +1944,11 @@ function erroreScrittura(e) {
 
 /* ================= toast ================= */
 let toastT = null;
-function toast(msg, action) {
+function toast(msg, action, ms) {
   const el = $("#toast");
   el.innerHTML = `<span>${esc(msg)}</span>${action ? `<button data-act="toast-action">${esc(action.label)}</button>` : ""}`;
   el.hidden = false; S.toastAction = action ? action.fn : null;
-  clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, action ? 6500 : 3600);
+  clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, ms || (action ? 6500 : 3600));
 }
 
 /* ================= foglio (pannello) ================= */
@@ -1997,11 +2039,12 @@ window.addEventListener("hashchange", () => {
 function nomePagina(h) {
   const r = String(h || "").replace(/^#/, "") || "home";
   const i = r.indexOf("-"), n = i > 0 ? r.slice(0, i) : r, a = i > 0 ? r.slice(i + 1) : "";
-  const fissi = { home: "Home", calendario: "Calendario", eventi: "Eventi", gruppi: "Gruppi", mison: "Mi son", strumenti: "Strumenti", avvisi: "Avvisi", progetti: "Progetti", medaglie: "Medaglie", storico: "Storico", carico: "Carico", novita: "Novità" };
+  const fissi = { home: "Home", calendario: "Calendario", eventi: "Eventi", gruppi: "Gruppi", mison: "Mi son", strumenti: "Strumenti", avvisi: "Avvisi", progetti: "Progetti", medaglie: "Medaglie", storico: "Storico", carico: "Carico", novita: "Novità", spesaev: "Spesa eventi" };
   if (fissi[r]) return fissi[r];
   if (n === "ev" && S.cal[a]) return S.cal[a].titolo;
   if (n === "gr" && GRUPPI[a]) return GRUPPI[a].nome;
   if (n === "pj" && S.progetti[a]) return S.progetti[a].nome;
+  if (n === "spesaev" && S.ordini && S.ordini[a]) return S.ordini[a].nome;
   const t = typeof strumenti === "function" ? strumenti().find((x) => x.h === r || x.h === n) : null;
   return t ? t.l : "";
 }
@@ -2586,11 +2629,11 @@ function ascolta(path, key, filtro) {
   const q = filtro ? filtro(S.db.collection(path)) : S.db.collection(path);
   return q.onSnapshot((snap) => {
       const m = {}; snap.docs.forEach((d) => { m[d.id] = { id: d.id, ...d.data() }; });
-      S[key] = m; S.loaded[path] = true; S.offline = false;
+      S[key] = m; S.loaded[path] = true; S.offline = false; if (S.negato) delete S.negato[path];
       if (path === "serate") curaTallies();
       if (path === "soci" || path === "accessi") { sincronizzaSessione(); iscriviRiservate(); }
       scheduleRender();
-    }, (err) => { console.warn(path, err); S.loaded[path] = true; scheduleRender(); });
+    }, (err) => { console.warn(path, err); if (err && err.code === "permission-denied") (S.negato = S.negato || {})[path] = true; S.loaded[path] = true; scheduleRender(); });
 }
 function ascoltaMio(path, key) {
   const id = ME();
@@ -3581,6 +3624,7 @@ route("ev", (id) => {
       </section>
     </div>
     ${typeof bloccoTodoEv === "function" ? bloccoTodoEv(e) : ""}
+    ${typeof bloccoSpesaEv === "function" ? bloccoSpesaEv(e) : ""}
     ${bloccoBudgetEv(e)}
     <div class="btns">
       <a class="btn" href="${linkGoogleCal(e)}" target="_blank" rel="noopener">${ic("cal")}Aggiungi a Google Calendar</a>
@@ -6170,7 +6214,7 @@ function summarize(deltas) {
   return Object.values(by).filter((x) => x.d).map((x) => `${(P(x.pid) || {}).name || x.pid}${x.open ? " (aperte)" : ""} ${x.d > 0 ? "+" : "−"}${int(Math.abs(x.d))}`).join(" · ");
 }
 
-function navMag(cur) { return `<div class="chips hscroll" role="navigation" aria-label="Magazzino">${[["magazzino", "Scorte"], ["carico", "Carico"], ["ordini", "Ordini"], ["cassa", "Cassa"], ["storico", "Storico"], ["allestimenti", "Allestimenti"]].map(([h, l]) => `<a class="chip" href="#${h}" aria-pressed="${cur === h}" style="text-decoration:none">${l}</a>`).join("")}</div>`; }
+function navMag(cur) { return `<div class="chips hscroll" role="navigation" aria-label="Magazzino">${[["magazzino", "Scorte"], ["carico", "Carico"], ["ordini", "Ordini"], ["spesaev", "Spesa eventi"], ["cassa", "Cassa"], ["storico", "Storico"], ["allestimenti", "Allestimenti"]].map(([h, l]) => `<a class="chip" href="#${h}" aria-pressed="${cur === h}" style="text-decoration:none">${l}</a>`).join("")}</div>`; }
 route("magazzino", () => {
   if (!can.magazzino()) return soloConsiglio();
   const a = alertsMag(), pend = pendingMap();
@@ -6302,7 +6346,7 @@ FORMS.carico = async (f) => {
 route("ordini", () => {
   if (!can.magazzino()) return soloConsiglio();
   const sl = shoppingList();
-  const ord = Object.values(S.ordini).sort((a, b) => (b.creato || 0) - (a.creato || 0));
+  const ord = Object.values(S.ordini).filter((o) => o.tipo !== "spesa").sort((a, b) => (b.creato || 0) - (a.creato || 0)); // le liste della spesa degli eventi stanno in Spesa eventi
   const ST = { bozza: ["Da inviare", "warn"], inviato: ["Inviato", "info"], arrivato: ["Arrivato", "ok"] };
   const fermi = prodotti((p) => p.track !== "none" && p.noOrder);
   return `<div class="wrap">${backLink("magazzino", "Magazzino")}
@@ -6336,7 +6380,9 @@ ACT["ordine-apri"] = (el) => apriOrdine(el.dataset.id);
 /* righe dell'ordine: prodotti del magazzino ({pid}) o voci scritte a mano ({testo}) */
 const righeOrdine = (o) => (o.righe || []).filter((r) => (r.pid || r.testo) && Number(r.packs) > 0);
 function nomeRiga(r) { if (!r.pid) return r.testo || ""; const p = P(r.pid); return p ? p.name + (p.cap ? " " + p.cap : "") : r.nome || r.pid; }
-function rigaTesto(r) { if (!r.pid) return `- ${r.packs} ${r.testo}`; const p = P(r.pid) || { name: r.nome || r.pid }; return `- ${r.packs} ${packLabel(p, r.packs)} ${nomeRiga(r)}`; }
+function rigaTesto(r) { if (!r.pid) return `- ${r.packs} ${r.testo}`; const p = P(r.pid) || { name: r.nome || r.pid }; return `- ${r.packs} ${confLabel(p, r.packs)} ${nomeRiga(r)}`; }
+/* bottiglie e fusti che si caricano uno a uno si ordinano a bottiglie e fusti, non a «casse» o «plateau» */
+function confLabel(p, n) { if (p && p.track === "bottles" && Math.max(1, Number(p.pack) || 1) === 1) { const u = isKeg(p) ? ["fusto", "fusti"] : ["bottiglia", "bottiglie"]; return Number(n) === 1 ? u[0] : u[1]; } return packLabel(p, n); }
 function testoOrdine(o) {
   const ev = o.eventoId && S.cal[o.eventoId];
   return `Ciao! Ordine per Bagaera${ev ? " (" + ev.titolo + ", " + fDataIt(ev.data) + ")" : ""}:\n` + righeOrdine(o).map(rigaTesto).join("\n") + (o.nota ? "\n\n" + o.nota : "") + "\nGrazie!";
@@ -6365,7 +6411,7 @@ function apriOrdine(id) {
     const riga = (r, i) => { const p = r.pid ? P(r.pid) || {} : null;
       return `<div class="li"><span class="grow"><span class="t">${esc(nomeRiga(r))}</span>${!r.pid ? `<br><span class="s">scritto a mano</span>` : !P(r.pid) ? `<br><span class="s">non è più in magazzino</span>` : ""}</span>
         <label class="sr" for="or${i}">Quantità</label><input class="in" id="or${i}" name="q${i}" inputmode="numeric" value="${r.packs}" style="width:64px;text-align:right">
-        <span class="small muted" style="width:5.4em">${p ? esc(packLabel(p, r.packs)) : ""}</span>
+        <span class="small muted" style="width:5.4em">${p && r.pid && P(r.pid) ? esc(confLabel(p, r.packs)) : ""}</span>
         <button type="button" class="btn sm ghost" data-act="ordine-riga-del" data-id="${id}" data-i="${i}" aria-label="Togli ${esc(nomeRiga(r))}">${ic("x")}</button></div>`; };
     return `<form data-form="ordine" data-id="${id}" class="stack">
       <div class="fields"><label class="field"><span>Nome</span><input class="in" name="nome" value="${esc(o.nome)}" maxlength="80"></label><label class="field"><span>Fornitore</span><input class="in" name="fornitore" value="${esc(o.fornitore || "")}" maxlength="60"></label>
@@ -6844,6 +6890,601 @@ FORMS["cassa-chiudi"] = async (f) => {
   try { const snap = await S.db.collection(`serate/${sid}/tallies`).get(); for (const d of snap.docs) await wDel(`serate/${sid}/tallies/${d.id}`, { quiet: true }); } catch (e) { /* restano, non danno fastidio */ }
   try { localStorage.removeItem(BK(sid)); } catch (e) {}
   closeSheet(); go("serata-" + sid); toast("Cassa chiusa: resoconto salvato e magazzino aggiornato.");
+};
+
+/* ================= SPESA PER GLI EVENTI (10 dicembre 2026) =================
+   «Nel magazzino mi devi creare la possibilità di fare la lista della spesa per l'evento: io inserisco il prodotto che ho bisogno
+   e per cosa mi serve con le quantità di bottiglie, il sistema mi guarda quanta roba ho in magazzino e mi calcola quanta ne dovrei
+   ordinare. Poi mi tira fuori l'elenco.» Nell'elenco solo alcolici, mixer e soft drink con le quantità; i drink che ci si fanno
+   in un'altra lista sotto. La lista va con l'evento, il tipo di evento e le persone; dopo l'evento si segna cosa è avanzato o mancato
+   e la lista dopo (stesso tipo di evento) parte da lì.
+   Le liste stanno in ordini/ con tipo "spesa" (la regola del database per gli ordini c'è già, non serve aggiungerne):
+   ordini/<id> = { tipo: "spesa", nome, eventoId, genere (tipo di evento), persone, voci: [voce], base, ordineId, dopo, notaDopo, creato, da }
+   voce = { k, nome, pid (prodotto del magazzino, se c'è), sez: alcol|mixer|soft|altro, n (quanti ne servono), u (unità),
+            conf + cn (pezzi per confezione e nome, se non è del magazzino), ho (quanti ce ne sono, contati a mano, se non è del magazzino),
+            per: [drink], nota, avanzo, piu (ne servivano in più), rif: { nome, persone, n, usate } (da quale lista è partita) } */
+const SEZ_SP = { alcol: "Alcolici", mixer: "Mixer", soft: "Soft drink", altro: "Altro" };
+const UNITA_SP = { bottiglia: "bottiglie", lattina: "lattine", pezzo: "pezzi", fardello: "fardelli", kg: "kg", litro: "litri", sacco: "sacchi", fusto: "fusti", cassa: "casse", cartone: "cartoni", plateau: "plateau", confezione: "confezioni" };
+const UNITA_SCELTE_SP = ["bottiglia", "lattina", "pezzo", "fardello", "kg", "litro", "sacco"];
+const CONF_SP = ["cassa", "cartone", "fardello", "plateau", "confezione"];
+const DRINK_SP = ["Aperol Spritz", "Campari Spritz", "Sbagliato", "Negroni", "Americano", "Gin Tonic", "Gin Lemon", "Vodka Tonic", "Vodka Lemon", "Moscow Mule", "Paloma", "Cuba Libre"];
+/* gli appunti del Fem Fest - A Christmas Tale (dal telefono, 10/12): sezione, nome, quanti, unità, pezzi per cassa, drink, nota */
+const APPUNTI_SP = [
+  ["altro", "Ghiaccio", 100, "kg", 0, [], "massima capacità del pozzetto"],
+  ["alcol", "Prosecco/Spumante Brut", 12, "bottiglia", 0, ["Aperol Spritz", "Campari Spritz", "Sbagliato"]],
+  ["alcol", "Gin 1L", 5, "bottiglia", 0, ["Gin Tonic", "Negroni"]],
+  ["alcol", "Aperol 1L", 3, "bottiglia", 0, ["Aperol Spritz"]],
+  ["alcol", "Campari/Bitter 1L", 3, "bottiglia", 0, ["Campari Spritz", "Negroni", "Sbagliato", "Americano"]],
+  ["alcol", "Vermouth Rosso 1L", 2, "bottiglia", 0, ["Negroni", "Sbagliato", "Americano"]],
+  ["alcol", "Tequila 1L", 2, "bottiglia", 0, ["Paloma"]],
+  ["alcol", "Vodka 1L", 2, "bottiglia", 0, ["Moscow Mule", "Vodka Tonic"]],
+  ["alcol", "Rum 1L", 1, "bottiglia", 0, ["Cuba Libre"]],
+  ["mixer", "Acqua Tonica", 72, "bottiglia", 24, ["Gin Tonic", "Vodka Tonic"]],
+  ["mixer", "Lemon Soda", 24, "bottiglia", 24, ["Gin Lemon", "Vodka Lemon"]],
+  ["mixer", "Soda Pompelmo Rosa", 48, "bottiglia", 24, ["Paloma"]],
+  ["mixer", "Ginger Beer", 48, "bottiglia", 24, ["Moscow Mule"]],
+  ["mixer", "Coca Cola 1,5 L", 4, "bottiglia", 0, ["Cuba Libre"]],
+  ["mixer", "Acqua Frizzante/Soda", 2, "fardello", 0, ["Aperol Spritz", "Campari Spritz", "Americano"], "per lo splash"],
+];
+const plurSp = (u, n) => (Math.abs(Number(n)) === 1 ? u : UNITA_SP[u] || u);
+const nSp = (x) => new Intl.NumberFormat("it-IT", { maximumFractionDigits: 1 }).format(Number(x) || 0);
+const n2Sp = (x) => new Intl.NumberFormat("it-IT", { maximumFractionDigits: 2 }).format(Number(x) || 0);
+const qSp = (n, u) => `${nSp(n)} ${plurSp(u, n)}`;
+const inSp = (x) => (x == null || x === "" ? "" : String(x).replace(".", ","));
+function numSp(s) { const t = String(s ?? "").trim().replace(",", "."); if (!t) return null; const x = parseFloat(t); return isFinite(x) && x >= 0 ? Math.round(x * 10) / 10 : null; }
+const arrotSp = (x) => Math.max(0, Math.ceil((Number(x) || 0) - 1e-9));
+const isListaSp = (o) => !!o && o.tipo === "spesa";
+const listeSpesa = () => Object.values(S.ordini).filter(isListaSp).sort((a, b) => (b.creato || 0) - (a.creato || 0));
+const evSp = (l) => (l && l.eventoId && S.cal[l.eventoId]) || null;
+const sezSp = (v) => (SEZ_SP[v.sez] ? v.sez : "altro");
+/* il prodotto del magazzino collegato (se c'è ancora e si conta) */
+const prodSp = (v) => { const p = v && v.pid ? P(v.pid) : null; return p && p.active !== false && p.track !== "none" ? p : null; };
+function unitaSp(v, p) { if (p && p.track === "bottles") return isKeg(p) ? "fusto" : "bottiglia"; return (v && v.u) || (p || (v && v.sez === "altro") ? "pezzo" : "bottiglia"); }
+function sezDaProdotto(p) { if (!p) return "alcol"; if (p.cat === "alcol") return "alcol"; if (p.cat === "consumo") return "altro"; return /tonic|ginger|lemon|soda|pompelmo|seltz|frizzant/i.test(p.name || "") ? "mixer" : "soft"; }
+/* quanti ne servono, quanti ce ne sono e quanto ordinare (a confezioni intere) */
+function contoSp(v, pend) {
+  const p = prodSp(v), n = Math.max(0, Number(v.n) || 0);
+  const ho = p ? Math.max(0, stockQty(p, pend || pendingMap()) || 0) : Math.max(0, Number(v.ho) || 0);
+  const contato = !!p || (v.ho != null && v.ho !== "");
+  const conf = p ? Math.max(1, Number(p.pack) || 1) : Math.max(1, Number(v.conf) || 1);
+  const cn = p ? p.packName || (p.track === "count" ? "confezione" : "plateau") : v.cn || "cassa";
+  const u = unitaSp(v, p), serve = Math.max(0, n - ho);
+  const da = conf > 1 ? Math.ceil(serve / conf - 1e-9) : Math.ceil(serve - 1e-9);
+  return { p, n, ho, contato, conf, cn, u, serve, da, pezzi: conf > 1 ? da * conf : da };
+}
+const casseSp = (c) => { const k = Math.ceil(c.n / c.conf - 1e-9); return `${nSp(k)} ${plurSp(c.cn, k)} da ${c.conf}`; };
+const daOrdTesto = (c) => (c.conf > 1 ? `${nSp(c.da)} ${plurSp(c.cn, c.da)} (${nSp(c.pezzi)})` : qSp(c.da, c.u));
+function testoMagSp(p, u) { const q = Math.max(0, stockQty(p, pendingMap()) || 0), pack = Math.max(1, Number(p.pack) || 1);
+  return `In magazzino: ${nSp(q)} ${p.track === "bottles" ? (isKeg(p) ? (q === 1 ? "fusto chiuso" : "fusti chiusi") : q === 1 ? "bottiglia chiusa" : "bottiglie chiuse") : plurSp(u || "pezzo", q)}${pack > 1 ? ` · si ordina a ${packLabel(p, 2)} da ${pack}` : ""}.`; }
+function testoRifSp(r, u) { return `Partita da «${esc(r.nome || "lista passata")}»${r.persone ? ` (${int(r.persone)} persone)` : ""}: ne servivano ${esc(qSp(r.n, u))}${r.usate != null && r.usate !== r.n ? `, usate ${esc(nSp(r.usate))}` : ""}.`; }
+/* i drink: per ogni drink i prodotti che servono */
+function drinkSp(l) {
+  const m = new Map();
+  for (const v of l.voci || []) for (const d of v.per || []) { const key = normD(d); if (!key) continue; if (!m.has(key)) m.set(key, { nome: String(d).trim(), voci: [] }); m.get(key).voci.push(v); }
+  /* dalle ricette: un alcolico o un mixer serve anche ai drink della lista che lo usano (il gin anche per il Gin Lemon) */
+  for (const v of l.voci || []) { const r = ruoloDrinkSp(v); if (r) for (const [key, x] of m) if ((RICETTE_SP[key] || {})[r] && !x.voci.includes(v)) x.voci.push(v); }
+  return [...m.values()].sort((a, b) => a.nome.localeCompare(b.nome, "it"));
+}
+function drinkNotiSp(l, v) {
+  const out = [], add = (d) => { d = String(d || "").trim(); if (d && !out.some((x) => norm(x) === norm(d))) out.push(d); };
+  ((v && v.per) || []).forEach(add); drinkSp(l).forEach((d) => add(d.nome)); DRINK_SP.forEach(add);
+  listeSpesa().forEach((x) => drinkSp(x).forEach((d) => add(d.nome)));
+  return out.slice(0, 40);
+}
+async function salvaVociSp(id, cambia) { const l = S.ordini[id]; if (!isListaSp(l)) return; const voci = clone(l.voci || []); cambia(voci); await wUpd("ordini/" + id, { voci: clone(voci), agg: Date.now() }); }
+
+/* ---------- quantità suggerite (10/12, sera) ----------
+   «Un suggerimento di quantità in base al tipo di evento e alle persone; se è estivo si beve di più che d'inverno; una scala in base
+   alla richiesta di alcol o di soft drink che ci aspettiamo.» Il conto:
+   drink della lista a testa = A_TESTA_SP.alcol[scala] × stagione (estate ×1,25, inverno ×0,85) → drink in tutto, divisi tra i drink
+   della lista secondo quanto vanno (PESO_DRINK_SP × la scelta della lista: va meno ×0,5, va di più ×2); ogni prodotto prende le dosi
+   delle ricette (RICETTE_SP, per ruolo: prosecco, aperol, gin, tonica…) e si conta a bottiglie (litri dal nome: «Gin 1L», «1,5 L»);
+   soft drink a testa = A_TESTA_SP.soft[scala] × stagione (estate ×1,4), divisi tra i soft drink della lista; ghiaccio 200 g a cocktail
+   e 50 g a soft drink (estate +40%); più il 10% di scarto. Dopo gli eventi con avanzi e mancanze segnati, ogni prodotto si corregge
+   con quanto è servito davvero rispetto al suggerimento di allora (ultimi 3 eventi, tra ×0,4 e ×2,5).
+   Sulla lista: stagione (estate | mezza | inverno), alcol e soft (1–5, di base 3), pesi { drink: 0,5 | 1 | 2 }. */
+const STAGIONI_SP = { estate: { n: "Estate", a: 1.25, s: 1.4, g: 1.4 }, mezza: { n: "Mezza stagione", a: 1, s: 1, g: 1.15 }, inverno: { n: "Inverno", a: 0.85, s: 0.8, g: 1 } };
+const SCALA_SP = ["Poco", "Un po'", "Normale", "Tanto", "Tantissimo"];
+const A_TESTA_SP = { alcol: [0.4, 0.7, 1, 1.5, 2.1], soft: [0.2, 0.35, 0.5, 0.8, 1.1] };
+const SCARTO_SP = 0.1, GH_COCKTAIL_SP = 0.2, GH_SOFT_SP = 0.05, SACCO_GH_SP = 2;
+const PESO_DRINK_SP = { "aperol spritz": 3, "gin tonic": 2.5, "campari spritz": 1.2, "gin lemon": 1.2, "hugo": 1.2, "mojito": 1.2, "americano": 0.7, "paloma": 0.7 };
+const PESI_SCELTE_SP = [[0.5, "Va meno"], [1, "Normale"], [2, "Va di più"]];
+const RICETTE_SP = {
+  "aperol spritz": { prosecco: 9, aperol: 6, soda: 3 }, "campari spritz": { prosecco: 9, bitter: 6, soda: 3 }, "sbagliato": { prosecco: 6, bitter: 3, vermouth: 3 },
+  "negroni": { gin: 3, bitter: 3, vermouth: 3 }, "americano": { bitter: 3, vermouth: 3, soda: 6 }, "hugo": { prosecco: 9, sambuco: 3, soda: 3 },
+  "gin tonic": { gin: 5, tonica: 20 }, "gin lemon": { gin: 5, lemon: 20 }, "vodka tonic": { vodka: 5, tonica: 20 }, "vodka lemon": { vodka: 5, lemon: 20 },
+  "moscow mule": { vodka: 5, ginger: 20 }, "paloma": { tequila: 5, pompelmo: 20 }, "cuba libre": { rum: 5, cola: 15 }, "mojito": { rum: 5, soda: 10 }, "caipiroska": { vodka: 5 },
+};
+const RUOLI_SP = [["ghiaccio", /ghiacci/], ["bicchieri", /bicchier/], ["birra", /\bbirr|fust/], ["prosecco", /prosecco|spumante|\bbrut\b|bollicin/], ["aperol", /aperol/], ["bitter", /campari|bitter/],
+  ["vermouth", /vermouth/], ["sambuco", /sambuco/], ["gin", /\bgin\b/], ["vodka", /vodka/], ["rum", /\brum\b/], ["tequila", /tequila/], ["pompelmo", /pompelmo/], ["ginger", /ginger/],
+  ["tonica", /tonic/], ["lemon", /lemon/], ["cola", /\bcola\b/], ["soda", /soda|frizzant|seltz|gassat/]];
+const NOMI_RUOLI_SP = { prosecco: "prosecco", aperol: "Aperol", bitter: "bitter", vermouth: "vermouth", sambuco: "sciroppo di sambuco", gin: "gin", vodka: "vodka", rum: "rum", tequila: "tequila", pompelmo: "soda al pompelmo", ginger: "ginger beer", tonica: "tonica", lemon: "lemon soda", cola: "cola", soda: "soda" };
+const normD = (d) => norm(d).replace(/\s+/g, " ").trim();
+/* il ruolo nelle ricette, solo per alcolici e mixer (una cola tra i soft drink resta un soft drink) */
+const ruoloDrinkSp = (v) => { const sz = sezSp(v); if (sz !== "alcol" && sz !== "mixer") return null; const r = ruoloSp(v); return r && NOMI_RUOLI_SP[r] ? r : null; };
+const scalaSp = (x) => Math.min(5, Math.max(1, Math.round(Number(x) || 3)));
+function ruoloSp(v) { const p = prodSp(v), t = norm([v.nome, p && p.name].filter(Boolean).join(" ")); const r = RUOLI_SP.find(([, re]) => re.test(t)); return r ? r[0] : null; }
+function stagioneSp(l) {
+  if (STAGIONI_SP[l.stagione]) return l.stagione;
+  const ev = evSp(l), t = norm([l.genere, l.nome, ev && ev.titolo].filter(Boolean).join(" "));
+  if (/summer|estat|estiv|giugno|luglio|agosto/.test(t)) return "estate";
+  if (/winter|invern|christmas|natal|xmas|capodanno/.test(t)) return "inverno";
+  const d = ev ? dOf(ev.data) : new Date(l.creato || Date.now()), m = d ? d.getMonth() + 1 : 0;
+  return m >= 6 && m <= 9 ? "estate" : m >= 11 || m <= 3 ? "inverno" : "mezza";
+}
+const parametriSp = (l) => ({ persone: Number(l.persone) || 0, stagione: stagioneSp(l), alcol: scalaSp(l.alcol), soft: scalaSp(l.soft) });
+const pesoDrinkSp = (l, d) => (PESO_DRINK_SP[normD(d)] ?? 1) * ((l.pesi || {})[normD(d)] ?? 1);
+/* litri di una bottiglia (o lattina, fardello): dal nome o dal formato, se no da quello che è */
+function litriSp(v, p) {
+  const t = norm([p && p.name, p && p.cap, v.nome].filter(Boolean).join(" ")).replace(/,/g, ".");
+  let m = /(\d+(?:\.\d+)?)\s*(?:l|lt|litri|litro)\b/.exec(t); if (m && +m[1] > 0) return +m[1];
+  m = /(\d+(?:\.\d+)?)\s*cl\b/.exec(t); if (m && +m[1] > 0) return +m[1] / 100;
+  m = /(\d+)\s*ml\b/.exec(t); if (m && +m[1] > 0) return +m[1] / 1000;
+  const u = unitaSp(v, p), sz = sezSp(v), pz = p ? Math.max(1, Number(p.pack) || 1) : Math.max(1, Number(v.conf) || 1);
+  if (u === "lattina") return 0.33; if (u === "fardello") return 9; if (u === "litro") return 1;
+  if (u !== "bottiglia" && u !== "pezzo") return null;
+  if (ruoloSp(v) === "prosecco") return 0.75;
+  if (sz === "alcol") return 0.7;
+  if (sz === "mixer") return pz > 1 ? 0.2 : 1.5;
+  if (sz === "soft") return pz > 1 ? 0.33 : 1.5;
+  return 1;
+}
+const doseGenericaSp = (r, sz, u) => (r === "prosecco" ? 9 : sz === "alcol" ? 5 : sz === "mixer" || sz === "soft" ? 15 : u === "bottiglia" || u === "litro" ? 2 : 0);
+const chiaveSp = (v) => (v.pid ? "p:" + v.pid : "n:" + normD(v.nome || ""));
+/* il suggerimento per tutta la lista: { pr, tot (drink alcolici), soft, drink: [{nome, peso, quota, quanti}], voci: { k: {...} } } */
+function suggerisciSp(l, senzaStoria) {
+  const pr = parametriSp(l), st = STAGIONI_SP[pr.stagione], out = { pr, tot: 0, soft: 0, drink: [], voci: {}, aTesta: { alcol: A_TESTA_SP.alcol[pr.alcol - 1] * st.a, soft: A_TESTA_SP.soft[pr.soft - 1] * st.s } };
+  if (!(pr.persone > 0)) return out;
+  out.tot = pr.persone * out.aTesta.alcol; out.soft = pr.persone * out.aTesta.soft;
+  const ds = drinkSp(l), pesi = ds.map((d) => pesoDrinkSp(l, d.nome)), somma = pesi.reduce((a, b) => a + b, 0) || 1, q = new Map();
+  ds.forEach((d, i) => { const x = { nome: d.nome, peso: pesi[i], quota: pesi[i] / somma, quanti: out.tot * pesi[i] / somma }; q.set(normD(d.nome), x); out.drink.push(x); });
+  const voci = l.voci || [], nSoft = voci.filter((v) => sezSp(v) === "soft" && !(v.per || []).length && !["ghiaccio", "bicchieri", "birra"].includes(ruoloSp(v))).length;
+  const storia = senzaStoria ? null : storiaSp(l);
+  for (const v of voci) {
+    const s = suggVoceSp(v, q, out, nSoft); if (!s) continue;
+    const c = storia && storia.get(chiaveSp(v)); if (c) { s.corr = c.f; s.storia = c.n; s.base *= c.f; s.n = arrotSugSp(s.base); }
+    out.voci[v.k] = s;
+  }
+  return out;
+}
+const arrotSugSp = (x) => (x > 0.05 ? Math.max(1, Math.ceil(x - 0.15)) : 0);
+function suggVoceSp(v, q, out, nSoft) {
+  const p = prodSp(v), r = ruoloSp(v), u = unitaSp(v, p), sz = sezSp(v), st = STAGIONI_SP[out.pr.stagione];
+  const fin = (s, x) => { s.raw = x; s.base = x * (1 + SCARTO_SP); s.n = arrotSugSp(s.base); s.u = u; return s; };
+  if (r === "birra") return null;
+  if (r === "ghiaccio") { const kg = (out.tot * GH_COCKTAIL_SP + out.soft * GH_SOFT_SP) * st.g, per = u === "kg" ? 1 : u === "sacco" ? SACCO_GH_SP : 0; return per ? fin({ tipo: "ghiaccio", kg }, kg / per) : null; }
+  if (r === "bicchieri") return u === "pezzo" ? fin({ tipo: "bicchieri" }, out.tot + out.soft) : null;
+  const L = litriSp(v, p), nomi = new Set((v.per || []).map(normD)), rd = ruoloDrinkSp(v);
+  if (rd) for (const key of q.keys()) if ((RICETTE_SP[key] || {})[rd]) nomi.add(key);
+  if (nomi.size) {
+    const det = []; let litri = 0;
+    for (const key of nomi) { const x = q.get(key); if (!x) continue; const cl = (RICETTE_SP[key] || {})[r] ?? doseGenericaSp(r, sz, u); if (!cl) continue; litri += x.quanti * cl / 100; det.push({ nome: x.nome, quanti: x.quanti, cl }); }
+    return det.length && L ? fin({ tipo: "drink", litri, det, L, ruolo: r }, litri / L) : null;
+  }
+  if (sz === "soft" && nSoft) { const cons = out.soft / nSoft, L2 = L || 0.33; return fin({ tipo: "soft", cons, L: L2, nSoft }, L2 <= 0.5 ? cons : cons * 0.33 / L2); }
+  return null;
+}
+/* quanto è servito davvero negli ultimi eventi (con avanzi e mancanze) rispetto al suggerimento di allora */
+function storiaSp(l) {
+  const past = listeSpesa().filter((x) => x.id !== l.id && x.dopo && Number(x.persone) > 0 && (!l.creato || (x.creato || 0) < l.creato)).slice(0, 3), acc = new Map();
+  for (const x of past) {
+    const s = suggerisciSp(x, true);
+    for (const v of x.voci || []) { const sv = s.voci[v.k]; if (!sv || !(sv.raw > 0)) continue;
+      const usate = Math.max(0, (Number(v.n) || 0) - (Number(v.avanzo) || 0) + (Number(v.piu) || 0)), k = chiaveSp(v), a = acc.get(k) || { s: 0, n: 0 };
+      a.s += usate / sv.raw; a.n++; acc.set(k, a); }
+  }
+  const out = new Map(); for (const [k, a] of acc) out.set(k, { f: Math.min(2.5, Math.max(0.4, a.s / a.n)), n: a.n }); return out;
+}
+/* come è venuto il numero, in parole */
+function testoSugSp(s) {
+  const pz = s.u === "kg" ? "kg" : plurSp(s.u, 2), corr = s.corr ? ` Corretto con ${s.storia === 1 ? "l'ultimo evento" : `gli ultimi ${s.storia} eventi`} (×${n2Sp(s.corr)}): quanto è servito davvero.` : "";
+  if (s.tipo === "ghiaccio") return `Circa ${nSp(Math.round(s.kg))} kg: 200 g a cocktail e 50 g a soft drink, più il 10% di scarto.${corr}`;
+  if (s.tipo === "bicchieri") return `Un bicchiere a drink, più il 10% di scarto.${corr}`;
+  if (s.tipo === "soft") return `${nSp(Math.round(s.cons))} soft drink${s.nSoft > 1 ? `, la sua parte tra i ${s.nSoft} soft drink della lista` : ""}${s.L > 0.5 ? `, 33 cl l'uno da ${pz} da ${nSp(s.L)} L` : ""}, più il 10% di scarto.${corr}`;
+  const dosi = s.det.map((d) => `${nSp(Math.round(d.quanti))} ${d.nome} (${nSp(d.cl)} cl)`).join(", ");
+  return `Per circa ${dosi}: ${nSp(Math.round(s.litri * 10) / 10)} L in ${pz} da ${nSp(s.L)} L, più il 10% di scarto.${corr}`;
+}
+const scaleTestoSp = (pr) => `${STAGIONI_SP[pr.stagione].n} · ${int(pr.persone)} persone · alcol: ${SCALA_SP[pr.alcol - 1].toLowerCase()} · soft drink: ${SCALA_SP[pr.soft - 1].toLowerCase()}`;
+function chipsSp(name, scelte, cur, titolo) {
+  return `<div class="stack s"><span class="eyebrow">${titolo}</span><div class="chips lsp-per" role="radiogroup" aria-label="${esc(titolo)}">${scelte.map(([v, t]) => { const on = String(v) === String(cur);
+    return `<label class="chip" aria-pressed="${on}"><input type="radio" name="${name}" value="${esc(v)}" ${on ? "checked" : ""}>${esc(t)}</label>`; }).join("")}</div></div>`;
+}
+const campiBereSp = (pr) => chipsSp("stagione", Object.entries(STAGIONI_SP).map(([k, s]) => [k, s.n]), pr.stagione, "Stagione")
+  + chipsSp("alcol", SCALA_SP.map((t, i) => [i + 1, t]), pr.alcol, "Quanto alcol ci aspettiamo") + chipsSp("soft", SCALA_SP.map((t, i) => [i + 1, t]), pr.soft, "Quanti soft drink");
+function montaChipsSp(root) {
+  root.querySelectorAll(".lsp-per").forEach((g) => g.addEventListener("change", (e) => {
+    if (e.target.type === "radio") g.querySelectorAll("label").forEach((lb) => { const i = lb.querySelector("input"); lb.setAttribute("aria-pressed", String(!!(i && i.checked))); });
+    else { const lb = e.target.closest("label"); if (lb) lb.setAttribute("aria-pressed", String(e.target.checked)); } }));
+}
+const leggiBereSp = (f) => ({ stagione: STAGIONI_SP[fv(f, "stagione")] ? fv(f, "stagione") : null, alcol: scalaSp(fv(f, "alcol")), soft: scalaSp(fv(f, "soft")) });
+function riassuntoSugSp(sg) { return `Circa <b>${int(Math.round(sg.tot))} drink</b> della lista e <b>${int(Math.round(sg.soft))} soft drink</b>: ${nSp(Math.round(sg.aTesta.alcol * 10) / 10)} drink e ${nSp(Math.round(sg.aTesta.soft * 10) / 10)} soft drink a testa.`; }
+/* mette i numeri suggeriti nelle voci (quelle senza suggerimento restano come sono) */
+function conSugSp(l, voci) { const sg = suggerisciSp({ ...l, voci }); let n = 0; const nuove = voci.map((v) => { const s = sg.voci[v.k]; if (!s || s.n === Number(v.n)) return v; n++; return { ...v, n: s.n }; }); return { voci: nuove, cambiate: n }; }
+
+/* ---------- le pagine ---------- */
+route("spesaev", (arg) => {
+  if (!can.magazzino()) return soloConsiglio();
+  if (arg) return vListaSp(arg);
+  const ls = listeSpesa(), pend = pendingMap();
+  return `<div class="wrap">${backLink("magazzino", "Magazzino")}
+    <div class="pagehead"><div class="stack"><span class="eyebrow">Cosa comprare per il bar degli eventi</span><h1>Spesa eventi</h1></div><button class="btn pri" data-act="lsp-nuova">${ic("plus")}Nuova lista</button></div>
+    ${navMag("spesaev")}
+    ${ls.length ? `<section class="panel"><div class="list">${ls.map((l) => rigaListaSp(l, pend)).join("")}</div></section>
+      <p class="small muted">Ogni lista va con un evento e le persone: dopo l'evento segni cosa è avanzato o mancato e la prossima lista per lo stesso tipo di evento parte da lì.</p>`
+    : empty("Nessuna lista della spesa", "Scrivi cosa serve per il bar di un evento e per quali drink: l'app guarda il magazzino e ti dice quanto ordinare.", `<div class="btns"><button class="btn pri" data-act="lsp-nuova">${ic("plus")}Nuova lista</button></div>`)}
+  </div>`;
+});
+function rigaListaSp(l, pend) {
+  const ev = evSp(l), da = (l.voci || []).filter((v) => contoSp(v, pend).da > 0).length;
+  const s = [ev ? `${ev.titolo} · ${fData(ev.data)}` : "", l.genere, l.persone ? `${int(l.persone)} persone` : ""].filter(Boolean).map(esc).join(" · ");
+  return `<a class="li" href="#spesaev-${l.id}"><span class="grow"><span class="t">${esc(l.nome)}</span><br><span class="s">${s || "senza evento"}</span>${l.dopo ? `<br><span class="pill ok">avanzi segnati</span>` : ""}</span>
+    <span class="v">${da}<small>da ordinare</small></span></a>`;
+}
+function rigaVoceSp(l, v, c, sg) {
+  const sub = [`servono ${esc(qSp(c.n, c.u))}${c.conf > 1 && c.n ? ` (${esc(casseSp(c))})` : ""}`, ...(sg && sg.n !== c.n ? [`<span class="lsp-sg">suggerite ${esc(nSp(sg.n))}</span>`] : []), c.contato ? `in magazzino ${esc(nSp(c.ho))}` : `<span class="lsp-dc">in magazzino: da contare</span>`];
+  if (l.dopo && (Number(v.avanzo) > 0 || Number(v.piu) > 0)) sub.push([Number(v.avanzo) > 0 ? `avanzate ${esc(nSp(v.avanzo))}` : "", Number(v.piu) > 0 ? `ne servivano ${esc(nSp(v.piu))} in più` : ""].filter(Boolean).join(", "));
+  const val = c.da ? `${esc(nSp(c.da))}<small>${esc(plurSp(c.conf > 1 ? c.cn : c.u, c.da))}${c.conf > 1 ? ` (${esc(nSp(c.pezzi))})` : ""}</small>` : `${ic("check")}<small>c'è già</small>`;
+  return `<button class="li lsp-r" data-act="lsp-voce" data-id="${l.id}" data-k="${esc(v.k)}"><span class="grow"><span class="t">${esc(v.nome || (c.p && c.p.name) || "—")}</span>${v.nota ? ` <span class="small muted">· ${esc(v.nota)}</span>` : ""}<br><span class="s">${sub.join(" · ")}</span></span><span class="v ${c.da ? "" : "pos"}">${val}</span></button>`;
+}
+function vListaSp(id) {
+  const l = S.ordini[id];
+  if (!isListaSp(l)) return `<div class="wrap">${backLink("spesaev", "Spesa eventi")}${empty("Lista non trovata", "Forse è stata eliminata.")}</div>`;
+  const pend = pendingMap(), ev = evSp(l), voci = l.voci || [];
+  const conti = voci.map((v) => ({ v, c: contoSp(v, pend) }));
+  const daOrd = conti.filter((x) => x.c.da > 0).length, liberi = conti.filter((x) => !x.c.p).length, daContare = conti.filter((x) => !x.c.contato).length;
+  const drink = drinkSp(l), sg = suggerisciSp(l), ord = l.ordineId && S.ordini[l.ordineId] && !isListaSp(S.ordini[l.ordineId]) ? S.ordini[l.ordineId] : null;
+  const ST = { bozza: "da inviare", inviato: "inviato", arrivato: "arrivato" };
+  const sezioni = Object.entries(SEZ_SP).map(([k, nome]) => { const xs = conti.filter((x) => sezSp(x.v) === k); if (!xs.length) return ""; const nd = xs.filter((x) => x.c.da > 0).length;
+    return `<section class="panel lsp-sez" data-sez="${k}"><div class="ph"><h3>${nome}</h3><span class="pill ${nd ? "warn" : "ok"}">${nd ? `${nd} da ordinare` : "c'è tutto"}</span></div><div class="list">${xs.map((x) => rigaVoceSp(l, x.v, x.c, sg.voci[x.v.k])).join("")}</div></section>`; }).join("");
+  const av = voci.filter((v) => Number(v.avanzo) > 0), pi = voci.filter((v) => Number(v.piu) > 0);
+  return `<div class="wrap">${backLink("spesaev", "Spesa eventi")}
+    <div class="pagehead"><div class="stack"><span class="eyebrow">${ev ? `${esc(ev.titolo)} · ${esc(fData(ev.data))}` : "Lista della spesa"}</span><h1>${esc(l.nome)}</h1></div><button class="btn" data-act="lsp-modifica" data-id="${l.id}">${ic("edit")}Modifica</button></div>
+    <div class="ctot lsp-tot"><div><b>${voci.length}</b><span>${voci.length === 1 ? "prodotto" : "prodotti"}</span></div><div><b>${daOrd}</b><span>da ordinare</span></div><div><b>${l.persone ? int(l.persone) : "—"}</b><span>persone</span></div><div><b>${drink.length}</b><span>drink</span></div></div>
+    ${l.genere || l.base ? `<p class="small muted">${l.genere ? `Tipo di evento: <b>${esc(l.genere)}</b>.` : ""}${l.base && l.base.sug ? ` Prodotti presi da «${esc(l.base.nome)}», con le quantità suggerite.` : l.base ? ` Quantità partite da «${esc(l.base.nome)}»${l.base.persone ? ` (${int(l.base.persone)} persone)` : ""}${l.base.dopo ? ", tenendo conto di cosa è avanzato o mancato" : ""}${l.base.persone && l.persone && l.base.persone !== l.persone ? " e in proporzione alle persone" : ""}.` : ""}</p>` : ""}
+    ${pannelloSugSp(l, sg)}
+    ${voci.length ? sezioni : `<section class="panel"><div class="pb"><p class="small muted">Aggiungi i prodotti che servono: quante bottiglie e per quali drink. Se il prodotto è nel magazzino dell'app le scorte le guarda lei, se no le conti tu.</p></div></section>`}
+    <div class="btns"><button class="btn pri" data-act="lsp-voce" data-id="${l.id}">${ic("plus")}Aggiungi un prodotto</button>${liberi ? `<button class="btn" data-act="lsp-conta" data-id="${l.id}">${ic("box")}Conta il magazzino${daContare ? ` (${daContare})` : ""}</button>` : ""}</div>
+    ${voci.length ? `<section class="panel lsp-drink"><div class="ph"><h3>Drink che si possono fare</h3>${drink.length ? `<span class="pill">${drink.length}</span>` : ""}</div>
+      ${drink.length ? `<div class="list">${drink.map((d) => { const x = sg.drink.find((y) => normD(y.nome) === normD(d.nome)), pe = (l.pesi || {})[normD(d.nome)];
+        return `<button class="li lsp-dk" data-act="lsp-drink" data-id="${l.id}" data-d="${esc(d.nome)}"><span class="grow"><span class="t">${esc(d.nome)}</span>${pe === 2 ? ` <span class="pill ok">va di più</span>` : pe === 0.5 ? ` <span class="pill">va meno</span>` : ""}<br><span class="s">${d.voci.map((v) => esc(v.nome)).join(" · ")}</span></span>${x && sg.tot ? `<span class="v">${int(Math.round(x.quanti))}<small>drink · ${Math.round(x.quota * 100)}%</small></span>` : ""}</button>`; }).join("")}</div>`
+      : `<div class="pb"><p class="small muted">In ogni prodotto scegli per quali drink serve: qui compare l'elenco dei drink che si possono fare.</p></div>`}</section>` : ""}
+    ${voci.length ? `<section class="panel"><div class="ph"><h3>Elenco e ordine</h3>${ord ? `<span class="pill ${ord.stato === "arrivato" ? "ok" : "info"}">ordine ${ST[ord.stato] || ord.stato}</span>` : ""}</div><div class="pb">
+      <div class="btns"><button class="btn pri" data-act="lsp-elenco" data-id="${l.id}">${ic("doc")}Elenco da mandare</button>${ord ? `<button class="btn" data-act="lsp-ordine" data-id="${l.id}">${ic("cart")}Apri l'ordine</button>` : `<button class="btn" data-act="lsp-ordine" data-id="${l.id}" ${daOrd ? "" : "disabled"}>${ic("cart")}Crea l'ordine</button>`}</div>
+      ${ord && ord.stato === "bozza" ? `<button class="lnk small" data-act="lsp-ordine" data-id="${l.id}" data-rifai="1">Rifai le righe dell'ordine da questa lista</button>` : ""}
+      <p class="small muted">L'ordine prende solo quello che manca, a confezioni intere. Quando la merce arriva la carichi in magazzino dall'ordine.</p></div></section>
+    <section class="panel"><div class="ph"><h3>Com'è andata</h3>${l.dopo ? `<span class="pill ok">segnato</span>` : ""}</div><div class="pb">
+      ${l.dopo ? `${av.length ? `<p class="small"><b>Avanzate:</b> ${av.map((v) => `${esc(qSp(v.avanzo, unitaSp(v, prodSp(v))))} ${esc(v.nome)}`).join(", ")}</p>` : ""}${pi.length ? `<p class="small"><b>Ne servivano in più:</b> ${pi.map((v) => `${esc(qSp(v.piu, unitaSp(v, prodSp(v))))} ${esc(v.nome)}`).join(", ")}</p>` : ""}${!av.length && !pi.length ? `<p class="small">Tutto giusto: niente avanzi, niente mancanze.</p>` : ""}${l.notaDopo ? `<p class="small">${esc(l.notaDopo)}</p>` : ""}
+        <p class="small muted">La prossima lista${l.genere ? ` per «${esc(l.genere)}»` : ""} può partire da questi numeri.</p>`
+      : `<p class="small muted">Dopo l'evento segna cosa è avanzato e cosa è mancato: la prossima lista${l.genere ? ` per «${esc(l.genere)}»` : " per lo stesso tipo di evento"} parte da questi numeri.</p>`}
+      <div class="btns"><button class="btn" data-act="lsp-dopo" data-id="${l.id}">${l.dopo ? `${ic("edit")}Correggi` : `${ic("check")}Segna avanzi e mancanze`}</button></div></div></section>` : ""}
+    <div class="btns"><button class="btn danger" data-act="lsp-del" data-id="${l.id}">${ic("trash")}Elimina la lista</button></div>
+  </div>`;
+}
+
+/* ---------- nella pagina dell'evento (consiglio) ---------- */
+function bloccoSpesaEv(e) {
+  if (!can.magazzino() || e.tipo !== "evento") return "";
+  const ls = listeSpesa().filter((l) => l.eventoId === e.id);
+  if (!ls.length) return finito(e) ? "" : `<section class="panel lsp-ev"><div class="ph"><h3>Spesa per il bar</h3></div><div class="pb"><p class="small muted">Scrivi cosa serve e per quali drink: l'app guarda il magazzino e ti dice quanto ordinare.</p>
+    <div class="btns"><button class="btn sm" data-act="lsp-nuova" data-ev="${e.id}">${ic("cart")}Prepara la lista della spesa</button></div></div></section>`;
+  const pend = pendingMap();
+  return `<section class="panel lsp-ev"><div class="ph"><h3>Spesa per il bar</h3></div><div class="list">${ls.map((l) => rigaListaSp(l, pend)).join("")}</div></section>`;
+}
+
+/* ---------- nuova lista ---------- */
+function eventiSp(cur) { return eventi().filter((e) => e.tipo === "evento" && (e.id === cur || !finito(e) || giorniTra(e.dataFine || e.data, oggi()) <= 60)).sort(ordinaEv); }
+function generiSp() { const out = []; for (const g of [...listeSpesa().map((l) => (l.genere || "").trim()), "Fem Fest"]) if (g && !out.some((x) => norm(x) === norm(g))) out.push(g); return out; }
+const genereDaEv = (e) => (e && /fem\s*fest/i.test(e.titolo || "") ? "Fem Fest" : "");
+const ultimaDelGenere = (g) => (g ? listeSpesa().find((l) => (l.voci || []).length && norm((l.genere || "").trim()) === norm(g.trim())) : null);
+ACT["lsp-nuova"] = (el) => apriNuovaSp(el.dataset.ev || "");
+function apriNuovaSp(evId) {
+  const ev = (evId && S.cal[evId]) || null, gen = genereDaEv(ev), prec = ultimaDelGenere(gen), ls = listeSpesa().filter((l) => (l.voci || []).length);
+  const parti = prec ? "l:" + prec.id : ls.length ? "" : "appunti";
+  const pr0 = parametriSp({ eventoId: ev ? ev.id : null, genere: gen, creato: Date.now() });
+  const scelte = [["", "Lista vuota"], ["appunti", `I tuoi appunti del Fem Fest (${APPUNTI_SP.length} prodotti)`], ...ls.map((l) => ["l:" + l.id, `${l.nome}${l.persone ? ` · ${int(l.persone)} persone` : ""}${l.dopo ? " · con gli avanzi" : ""}`])];
+  openSheet({ title: "Nuova lista della spesa", eyebrow: "Spesa eventi", body: `<form data-form="lsp-nuova" id="fLspN" class="stack">
+    <label class="field"><span>Per l'evento</span><select class="in" name="ev">${opt("", "Nessuno")}${eventiSp(evId).map((e) => opt(e.id, `${e.titolo} · ${fData(e.data)}`, e.id === evId)).join("")}</select></label>
+    <div class="fields"><label class="field"><span>Tipo di evento</span><input class="in" name="genere" list="lspGen" maxlength="40" value="${esc(gen)}" placeholder="es. Fem Fest"><datalist id="lspGen">${generiSp().map((g) => `<option value="${esc(g)}">`).join("")}</datalist></label>
+      <label class="field"><span>Persone</span><input class="in" name="persone" inputmode="numeric" maxlength="5" placeholder="anche a occhio"></label></div>
+    ${campiBereSp(pr0)}
+    <label class="field"><span>Nome della lista</span><input class="in" name="nome" maxlength="80" placeholder="${esc(ev ? "Spesa per " + ev.titolo : "es. Spesa per il Fem Fest")}"></label>
+    <label class="field"><span>Parti da</span><select class="in" name="da">${scelte.map(([k, t]) => opt(k, t, k === parti)).join("")}</select></label>
+    <label class="check lsp-sugchk" ${parti ? "" : "hidden"}><input type="checkbox" name="sug" ${parti.startsWith("l:") ? "checked" : ""}><span>Metti le quantità suggerite al posto di quelle di partenza</span></label>
+    <p class="small muted lsp-nota-da">Le quantità suggerite vengono da persone, stagione e quanto si beve; da una lista passata tengono conto anche di cosa è avanzato o mancato. Si cambiano dopo.</p>
+    <p class="err" hidden></p></form>`,
+    foot: `<button class="btn ghost" data-act="sheet-close">Annulla</button><button class="btn pri" type="submit" form="fLspN">Crea la lista</button>`,
+    mount: (root) => { const f = root.querySelector("#fLspN"); if (!f) return; const { ev: sEv, genere: g, da, nome } = f.elements; let toccato = false, stToccata = false;
+      montaChipsSp(root);
+      const sug = () => { const lb = f.querySelector(".lsp-sugchk"); lb.hidden = !da.value; lb.querySelector("input").checked = da.value.startsWith("l:"); };
+      const stagione = () => { if (stToccata) return; const k = stagioneSp({ eventoId: sEv.value || null, genere: g.value, creato: Date.now() });
+        f.querySelectorAll('input[name="stagione"]').forEach((i) => { i.checked = i.value === k; i.closest("label").setAttribute("aria-pressed", String(i.checked)); }); };
+      const daGenere = () => { stagione(); if (toccato) return; const p = ultimaDelGenere(g.value); if (p && da.value !== "l:" + p.id) { da.value = "l:" + p.id; sug(); } };
+      sEv.addEventListener("change", () => { const e = S.cal[sEv.value]; nome.placeholder = e ? "Spesa per " + e.titolo : "es. Spesa per il Fem Fest"; if (!g.value.trim()) g.value = genereDaEv(e); daGenere(); });
+      g.addEventListener("input", daGenere); da.addEventListener("change", () => { toccato = true; sug(); });
+      f.querySelectorAll('input[name="stagione"]').forEach((i) => i.addEventListener("change", () => { stToccata = true; })); } });
+}
+function vociAppuntiSp() {
+  return APPUNTI_SP.map(([sez, nome, n, u, conf, per, nota]) => { const p = prodotti((x) => x.track !== "none" && norm(x.name) === norm(nome))[0] || null;
+    return { k: genId("v"), nome, pid: p ? p.id : null, sez, n, u, conf: conf > 1 ? conf : null, cn: conf > 1 ? "cassa" : null, ho: null, per: [...per], nota: nota || "" }; });
+}
+/* da una lista passata: quanto è servito davvero (servite − avanzate + mancate), in proporzione alle persone */
+function vociDaListaSp(old, persone) {
+  if (!isListaSp(old)) return { voci: [], base: null };
+  const r = old.persone > 0 && persone > 0 ? persone / old.persone : 1;
+  const voci = (old.voci || []).map((v) => {
+    const n = Number(v.n) || 0, usate = old.dopo ? Math.max(0, n - (Number(v.avanzo) || 0) + (Number(v.piu) || 0)) : n;
+    const nv = { ...v, k: genId("v"), n: arrotSp(usate * r), rif: { nome: old.nome, persone: old.persone || null, n, usate: old.dopo ? usate : null } };
+    delete nv.avanzo; delete nv.piu; nv.ho = null;
+    return nv;
+  });
+  return { voci, base: { id: old.id, nome: old.nome, persone: old.persone || null, dopo: !!old.dopo } };
+}
+FORMS["lsp-nuova"] = async (f) => {
+  const ev = S.cal[fv(f, "ev")] || null, genere = fv(f, "genere"), da = fv(f, "da"), pt = fv(f, "persone"), persone = parseInt(pt, 10) || null;
+  if (pt && !(persone > 0)) return fErr(f, "Scrivi quante persone con un numero.");
+  const nome = fv(f, "nome") || (ev ? "Spesa per " + ev.titolo : genere ? "Spesa per " + genere : "Spesa del " + fDataIt(oggi()));
+  let voci = [], base = null;
+  if (da === "appunti") voci = vociAppuntiSp();
+  else if (da.startsWith("l:")) ({ voci, base } = vociDaListaSp(S.ordini[da.slice(2)], persone));
+  const b = leggiBereSp(f), id = genId("ls"), lista = { tipo: "spesa", nome, eventoId: ev ? ev.id : null, genere, persone, stagione: b.stagione || stagioneSp({ eventoId: ev ? ev.id : null, genere, creato: Date.now() }), alcol: b.alcol, soft: b.soft, voci, base, ordineId: null, dopo: false, notaDopo: "", creato: Date.now(), da: ME() };
+  let cam = 0; if (fv(f, "sug") && persone > 0 && voci.length) { const r = conSugSp(lista, voci); lista.voci = r.voci; cam = r.cambiate; if (base) base.sug = true; }
+  await wSet("ordini/" + id, clone(lista));
+  closeSheet(); go("spesaev-" + id);
+  toast(voci.length ? `Lista creata con ${voci.length} prodotti${cam ? `, ${cam} con le quantità suggerite` : ""}: controlla le quantità e conta il magazzino.` : "Lista creata: aggiungi i prodotti, l'app suggerisce quanti.");
+};
+
+/* ---------- un prodotto della lista ---------- */
+ACT["lsp-voce"] = (el) => apriVoceSp(el.dataset.id, el.dataset.k || "");
+function apriVoceSp(id, k) {
+  const l = S.ordini[id]; if (!isListaSp(l)) return;
+  const v = (k && (l.voci || []).find((x) => x.k === k)) || null, p = prodSp(v), u = unitaSp(v || {}, p);
+  const sel = new Set(((v && v.per) || []).map(norm)), drink = drinkNotiSp(l, v);
+  const linkabili = Object.entries(CATS).filter(([c]) => c !== "drink").map(([c, nm]) => { const ps = prodotti((x) => x.cat === c && x.track !== "none"); return ps.length ? `<optgroup label="${esc(nm)}">${ps.map((x) => opt(x.id, x.name + (x.cap ? " " + x.cap : ""), !!(p && p.id === x.id))).join("")}</optgroup>` : ""; }).join("");
+  openSheet({ title: v ? esc(v.nome) : "Aggiungi un prodotto", eyebrow: esc(l.nome), body: `<form data-form="lsp-voce" id="fLspV" data-id="${id}" data-k="${esc(k)}" class="stack">
+    <label class="field"><span>Dal magazzino</span><select class="in" name="pid">${opt("", "Non c'è in magazzino: lo scrivo io", !p)}${linkabili}</select></label>
+    <div class="fields"><label class="field"><span>Nome</span><input class="in" name="nome" maxlength="60" value="${esc(v ? v.nome : "")}" placeholder="es. Gin 1L"></label>
+      <label class="field"><span>Va tra</span><select class="in" name="sez">${Object.entries(SEZ_SP).map(([s, n]) => opt(s, n, (v ? sezSp(v) : "alcol") === s)).join("")}</select></label></div>
+    <div class="fields"><label class="field"><span>Quanti ne servono</span><input class="in" name="n" inputmode="decimal" value="${esc(v ? inSp(v.n) : "")}" placeholder="es. 12"></label>
+      <label class="field lsp-u"><span>Si contano a</span><select class="in" name="u">${UNITA_SCELTE_SP.map((x) => opt(x, UNITA_SP[x], u === x)).join("")}</select></label></div>
+    <div class="lsp-sugv" hidden><p class="small"><b class="lsp-sugn"></b> <span class="lsp-sugt"></span></p><button type="button" class="btn sm" data-act="lsp-usa-n"></button></div>
+    <p class="small lsp-mag"></p>
+    <div class="fields lsp-lib"><label class="field"><span>In magazzino ce ne sono</span><input class="in" name="ho" inputmode="decimal" value="${esc(v ? inSp(v.ho) : "")}" placeholder="da contare"></label>
+      <label class="field"><span>Pezzi per confezione</span><input class="in" name="conf" inputmode="numeric" value="${v && v.conf > 1 ? v.conf : ""}" placeholder="sciolti"></label>
+      <label class="field"><span>Confezione</span><select class="in" name="cn">${CONF_SP.map((x) => opt(x, x, ((v && v.cn) || "cassa") === x)).join("")}</select></label></div>
+    <div class="stack s"><span class="eyebrow">Per quali drink</span><div class="chips lsp-per" role="group" aria-label="Per quali drink">${drink.map((d) => `<label class="chip" aria-pressed="${sel.has(norm(d))}"><input type="checkbox" name="per" value="${esc(d)}" ${sel.has(norm(d)) ? "checked" : ""}>${esc(d)}</label>`).join("")}</div>
+      <label class="sr" for="lspAltri">Altri drink</label><input class="in" id="lspAltri" name="altri" maxlength="120" placeholder="Altri drink, separati da virgole"></div>
+    <label class="field"><span>Nota <small class="muted">(facoltativa)</small></span><input class="in" name="nota" maxlength="80" value="${esc((v && v.nota) || "")}" placeholder="es. massima capacità del pozzetto"></label>
+    ${v && v.rif ? `<p class="small muted">${testoRifSp(v.rif, u)}</p>` : ""}
+    <p class="err" hidden></p></form>`,
+    foot: `${v ? `<button class="btn danger" data-act="lsp-voce-del" data-id="${id}" data-k="${esc(k)}" aria-label="Togli dalla lista">${ic("trash")}</button>` : ""}<button class="btn ghost" data-act="sheet-close">Annulla</button><button class="btn pri" type="submit" form="fLspV">${v ? "Salva" : "Aggiungi"}</button>`,
+    mount: (root) => { const f = root.querySelector("#fLspV"); if (!f) return; let auto = p ? p.name + (p.cap ? " " + p.cap : "") : "";
+      const tog = () => { const x = P(f.elements.pid.value); f.querySelector(".lsp-lib").hidden = !!x; const m = f.querySelector(".lsp-mag"); m.hidden = !x; m.textContent = x ? testoMagSp(x, f.elements.u.value) : ""; f.querySelector(".lsp-u").hidden = !!(x && x.track === "bottles"); };
+      f.elements.pid.addEventListener("change", () => { const x = P(f.elements.pid.value); if (x) { const nm = f.elements.nome; if (!nm.value.trim() || nm.value === auto) { nm.value = x.name + (x.cap ? " " + x.cap : ""); auto = nm.value; } if (!k) f.elements.sez.value = sezDaProdotto(x); } tog(); });
+      f.elements.u.addEventListener("change", tog);
+      montaChipsSp(root);
+      const box = f.querySelector(".lsp-sugv"), aggSug = () => { const lista = S.ordini[id]; if (!lista) return; const kk = k || "__nuova", vv = { ...voceDalFormSp(f), k: kk };
+        const voci = (lista.voci || []).filter((x) => x.k !== kk).concat([vv]), sg = suggerisciSp({ ...lista, voci }), sv = sg.voci[kk];
+        box.hidden = !sv; if (!sv) return; const b = box.querySelector("button");
+        box.querySelector(".lsp-sugn").textContent = `Suggerite: ${qSp(sv.n, sv.u)}.`; box.querySelector(".lsp-sugt").textContent = testoSugSp(sv);
+        b.dataset.n = sv.n; b.textContent = `Usa ${nSp(sv.n)}`; b.hidden = numSp(f.elements.n.value) === sv.n; };
+      f.addEventListener("input", aggSug); f.addEventListener("change", aggSug); aggSug();
+      tog(); if (!k) setTimeout(() => { const s = f.elements.pid; if (s && document.activeElement !== s) s.focus({ preventScroll: true }); }, 40); } });
+}
+/* la voce com'è scritta adesso nel modulo (anche per il suggerimento mentre si scrive) */
+function voceDalFormSp(f) {
+  const pp = P(fv(f, "pid")), p = pp && pp.track !== "none" ? pp : null;
+  const nome = fv(f, "nome") || (p ? p.name + (p.cap ? " " + p.cap : "") : "");
+  const per = []; for (const d of [...fvAll(f, "per"), ...fv(f, "altri").split(/[,;]+/)]) { const t = String(d).trim().slice(0, 40); if (t && !per.some((x) => norm(x) === norm(t))) per.push(t); }
+  const conf = parseInt(fv(f, "conf"), 10) || 0;
+  return { nome, pid: p ? p.id : null, sez: SEZ_SP[fv(f, "sez")] ? fv(f, "sez") : "altro", n: numSp(fv(f, "n")), u: p && p.track === "bottles" ? unitaSp({}, p) : fv(f, "u") || "bottiglia", per, nota: fv(f, "nota"),
+    conf: !p && conf > 1 ? conf : null, cn: !p && conf > 1 ? fv(f, "cn") || "cassa" : null, ho: p ? null : numSp(fv(f, "ho")) };
+}
+ACT["lsp-usa-n"] = (el) => { const i = $("#fLspV [name=n]"); if (!i) return; i.value = inSp(el.dataset.n); i.dispatchEvent(new Event("input", { bubbles: true })); };
+FORMS["lsp-voce"] = async (f) => {
+  const id = f.dataset.id, k = f.dataset.k, lista = S.ordini[id]; if (!isListaSp(lista)) return;
+  const voce = voceDalFormSp(f), nome = voce.nome;
+  if (!nome) return fErr(f, "Scrivi cosa serve o sceglilo dal magazzino.");
+  if (voce.n == null) { const kk = k || "__nuova", sv = suggerisciSp({ ...lista, voci: (lista.voci || []).filter((x) => x.k !== kk).concat([{ ...voce, k: kk }]) }).voci[kk];
+    if (!sv) return fErr(f, "Scrivi quanti ne servono."); voce.n = sv.n; }
+  await salvaVociSp(id, (voci) => { const i = voci.findIndex((x) => x.k === k); if (k && i >= 0) voci[i] = { ...voci[i], ...voce }; else voci.push({ k: genId("v"), ...voce }); });
+  closeSheet(); toast(k ? "Salvato." : `${nome}: aggiunto alla lista.`);
+};
+ACT["lsp-voce-del"] = async (el) => {
+  const id = el.dataset.id, k = el.dataset.k; let tolta = null, pos = -1;
+  await salvaVociSp(id, (voci) => { pos = voci.findIndex((x) => x.k === k); if (pos >= 0) tolta = voci.splice(pos, 1)[0]; });
+  closeSheet(); if (tolta) toast(`Tolto: ${tolta.nome}.`, { label: "Annulla", fn: () => salvaVociSp(id, (voci) => { voci.splice(Math.min(pos, voci.length), 0, tolta); }) });
+};
+
+/* ---------- contare quello che non è nel magazzino dell'app ---------- */
+ACT["lsp-conta"] = (el) => {
+  const id = el.dataset.id, l = S.ordini[id]; if (!isListaSp(l)) return;
+  const xs = (l.voci || []).filter((v) => !prodSp(v));
+  openSheet({ title: "Conta il magazzino", eyebrow: esc(l.nome), body: `<form data-form="lsp-conta" id="fLspC" data-id="${id}" class="stack">
+    <p class="small muted">Per quello che non è nel magazzino dell'app: scrivi quanti ce ne sono. Lascia vuoto quello che non hai ancora contato.</p>
+    <div class="list" style="border:2px solid var(--rule)">${xs.map((v, i) => `<div class="li"><span class="grow"><label class="t" for="lspc${i}">${esc(v.nome)}</label><br><span class="s">servono ${esc(qSp(v.n, unitaSp(v, null)))}</span></span>
+      <input class="in" id="lspc${i}" name="h_${esc(v.k)}" inputmode="decimal" value="${esc(inSp(v.ho))}" placeholder="?" style="width:76px;text-align:right"></div>`).join("")}</div><p class="err" hidden></p></form>`,
+    foot: `<button class="btn ghost" data-act="sheet-close">Annulla</button><button class="btn pri" type="submit" form="fLspC">Salva</button>` });
+};
+FORMS["lsp-conta"] = async (f) => {
+  await salvaVociSp(f.dataset.id, (voci) => { for (const v of voci) { const el = f.elements["h_" + v.k]; if (el) v.ho = numSp(el.value); } });
+  closeSheet(); toast("Segnato: le quantità da ordinare sono aggiornate.");
+};
+
+/* ---------- dopo l'evento: avanzi e mancanze ---------- */
+ACT["lsp-dopo"] = (el) => {
+  const id = el.dataset.id, l = S.ordini[id]; if (!isListaSp(l)) return;
+  const pend = pendingMap();
+  openSheet({ title: "Com'è andata", eyebrow: esc(l.nome), body: `<form data-form="lsp-dopo" id="fLspD" data-id="${id}" class="stack">
+    <p class="small muted">Per ogni prodotto: quanto è avanzato (chiuso, da tenere per la prossima volta) o quanto ne sarebbe servito in più. Lascia vuoto se era giusto.</p>
+    <div class="list" style="border:2px solid var(--rule)">${(l.voci || []).map((v) => { const c = contoSp(v, pend);
+      return `<div class="li lsp-dr"><div class="stack s" style="gap:2px;width:100%"><span class="t">${esc(v.nome)}</span><span class="s">servivano ${esc(qSp(c.n, c.u))}${c.p ? ` · ora in magazzino ${esc(nSp(c.ho))}` : ""}</span>
+        <div class="fields"><label class="field"><span>Avanzate</span><input class="in" name="a_${esc(v.k)}" inputmode="decimal" value="${esc(inSp(v.avanzo))}"></label><label class="field"><span>Ne servivano in più</span><input class="in" name="m_${esc(v.k)}" inputmode="decimal" value="${esc(inSp(v.piu))}"></label></div></div></div>`; }).join("")}</div>
+    <label class="field"><span>Note per la prossima volta</span><textarea class="in" name="nota" rows="2" maxlength="300" placeholder="es. il gin è finito alle 23">${esc(l.notaDopo || "")}</textarea></label>
+    <p class="err" hidden></p></form>`,
+    foot: `<button class="btn ghost" data-act="sheet-close">Annulla</button><button class="btn pri" type="submit" form="fLspD">Salva</button>` });
+};
+FORMS["lsp-dopo"] = async (f) => {
+  const id = f.dataset.id, l = S.ordini[id]; if (!isListaSp(l)) return;
+  const voci = clone(l.voci || []);
+  for (const v of voci) { const a = f.elements["a_" + v.k], m = f.elements["m_" + v.k]; if (a) v.avanzo = numSp(a.value); if (m) v.piu = numSp(m.value); }
+  await wUpd("ordini/" + id, { voci: clone(voci), dopo: true, notaDopo: fv(f, "nota"), agg: Date.now() });
+  closeSheet(); toast("Segnato: la prossima lista parte da qui.");
+};
+
+/* ---------- nome, evento, persone ---------- */
+ACT["lsp-modifica"] = (el) => {
+  const id = el.dataset.id, l = S.ordini[id]; if (!isListaSp(l)) return;
+  openSheet({ title: "Modifica la lista", eyebrow: "Spesa eventi", body: `<form data-form="lsp-modifica" id="fLspM" data-id="${id}" class="stack">
+    <label class="field"><span>Nome della lista</span><input class="in" name="nome" maxlength="80" value="${esc(l.nome)}" required></label>
+    <label class="field"><span>Per l'evento</span><select class="in" name="ev">${opt("", "Nessuno")}${eventiSp(l.eventoId).map((e) => opt(e.id, `${e.titolo} · ${fData(e.data)}`, e.id === l.eventoId)).join("")}</select></label>
+    <div class="fields"><label class="field"><span>Tipo di evento</span><input class="in" name="genere" list="lspGenM" maxlength="40" value="${esc(l.genere || "")}" placeholder="es. Fem Fest"><datalist id="lspGenM">${generiSp().map((g) => `<option value="${esc(g)}">`).join("")}</datalist></label>
+      <label class="field"><span>Persone</span><input class="in" name="persone" inputmode="numeric" maxlength="5" value="${l.persone || ""}"></label></div>
+    <div class="stack s lsp-scala" hidden><span class="eyebrow">Le quantità</span>
+      <label class="check"><input type="radio" name="scala" value="prop" checked><span class="lsp-prop">In proporzione alle persone</span></label>
+      <label class="check"><input type="radio" name="scala" value="sug"><span>Quelle suggerite per le persone nuove</span></label>
+      <label class="check"><input type="radio" name="scala" value="no"><span>Lasciale come sono</span></label></div>
+    <p class="err" hidden></p></form>`,
+    foot: `<button class="btn ghost" data-act="sheet-close">Annulla</button><button class="btn pri" type="submit" form="fLspM">Salva</button>`,
+    mount: (root) => { const f = root.querySelector("#fLspM"); if (!f) return; const lb = f.querySelector(".lsp-scala");
+      const agg = () => { const n = parseInt(f.elements.persone.value, 10) || 0, o = Number(l.persone) || 0; const si = o > 0 && n > 0 && n !== o && (l.voci || []).length > 0; lb.hidden = !si; if (si) lb.querySelector(".lsp-prop").textContent = `In proporzione (da ${o} a ${n} persone)`; };
+      f.elements.persone.addEventListener("input", agg); agg(); } });
+};
+FORMS["lsp-modifica"] = async (f) => {
+  const id = f.dataset.id, l = S.ordini[id]; if (!isListaSp(l)) return;
+  const pt = fv(f, "persone"), persone = parseInt(pt, 10) || null;
+  if (pt && !(persone > 0)) return fErr(f, "Scrivi quante persone con un numero.");
+  const nome = fv(f, "nome"); if (!nome) return fErr(f, "Scrivi il nome della lista.");
+  const patch = { nome, eventoId: fv(f, "ev") || null, genere: fv(f, "genere"), persone, agg: Date.now() };
+  const o = Number(l.persone) || 0, cambia = o > 0 && persone > 0 && persone !== o && (l.voci || []).length > 0, modo = cambia ? fv(f, "scala") || "prop" : "no";
+  if (modo === "prop") patch.voci = clone((l.voci || []).map((v) => ({ ...v, n: arrotSp((Number(v.n) || 0) * persone / o) })));
+  if (modo === "sug") patch.voci = clone(conSugSp({ ...l, ...patch }, l.voci || []).voci);
+  await wUpd("ordini/" + id, patch);
+  closeSheet(); toast(modo === "prop" ? `Salvato: quantità ricalcolate per ${persone} persone.` : modo === "sug" ? `Salvato: quantità suggerite per ${persone} persone.` : "Salvato.");
+};
+ACT["lsp-del"] = (el) => confirmSheet({ title: "Eliminare la lista?", text: "Sparisce la lista della spesa. Se hai già creato l'ordine, quello resta in Ordini.", ok: "Elimina", danger: true,
+  onOk: async () => { await wDel("ordini/" + el.dataset.id); go("spesaev"); } });
+
+/* ---------- l'elenco da mandare ---------- */
+function testoSpesa(l, solo) {
+  const pend = pendingMap(), ev = evSp(l), out = [`*${l.nome}*`];
+  const info = [ev ? `${ev.titolo} · ${fDataIt(ev.data)}` : "", l.persone ? `${int(l.persone)} persone` : ""].filter(Boolean).join(" · ");
+  if (info) out.push(info);
+  let righe = 0;
+  for (const [k, nome] of Object.entries(SEZ_SP)) {
+    const xs = (l.voci || []).filter((v) => sezSp(v) === k).map((v) => ({ v, c: contoSp(v, pend) })).filter((x) => !solo || x.c.da > 0);
+    if (!xs.length) continue;
+    out.push("", nome.toUpperCase());
+    for (const { v, c } of xs) { righe++;
+      out.push(solo ? `- ${daOrdTesto(c)} ${v.nome}` : `- ${qSp(c.n, c.u)}${c.conf > 1 ? ` (${casseSp(c)})` : ""} ${v.nome}${v.nota ? ` (${v.nota})` : ""} · in magazzino ${c.contato ? nSp(c.ho) : "?"} · ${c.da ? "da ordinare " + daOrdTesto(c) : "c'è già"}`); }
+  }
+  if (solo && !righe) out.push("", "C'è già tutto in magazzino.");
+  if (!solo) { const d = drinkSp(l); if (d.length) { out.push("", "DRINK CHE SI POSSONO FARE"); for (const x of d) out.push(`- ${x.nome}: ${x.voci.map((v) => v.nome).join(", ")}`); } }
+  return out.join("\n");
+}
+ACT["lsp-elenco"] = (el) => apriElencoSp(el.dataset.id);
+function apriElencoSp(id) {
+  const l = S.ordini[id]; if (!isListaSp(l)) return; const solo = !!S.ui.lspSolo;
+  openSheet({ title: "Elenco da mandare", eyebrow: esc(l.nome), wide: true, body: `<div class="stack s"><div class="seg" role="group" aria-label="Cosa mettere nell'elenco"><button data-act="lsp-elenco-modo" data-id="${id}" data-v="" aria-pressed="${!solo}">Tutto</button><button data-act="lsp-elenco-modo" data-id="${id}" data-v="1" aria-pressed="${solo}">Solo da ordinare</button></div>
+    <p class="small muted">${solo ? "Solo quello che manca, a confezioni intere." : "Prodotti con quanti ne servono, quanti ce ne sono e quanti ordinarne; sotto i drink."} Puoi cambiare il testo prima di mandarlo.</p>
+    <label class="sr" for="lspTxt">Elenco</label><textarea class="in" id="lspTxt" rows="14" style="font:inherit;line-height:1.45">${esc(testoSpesa(l, solo))}</textarea></div>`,
+    foot: `<button class="btn" data-act="lsp-wa">WhatsApp</button><button class="btn pri" data-act="lsp-copia">${ic("doc")}Copia</button>` });
+}
+ACT["lsp-elenco-modo"] = (el) => { S.ui.lspSolo = !!el.dataset.v; S.sheet = null; apriElencoSp(el.dataset.id); };
+ACT["lsp-copia"] = async () => { const t = $("#lspTxt"); if (!t) return; let ok = false;
+  try { await navigator.clipboard.writeText(t.value); ok = true; } catch (e) { t.focus(); t.select(); try { ok = document.execCommand("copy"); } catch (er) {} }
+  toast(ok ? "Elenco copiato: incollalo dove vuoi." : "Selezionalo e copialo a mano."); };
+ACT["lsp-wa"] = () => { const t = $("#lspTxt"); if (t) window.open("https://wa.me/?text=" + encodeURIComponent(t.value), "_blank", "noopener"); };
+
+/* ---------- l'ordine: solo quello che manca, a confezioni intere ---------- */
+function righeDaListaSp(l) {
+  const pend = pendingMap();
+  return (l.voci || []).map((v) => ({ v, c: contoSp(v, pend) })).filter((x) => x.c.da > 0)
+    .map(({ v, c }) => (c.p ? { pid: c.p.id, nome: c.p.name, packs: c.da } : { testo: c.conf > 1 ? `${plurSp(c.cn, c.da)} ${v.nome} (da ${c.conf})` : `${plurSp(c.u, c.da)} ${v.nome}`, packs: c.da }));
+}
+ACT["lsp-ordine"] = async (el) => {
+  const l = S.ordini[el.dataset.id]; if (!isListaSp(l)) return;
+  const o = l.ordineId && S.ordini[l.ordineId] && !isListaSp(S.ordini[l.ordineId]) ? S.ordini[l.ordineId] : null;
+  if (o && !el.dataset.rifai) return apriOrdine(o.id);
+  const righe = righeDaListaSp(l);
+  if (!righe.length) return toast("Non c'è niente da ordinare: in magazzino c'è già tutto.");
+  if (o) { if (o.stato !== "bozza") return toast("L'ordine è già stato inviato: cambialo dall'ordine."); await wUpd("ordini/" + o.id, { righe }); toast("Righe dell'ordine rifatte dalla lista."); return apriOrdine(o.id); }
+  const id = genId("or"), ev = evSp(l);
+  await wSet("ordini/" + id, { nome: ev ? "Ordine per " + ev.titolo : "Ordine: " + l.nome, eventoId: ev ? ev.id : null, fornitore: "", righe, nota: "", stato: "bozza", creato: Date.now(), da: ME(), lista: l.id });
+  await wUpd("ordini/" + l.id, { ordineId: id });
+  apriOrdine(id);
+};
+
+/* ---------- quantità suggerite: il riquadro e i pannelli ---------- */
+function pannelloSugSp(l, sg) {
+  const voci = l.voci || [];
+  if (!(sg.pr.persone > 0)) return `<section class="panel lsp-sug"><div class="ph"><h3>Quantità suggerite</h3></div><div class="pb"><p class="small muted">Scrivi quante persone aspettate (anche a occhio), la stagione e quanto si beve: l'app suggerisce quanto prendere di ogni prodotto.</p>
+    <div class="btns"><button class="btn sm pri" data-act="lsp-param" data-id="${l.id}">${ic("people")}Persone e quanto si beve</button></div></div></section>`;
+  const diverse = voci.filter((v) => sg.voci[v.k] && sg.voci[v.k].n !== Number(v.n)).length, senza = voci.filter((v) => !sg.voci[v.k]).length;
+  return `<section class="panel lsp-sug"><div class="ph"><h3>Quantità suggerite</h3><button class="btn sm" data-act="lsp-param" data-id="${l.id}">${ic("edit")}Cambia</button></div><div class="pb">
+    <p class="small"><b>${esc(scaleTestoSp(sg.pr))}</b></p><p class="small">${riassuntoSugSp(sg)}</p>
+    ${voci.length ? `<p class="small muted">${diverse ? `${diverse} ${diverse === 1 ? "prodotto ha" : "prodotti hanno"} una quantità diversa da quella suggerita.` : "Le quantità sono quelle suggerite."}${senza ? ` ${senza === 1 ? "Per un prodotto" : `Per ${senza} prodotti`} l'app non ha un suggerimento: la quantità la decidi tu.` : ""}</p>` : ""}
+    <div class="btns">${diverse ? `<button class="btn sm pri" data-act="lsp-usa-sug" data-id="${l.id}">${ic("check")}Usa le quantità suggerite</button>` : ""}<button class="btn sm ghost" data-act="lsp-come" data-id="${l.id}">Come le calcola</button></div></div></section>`;
+}
+ACT["lsp-param"] = (el) => {
+  const id = el.dataset.id, l = S.ordini[id]; if (!isListaSp(l)) return; const pr = parametriSp(l), conVoci = (l.voci || []).length > 0;
+  openSheet({ title: "Persone e quanto si beve", eyebrow: esc(l.nome), body: `<form data-form="lsp-param" id="fLspP" data-id="${id}" class="stack">
+    <label class="field"><span>Persone (anche a occhio)</span><input class="in" name="persone" inputmode="numeric" maxlength="5" value="${pr.persone || ""}" placeholder="es. 300"></label>
+    ${campiBereSp(pr)}
+    <p class="small lsp-anteprima"></p>
+    ${conVoci ? chipsSp("applica", [["si", "Metti le quantità suggerite"], ["no", "Lascia le quantità come sono"]], "si", "Poi") : ""}
+    <p class="err" hidden></p></form>`,
+    foot: `<button class="btn ghost" data-act="sheet-close">Annulla</button><button class="btn pri" type="submit" form="fLspP">Salva</button>`,
+    mount: (root) => { const f = root.querySelector("#fLspP"); if (!f) return; montaChipsSp(root);
+      const agg = () => { const lista = S.ordini[id] || l, n = parseInt(f.elements.persone.value, 10) || 0, t = f.querySelector(".lsp-anteprima");
+        if (!(n > 0)) { t.textContent = "Scrivi le persone per vedere il conto."; return; }
+        const prova = { ...lista, persone: n, ...leggiBereSp(f) }, sg = suggerisciSp(prova), cam = conSugSp(prova, lista.voci || []).cambiate;
+        t.innerHTML = riassuntoSugSp(sg) + ((lista.voci || []).length ? ` Con questi numeri ${cam ? `cambiano ${cam} ${cam === 1 ? "quantità" : "quantità"}` : "le quantità restano quelle"}.` : ""); };
+      f.addEventListener("input", agg); f.addEventListener("change", agg); agg(); } });
+};
+FORMS["lsp-param"] = async (f) => {
+  const id = f.dataset.id, l = S.ordini[id]; if (!isListaSp(l)) return;
+  const pt = fv(f, "persone"), persone = parseInt(pt, 10) || null; if (pt && !(persone > 0)) return fErr(f, "Scrivi quante persone con un numero.");
+  const b = leggiBereSp(f), patch = { persone, stagione: b.stagione || stagioneSp(l), alcol: b.alcol, soft: b.soft, agg: Date.now() };
+  let cam = 0, prima = null;
+  if (fv(f, "applica") === "si" && persone > 0) { const r = conSugSp({ ...l, ...patch }, l.voci || []); if (r.cambiate) { prima = clone(l.voci || []); patch.voci = clone(r.voci); cam = r.cambiate; } }
+  await wUpd("ordini/" + id, patch); closeSheet();
+  toast(cam ? `Salvato: ${cam} ${cam === 1 ? "quantità cambiata" : "quantità cambiate"}.` : "Salvato.", prima ? { label: "Annulla", fn: () => wUpd("ordini/" + id, { voci: prima }) } : null);
+};
+ACT["lsp-usa-sug"] = async (el) => {
+  const id = el.dataset.id, l = S.ordini[id]; if (!isListaSp(l)) return; const r = conSugSp(l, l.voci || []);
+  if (!r.cambiate) return toast("Sono già quelle suggerite.");
+  const prima = clone(l.voci || []); await wUpd("ordini/" + id, { voci: clone(r.voci), agg: Date.now() });
+  toast(`${r.cambiate} ${r.cambiate === 1 ? "quantità cambiata" : "quantità cambiate"}.`, { label: "Annulla", fn: () => wUpd("ordini/" + id, { voci: prima }) });
+};
+ACT["lsp-come"] = (el) => {
+  const l = S.ordini[el.dataset.id]; if (!isListaSp(l)) return; const sg = suggerisciSp(l), pr = sg.pr, st = STAGIONI_SP[pr.stagione];
+  const dosi = sg.drink.map((d) => { const r = RICETTE_SP[normD(d.nome)];
+    return `<li><b>${esc(d.nome)}</b>${sg.tot ? ` (circa ${int(Math.round(d.quanti))})` : ""}: ${r ? Object.entries(r).map(([k, cl]) => `${n2Sp(cl)} cl di ${NOMI_RUOLI_SP[k] || k}`).join(", ") : "ricetta che l'app non conosce: conta 5 cl di alcol e 15 cl di mixer"}</li>`; }).join("");
+  openSheet({ title: "Come calcola", eyebrow: esc(l.nome), wide: true, body: `<div class="stack s lsp-come">
+    ${pr.persone ? `<p><b>Drink della lista:</b> ${int(pr.persone)} persone × ${n2Sp(A_TESTA_SP.alcol[pr.alcol - 1])} a testa (alcol: ${SCALA_SP[pr.alcol - 1].toLowerCase()}) × ${n2Sp(st.a)} (${st.n.toLowerCase()}) = circa ${int(Math.round(sg.tot))}. La birra alla spina non è contata.</p>
+    <p><b>Soft drink:</b> ${int(pr.persone)} × ${n2Sp(A_TESTA_SP.soft[pr.soft - 1])} × ${n2Sp(st.s)} = circa ${int(Math.round(sg.soft))}, divisi tra i soft drink della lista.</p>` : `<p>Scrivi le persone: i drink si contano da lì.</p>`}
+    <p><b>Quanto va ogni drink:</b> Aperol Spritz e Gin Tonic contano di più, Americano e Paloma un po' meno. Tocca un drink nella lista per dire che va più o meno del solito.</p>
+    ${dosi ? `<p><b>Dosi:</b></p><ul class="small">${dosi}</ul>` : ""}
+    <p><b>Ghiaccio:</b> 200 g a cocktail e 50 g a soft drink${st.g !== 1 ? `; ${st.n.toLowerCase()} ×${n2Sp(st.g)}` : ""}.</p>
+    <p><b>Bottiglie:</b> i litri si leggono dal nome («Gin 1L», «Coca Cola 1,5 L»); se non c'è, 70 cl per i superalcolici, 75 cl per le bollicine e 20 cl per i mixer a casse. In più il 10% di scarto.</p>
+    <p><b>Dopo ogni evento</b> segna avanzi e mancanze: la volta dopo i suggerimenti si correggono da soli con quanto è servito davvero.</p>
+    <p class="small muted">Drink a testa: ${SCALA_SP.map((t, i) => `${t.toLowerCase()} ${n2Sp(A_TESTA_SP.alcol[i])}`).join(", ")}; soft drink: ${SCALA_SP.map((t, i) => `${t.toLowerCase()} ${n2Sp(A_TESTA_SP.soft[i])}`).join(", ")}. Estate ×${n2Sp(STAGIONI_SP.estate.a)} i drink e ×${n2Sp(STAGIONI_SP.estate.s)} i soft drink; inverno ×${n2Sp(STAGIONI_SP.inverno.a)} e ×${n2Sp(STAGIONI_SP.inverno.s)}.</p></div>`,
+    foot: `<button class="btn pri" data-act="sheet-close">Ho capito</button>` });
+};
+ACT["lsp-drink"] = (el) => {
+  const id = el.dataset.id, l = S.ordini[id], d = el.dataset.d; if (!isListaSp(l) || !d) return;
+  const cur = (l.pesi || {})[normD(d)] ?? 1, sg = suggerisciSp(l), x = sg.drink.find((y) => normD(y.nome) === normD(d)), voci = ((drinkSp(l).find((y) => normD(y.nome) === normD(d)) || {}).voci || []);
+  openSheet({ title: esc(d), eyebrow: "Quanto va", body: `<form data-form="lsp-drink" id="fLspK" data-id="${id}" data-d="${esc(d)}" class="stack">
+    <p class="small">${x && sg.tot ? `L'app conta circa <b>${int(Math.round(x.quanti))}</b> su ${int(Math.round(sg.tot))} drink (${Math.round(x.quota * 100)}%).` : "Scrivi le persone per vedere quanti ne conta l'app."} Servono: ${voci.map((v) => esc(v.nome)).join(", ")}.</p>
+    ${chipsSp("peso", PESI_SCELTE_SP, cur, "Rispetto al solito")}
+    <p class="err" hidden></p></form>`,
+    foot: `<button class="btn ghost" data-act="sheet-close">Annulla</button><button class="btn pri" type="submit" form="fLspK">Salva</button>`, mount: montaChipsSp });
+};
+FORMS["lsp-drink"] = async (f) => {
+  const id = f.dataset.id, l = S.ordini[id], d = f.dataset.d; if (!isListaSp(l)) return;
+  const w = Number(fv(f, "peso")) || 1, pesi = { ...(l.pesi || {}) }; if (w === 1) delete pesi[normD(d)]; else pesi[normD(d)] = w;
+  await wUpd("ordini/" + id, { pesi, agg: Date.now() }); closeSheet();
+  toast(w === 1 ? `${d}: normale.` : `${d}: ${w > 1 ? "va di più" : "va meno"}. I suggerimenti sono aggiornati.`);
 };
 
 /* ================= SPONSOR ================= */
@@ -7922,7 +8563,7 @@ function bloccoSponsorizzate() {
 /* ================= GIOCHI: la parte vera sta in un file a parte (giochi.txt) =================
    L'app resta leggera: il file dei giochi si scarica solo quando qualcuno apre la sezione, poi resta in memoria
    (e il telefono lo tiene anche senza rete). Qui c'è solo il caricatore e la pagina d'attesa. */
-const GIOCHI_V = "e11c819289";
+const GIOCHI_V = "b0f8015552";
 const GIOCHI = { stato: null, err: "" }; /* null · carico · ok · errore */
 function caricaGiochi() {
   if (GIOCHI.stato) return; /* già scaricato, in arrivo o andato male (si riprova solo col pulsante) */
@@ -7963,7 +8604,7 @@ for (const ev of ["online", "offline"]) window.addEventListener(ev, () => { if (
    - sviluppo: lo vede solo lo sviluppatore; prova: anche il consiglio; tutti: tutti i soci.
    - dal: da quel momento è di tutti (uscita programmata; con `avvisa` la notifica «Nuovo gioco» la lascia l'app dello sviluppatore, v_natale.js).
    - regalo: è un regalo sotto l'albero di Natale ed esce quando passa Babbo Natale (config/natale.quando, v_natale.js). */
-const GIOCHI_PROVA = ["paletto", "faro", "palloncini", "cincin", "fuga", "zucche"];
+const GIOCHI_PROVA = ["paletto", "faro", "palloncini", "cincin", "fuga", "zucche", "crossy"];
 /* lo sviluppatore deve avere un ruolo nel consiglio: config/giochi e config/natale li scrive solo il consiglio (regole di adesso, 8/12) */
 const sviluppatori = () => Object.keys(S.soci).filter((u) => S.soci[u] && S.soci[u].sviluppatore === true && S.soci[u].attivo !== false && isCouncil(u));
 const isSvil = (uid = ME()) => !!uid && (uid === ADMIN || (isCouncil(uid) && ((S.soci[uid] || {}).sviluppatore === true || !sviluppatori().length)));
@@ -8036,7 +8677,29 @@ function vociBarra() {
   return [{ h: "home", l: "Home", i: "home" }, ...v];
 }
 const inBarra = (h) => vociBarra().some((x) => x.h === h);
-function tileStr(t, piccolo) { return `<a class="tool ${piccolo ? "mini" : ""}" href="#${t.h}">${ic(t.i)}<span><b>${esc(t.l)}</b>${piccolo ? "" : `<small>${esc(t.s)}</small>`}</span>${t.n ? `<span class="badge" ${t.nt ? `title="${esc(t.n + " " + t.nt)}" aria-label="${esc(t.n + " " + t.nt)}"` : ""}>${t.n}</span>` : ""}</a>`; }
+/* 8/12 («sistema i box»): nelle mattonelle piccole (4 per riga sul telefono) una parola lunga come «Sponsorizzate» si spezzava a
+   caso («Sponsorizzat e») e il testo toccava i bordi; ora le parole lunghe hanno i punti dove andare a capo con il trattino (sillabe
+   all'italiana: Spon-so-riz-zate, Al-le-sti-menti) e un carattere un po' più piccolo */
+const VOC = "aeiouàèéìòùAEIOUÀÈÉÌÒÙ";
+function sillaba(w) {
+  if (w.length < 9) return w;
+  const v = (i) => VOC.includes(w[i]), tagli = [];
+  for (let i = 0; i < w.length; i++) {
+    if (!v(i)) continue;
+    let j = i + 1; while (j < w.length && !v(j)) j++;
+    if (j >= w.length) break;
+    const c = w.slice(i + 1, j).toLowerCase(); let k;
+    if (!c.length) continue;
+    if (c.length === 1 || c[0] === "s" || /^(ch|gh|gn|gl|sc|qu)/.test(c) || (c.length === 2 && "lr".includes(c[1]) && !"lrmn".includes(c[0]))) k = i + 1;
+    else k = i + 2;
+    if (k >= 2 && w.length - k >= 3) tagli.push(k);
+    i = j - 1;
+  }
+  let out = ""; tagli.reduce((da, k) => { out += w.slice(da, k) + "\u00AD"; return k; }, 0);
+  return out + w.slice(tagli.length ? tagli[tagli.length - 1] : 0);
+}
+const etichettaMini = (l) => `<b${l.split(" ").some((p) => p.length >= 12) ? ' class="lunga"' : ""}>${l.split(" ").map((p) => esc(sillaba(p))).join(" ")}</b>`;
+function tileStr(t, piccolo) { return `<a class="tool ${piccolo ? "mini" : ""}" href="#${t.h}">${ic(t.i)}<span>${piccolo ? etichettaMini(t.l) : `<b>${esc(t.l)}</b>`}${piccolo ? "" : `<small>${esc(t.s)}</small>`}</span>${t.n ? `<span class="badge" ${t.nt ? `title="${esc(t.n + " " + t.nt)}" aria-label="${esc(t.n + " " + t.nt)}"` : ""}>${t.n}</span>` : ""}</a>`; }
 
 route("strumenti", () => {
   const tutti = strumentiOrdinati();
@@ -8291,7 +8954,7 @@ function notificaEsito(uid, id, e, nota = "") {
    La leggono tutti i soci (regola «presenza»). Online = segnale da meno di 4 minuti e mezzo, non off e non nascosto.
    La collezione si ascolta solo nelle pagine che la mostrano (Giochi e Soci e tessere), per non consumare letture. */
 const PRES_OGNI = 3 * 60e3, PRES_VALE = 4.5 * 60e3;
-const NOMI_GIOCHI = { wordy: "Wordy", cruciverba: "Cruciverba", impact: "Bagaera Impact", opere: "Bagaera Kong", trenino: "Trenino", paletto: "Paletto Bagaera", beertower: "Beer Tower", faro: "Fem Fest Fall", palloncini: "Palloncini", cincin: "Cin Cin", fuga: "Fuga da Guido", zucche: "Gourd Ninja", memory: "Memory" };
+const NOMI_GIOCHI = { wordy: "Wordy", cruciverba: "Cruciverba", impact: "Bagaera Impact", opere: "Bagaera Kong", trenino: "Trenino", paletto: "Paletto Bagaera", beertower: "Beer Tower", faro: "Fem Fest Fall", palloncini: "Palloncini", cincin: "Cin Cin", fuga: "Fuga da Guido", crossy: "Crossy Brianza", zucche: "Gourd Ninja", memory: "Memory" };
 S.presenza = S.presenza || {};
 let presUnsub = null, presUltima = 0, presGioco = null, presFuoriDa = 0;
 const presId = () => (typeof mioId === "function" ? mioId() : ME());
@@ -8391,11 +9054,32 @@ ACT["pres-vis"] = (el) => {
    - Tutte le voci restano nella pagina #novita (Mi son → Novità dell'app). */
 const NOVITA = [
   {
+    id: "2026-12-10-2", data: "10 dicembre 2026", titolo: "Quanto prendere per il bar",
+    punti: [
+      { ic: "sparkle", t: "Quantità suggerite", d: "Nella spesa per gli eventi scrivi le persone (anche a occhio), la stagione e quanto alcol e quanti soft drink vi aspettate: l'app suggerisce quante bottiglie prendere di ogni prodotto, con le dosi dei drink e il ghiaccio.", consiglio: true },
+      { ic: "check", t: "Impara dagli eventi", d: "Segnando avanzi e mancanze dopo ogni evento, la volta dopo i suggerimenti si correggono da soli. Se un drink va più o meno del solito, toccalo nella lista dei drink.", consiglio: true },
+    ],
+  },
+  {
+    id: "2026-12-10", data: "10 dicembre 2026", titolo: "La spesa per gli eventi",
+    punti: [
+      { ic: "cart", t: "Spesa eventi", d: "In Magazzino → Spesa eventi scrivi cosa serve per il bar, quante bottiglie e per quali drink: l'app guarda il magazzino e calcola quanto ordinare, a casse intere. L'elenco si copia o va su WhatsApp, l'ordine si crea da lì.", consiglio: true },
+      { ic: "check", t: "Com'è andata", d: "Ogni lista va con l'evento e le persone: dopo l'evento segni cosa è avanzato o mancato e la lista dopo per lo stesso tipo di evento parte da quei numeri.", consiglio: true },
+    ],
+  },
+  {
+    id: "2026-12-09", data: "9 dicembre 2026", titolo: "I modelli delle cose da fare",
+    punti: [
+      { ic: "doc", t: "Modelli delle liste", d: "In Cose da fare c'è la sezione dei modelli: se ne fanno di nuovi (anche dalla lista di un evento), si cambiano voce per voce con i giorni prima dell'evento, si sceglie la lista base.", consiglio: true },
+    ],
+  },
+  {
     id: "2026-12-08", data: "8 dicembre 2026", titolo: "Natale a Bagaera",
     punti: [
       { ic: "sparkle", t: "L'app si veste a festa", d: "Fino al 6 gennaio rosso, verde e un po' di neve. Se ti distrae, si toglie in Mi son → Aspetto." },
       { ic: "albero", t: "L'albero di Bagaera", d: "Appendi la tua pallina sull'albero e, se vuoi, lascia un augurio a tutti i soci: lo trovi in home e tra gli strumenti. E sotto l'albero… meglio non sbirciare." },
       { ic: "cloud", t: "Si apre anche senza rete", d: "Dove non c'era campo a volte l'app restava ferma su «Arrivano i Bagai…»: ora si apre con quello che il telefono ha già (basta averla aperta una volta con la rete dopo questo aggiornamento)." },
+      { ic: "check", t: "Scritte al loro posto", d: "Sistemati i riquadri dove una scritta toccava il bordo o un pulsante usciva dagli angoli: la barra di Carte, gli strumenti in home, i titoli lunghi dei riquadri e i tasti del Paletto sui telefoni piccoli." },
       { ic: "card", t: "Spese con le carte da registrare", d: "In Carte → Movimenti il filtro «Da registrare»: le spese che non sono ancora sul registro, con il controllo delle righe già scritte. Il tesoriere le ritrova anche in home.", consiglio: true },
       { ic: "people", t: "Lo sviluppatore", d: "I giochi nuovi li pubblica lo sviluppatore (uno del consiglio, si segna in Soci e tessere): li tiene per sé, li mette in prova al consiglio o li fa uscire a una data.", consiglio: true },
     ],
@@ -8880,6 +9564,7 @@ function bloccoTodoEv(e) {
   const l = todoEv(e.id), mie = l.filter((x) => x.a === ME() && !x.fatto);
   if (!l.length) {
     if (!isCouncil() || e.tipo !== "evento" || finito(e)) return "";
+    if (regolaMancante("todo")) return `<section class="panel td-ev"><div class="ph"><h3>Cose da fare</h3></div>${testoRegolaTodo()}</section>`;
     return `<section class="panel td-ev"><div class="ph"><h3>Cose da fare</h3></div><div class="pb"><p class="small muted">Burocrazia, decorazioni, grandi opere, marketing, sponsor: una lista per l'evento, con chi se ne occupa ed entro quando.</p>
       <div class="btns"><button class="btn sm pri" data-act="todo-prepara" data-ev="${e.id}">${ic("check")}Prepara la lista</button></div></div></section>`;
   }
@@ -8904,6 +9589,8 @@ function rigaTodo(x) {
 }
 const FILTRI_TODO = [["tutte", "Tutte"], ["dafare", "Da fare"], ["mie", "Le mie"], ["tardi", "In ritardo"]];
 route("todo", (arg) => {
+  if (arg === "modelli") return vModelliTodo();
+  if (arg.startsWith("modello-")) return vModelloTodo(arg.slice(8));
   if (!arg || !S.cal[arg]) return vTodoTutti();
   const e = S.cal[arg], l = todoEv(e.id), c = contaTodo(l), f = (S.ui.todoF || {})[e.id] || "tutte";
   const filtra = (x) => f === "dafare" ? !x.fatto : f === "mie" ? x.a === ME() : f === "tardi" ? todoTardi(x) : true;
@@ -8914,11 +9601,12 @@ route("todo", (arg) => {
     const cs = contaTodo(tutte);
     return `<section class="panel td-sez" id="td-${s.k}"><div class="ph"><h3><span class="td-ic">${ic(s.i)}</span>${esc(s.n)}</h3>${tutte.length ? `<span class="pill ${cs.fatte === cs.n ? "ok" : cs.tardi ? "bad" : ""}">${cs.fatte}/${cs.n}</span>` : ""}
 </div>
-      ${vis.length || scv.length ? `<div class="list">${vis.map(rigaTodo).join("")}${scv.map((x) => `<button class="li td-scad" data-act="scad-apri" data-id="${x.id}"><span class="grow"><span class="t">${esc(x.titolo)}</span><span class="s">dalle Scadenze · ${esc(x.stato === "fatto" ? "depositata" : "entro " + fData(x.data))}${x.ente ? " · " + esc(x.ente) : ""}${x.chi ? " · segue " + esc(primoNome(x.chi)) : ""}</span></span><span class="pill ${x.stato === "fatto" ? "ok" : x.data < oggi() ? "bad" : "warn"}">${x.stato === "fatto" ? "Depositata" : "Scadenza"}</span></button>`).join("")}</div>`
+      ${vis.length || scv.length ? `<div class="list">${vis.map(rigaTodo).join("")}${scv.map((x) => `<button class="li td-scad" data-act="scad-apri" data-id="${x.id}"><span class="grow td-g"><span class="t">${esc(x.titolo)}</span><span class="s">dalle Scadenze · ${esc(x.stato === "fatto" ? "depositata" : "entro " + fData(x.data))}${x.ente ? " · " + esc(x.ente) : ""}${x.chi ? " · segue " + esc(primoNome(x.chi)) : ""}</span></span><span class="pill ${x.stato === "fatto" ? "ok" : x.data < oggi() ? "bad" : "warn"}">${x.stato === "fatto" ? "Depositata" : "Scadenza"}</span></button>`).join("")}</div>`
         : `<div class="pb"><p class="small muted">${tutte.length ? "Niente con questo filtro." : "Ancora niente in questa sezione."}</p></div>`}
       ${puoSez(s.k) ? `<div class="pb td-add"><button class="btn sm ghost" data-act="todo-nuova" data-ev="${e.id}" data-sez="${s.k}" aria-label="Aggiungi in ${esc(s.n)}">${ic("plus")}Aggiungi</button></div>` : ""}</section>`;
   }).join("");
   return `<div class="wrap">${backLink("ev-" + e.id, e.titolo)}
+    ${avvisoRegolaTodo()}
     <div class="pagehead"><div class="stack"><span class="eyebrow">Cose da fare · ${esc(fDataL(e.data))}</span><h1>${esc(e.titolo)}</h1></div>
       ${isCouncil() ? `<div class="btns">${l.length ? `<button class="btn" data-act="todo-modello" data-ev="${e.id}">${ic("doc")}Salva come modello</button><button class="btn" data-act="todo-prepara" data-ev="${e.id}">${ic("plus")}Aggiungi da un modello</button>` : `<button class="btn pri" data-act="todo-prepara" data-ev="${e.id}">${ic("check")}Prepara la lista</button>`}</div>` : ""}</div>
     ${l.length ? `<section class="panel"><div class="pb"><div class="row between"><span><span class="big" style="font-size:1.8rem">${c.fatte}/${c.n}</span><br><span class="small muted">fatte${c.tardi ? ` · <b class="neg">${c.tardi} in ritardo</b>` : ""}</span></span><span class="small muted" style="text-align:right">${esc(traQuanto(e.data))}</span></div>${barraTodo(c)}</div></section>
@@ -8934,10 +9622,14 @@ function vTodoTutti() {
   const mie = mieiTodo();
   return `<div class="wrap">${backLink("strumenti", "Strumenti")}
     <div class="pagehead"><div class="stack"><span class="eyebrow">Eventi</span><h1>Cose da fare</h1></div></div>
-    ${mie.length ? `<section class="panel"><div class="ph"><h3>Toccano a te</h3><span class="pill warn">${mie.length}</span></div><div class="list">${mie.map((x) => `<a class="li" href="#todo-${x.ev}"><span class="grow"><span class="t">${esc(x.t)}</span><span class="s">${esc(S.cal[x.ev].titolo)} · ${esc(sezTodo(x.sez).n)}${scadTodo(x) ? " · " + esc(quandoTodo(x)) : ""}</span></span>${todoTardi(x) ? `<span class="pill bad">In ritardo</span>` : ""}</a>`).join("")}</div></section>` : ""}
+    ${avvisoRegolaTodo()}
+    ${mie.length ? `<section class="panel"><div class="ph"><h3>Toccano a te</h3><span class="pill warn">${mie.length}</span></div><div class="list">${mie.map((x) => `<a class="li" href="#todo-${x.ev}"><span class="grow td-g"><span class="t">${esc(x.t)}</span><span class="s">${esc(S.cal[x.ev].titolo)} · ${esc(sezTodo(x.sez).n)}${scadTodo(x) ? " · " + esc(quandoTodo(x)) : ""}</span></span>${todoTardi(x) ? `<span class="pill bad">In ritardo</span>` : ""}</a>`).join("")}</div></section>` : ""}
     ${evs.length ? `<section class="panel"><div class="ph"><h3>Eventi</h3></div><div class="list">${evs.map((e) => { const c = contaTodo(todoEv(e.id));
       return `<a class="li" href="#todo-${e.id}"><span class="grow stack s" style="gap:4px"><span class="t">${esc(e.titolo)}</span>${c.n ? barraTodo(c) : ""}<span class="s">${esc(fData(e.data))} · ${c.n ? `${c.fatte} fatte su ${c.n}${c.tardi ? ` · ${c.tardi} in ritardo` : ""}` : "lista da preparare"}</span></span></a>`; }).join("")}</div></section>`
       : empty("Nessuna lista", isCouncil() ? "Apri un evento del calendario e prepara la sua lista delle cose da fare." : "Quando il consiglio prepara le cose da fare per un evento, le trovi qui.")}
+    ${isCouncil() ? (() => { const mod = modelliTodo(), b = modelloTodo(modelloBase());
+      return `<section class="panel"><div class="ph"><h3>Modelli delle liste</h3>${mod.length ? `<span class="pill">${mod.length}</span>` : ""}</div><div class="list">
+        <a class="li" href="#todo-modelli"><span class="td-ic">${ic("doc")}</span><span class="grow td-g"><span class="t">${mod.length ? `${mod.length} ${mod.length === 1 ? "modello" : "modelli"}` : "Ancora nessun modello"}</span><span class="s">Lista base: ${esc(b ? b.nome : "")} · da qui si creano, si cambiano e si eliminano</span></span>${ic("chev", "chev")}</a></div></section>`; })() : ""}
   </div>`;
 }
 
@@ -8969,8 +9661,8 @@ function formTodo(x, pre = {}) {
       <label class="field"><span>Cosa</span><input class="in" name="t" required maxlength="140" value="${esc(v.t || "")}" placeholder="es. Permesso SIAE per la musica" ${x ? "" : "autofocus"}></label>
       <div class="fields"><label class="field"><span>Sezione</span><select class="in" name="sez">${sezOk.map((s) => opt(s.k, s.n, s.k === v.sez)).join("")}</select></label>
         <label class="field"><span>Ufficio o fornitore <small>(facoltativo)</small></span><input class="in" name="ente" maxlength="60" value="${esc(v.ente || "")}" placeholder="Comune, SIAE…"></label></div>
-      <div class="field"><span>Entro quando</span><div class="fields">
-        <select class="in" name="modo" data-td-modo>${opt("prima", "Giorni prima dell'evento", modo === "prima")}${opt("dopo", "Giorni dopo l'evento", modo === "dopo")}${opt("data", "Una data precisa", modo === "data")}${opt("no", "Nessuna scadenza", modo === "no")}</select>
+      <div class="field"><span>Entro quando <small>(rispetto all'evento)</small></span><div class="fields">
+        <select class="in" name="modo" data-td-modo>${opt("prima", "Giorni prima", modo === "prima")}${opt("dopo", "Giorni dopo", modo === "dopo")}${opt("data", "Data precisa", modo === "data")}${opt("no", "Nessuna scadenza", modo === "no")}</select>
         <input class="in" name="giorni" type="number" min="0" max="365" inputmode="numeric" value="${modo === "prima" || modo === "dopo" ? Math.abs(Number(v.prima) || 0) : ""}" placeholder="es. 30" data-td-g ${modo === "prima" || modo === "dopo" ? "" : "hidden"}>
         <input class="in" name="entro" type="date" value="${esc(v.entro || "")}" data-td-d ${modo === "data" ? "" : "hidden"}></div>
         <small data-td-q>${esc(e.data ? "L'evento è " + fDataL(e.data) : "")}</small></div>
@@ -9039,16 +9731,16 @@ ACT["todo-prepara"] = (el) => {
   if (!isCouncil()) return;
   const ev = el.dataset.ev, e = S.cal[ev]; if (!e) return;
   const mod = modelliTodo(), base = cfg("todo").base, altri = eventi().filter((x) => x.id !== ev && todoEv(x.id).length).sort(ordinaEv).reverse().slice(0, 12);
-  const sel = mod.some((m) => m.k === base) ? "m:" + base : mod.length ? "m:" + mod[0].k : "app";
+  const sel = modelloBase() === "app" ? "app" : "m:" + modelloBase();
   const ci = todoEv(ev).length;
   openSheet({ title: ci ? "Aggiungi da un modello" : "Prepara la lista", eyebrow: esc(e.titolo), body: `<form data-form="todo-prepara" id="fTodoP" class="stack" data-ev="${ev}">
       <div class="field"><span>Da dove parto</span><div class="opts" style="grid-template-columns:1fr">
-        ${mod.map((m) => radio("da", "m:" + m.k, `${esc(m.nome)}${m.k === base ? " <small>(lista base)</small>" : ""} <small class="muted">· ${(m.voci || []).length} cose</small>`, sel === "m:" + m.k)).join("")}
+        ${mod.map((m) => radio("da", "m:" + m.k, `${esc(m.nome)}${m.k === sel.slice(2) && sel.startsWith("m:") ? " <small>(lista base)</small>" : ""} <small class="muted">· ${(m.voci || []).length} cose</small>`, sel === "m:" + m.k)).join("")}
         ${radio("da", "app", `Lista di partenza dell'app <small class="muted">· ${vociBase().length} cose</small>`, sel === "app")}
         ${altri.length ? radio("da", "ev", "Copia da un altro evento", false) : ""}</div></div>
       ${altri.length ? `<label class="field" data-tdp-ev hidden><span>Quale evento</span><select class="in" name="ev">${altri.map((x) => opt(x.id, `${x.titolo} (${fData(x.data)})`)).join("")}</select></label>` : ""}
       <div class="list td-anteprima" style="border:2px solid var(--rule)" data-tdp-lista></div>
-      <p class="small muted">Le scadenze si calcolano dalla data dell'evento (${esc(fDataL(e.data))}). Poi si cambia tutto: si aggiunge, si toglie, si assegna.${ci ? " Le cose già nella lista non si ripetono." : ""}</p>
+      <p class="small muted">Le scadenze si calcolano dalla data dell'evento (${esc(fDataL(e.data))}). Poi si cambia tutto: si aggiunge, si toglie, si assegna.${ci ? " Le cose già nella lista non si ripetono." : ""} I modelli si preparano e si cambiano in <a href="#todo-modelli">Modelli delle liste</a>.</p>
       <p class="err" hidden></p></form>`,
     foot: `<button class="btn ghost" data-act="sheet-close">Annulla</button><button class="btn pri" type="submit" form="fTodoP">${ic("check")}${ci ? "Aggiungi" : "Crea la lista"}</button>`,
     mount: (root) => {
@@ -9056,7 +9748,7 @@ ACT["todo-prepara"] = (el) => {
       const agg = () => {
         const da = (f.querySelector('[name="da"]:checked') || {}).value || "app", box = f.querySelector("[data-tdp-ev]"); if (box) box.hidden = da !== "ev";
         const l = nuoveTodo(ev, da === "ev" ? "ev:" + f.elements.ev.value : da);
-        f.querySelector("[data-tdp-lista]").innerHTML = l.length ? SEZ_TODO.map((s) => { const ls = l.filter((x) => x.sez === s.k); return ls.length ? `<div class="li"><span class="grow"><span class="t">${esc(s.n)}</span><span class="s">${ls.map((x) => esc(x.t)).join(" · ")}</span></span><span class="pill">${ls.length}</span></div>` : ""; }).join("") : `<div class="li"><span class="small muted">Niente da aggiungere.</span></div>`;
+        f.querySelector("[data-tdp-lista]").innerHTML = l.length ? SEZ_TODO.map((s) => { const ls = l.filter((x) => x.sez === s.k); return ls.length ? `<div class="li"><span class="grow td-g"><span class="t">${esc(s.n)}</span><span class="s">${ls.map((x) => esc(x.t)).join(" · ")}</span></span><span class="pill">${ls.length}</span></div>` : ""; }).join("") : `<div class="li"><span class="small muted">Niente da aggiungere.</span></div>`;
       };
       f.addEventListener("change", agg); agg();
     } });
@@ -9069,6 +9761,7 @@ function nuoveTodo(ev, da) {
 }
 FORMS["todo-prepara"] = async (f) => {
   const ev = f.dataset.ev, da0 = (f.querySelector('[name="da"]:checked') || {}).value || "app", da = da0 === "ev" ? "ev:" + fv(f, "ev") : da0;
+  if (regolaMancante("todo")) return fErr(f, "In Firebase manca la regola delle cose da fare («todo»): va incollata una volta in Firestore → Regole, poi si riprova.");
   const l = nuoveTodo(ev, da); if (!l.length) return fErr(f, "Non c'è niente di nuovo da aggiungere.");
   const btn = $('button[form="fTodoP"]'); if (btn) { btn.disabled = true; btn.textContent = "Preparo…"; }
   const n0 = todoEv(ev).length, ora = Date.now();
@@ -9110,6 +9803,144 @@ function bannerTodo() {
       <button class="btn sm" data-act="todo-spunta" data-id="${x.id}">${ic("check")}Fatto</button></section>`).join("")}
     ${l.length > vis.length ? `<a class="small" href="#todo">Altre ${l.length - vis.length} cose da fare per gli eventi</a>` : ""}</div>`;
 }
+
+/* ---------- se manca la regola in Firebase (9/12): lo si dice chiaro, al consiglio con cosa fare ---------- */
+const testoRegolaTodo = () => `<div class="pb td-regola"><p class="small"><b>${isCouncil() ? "La lista non si può ancora salvare." : "Le cose da fare non sono ancora attive."}</b>
+  ${isCouncil() ? "In Firebase manca la regola delle cose da fare («todo»): va incollata una volta in Firebase → Firestore → Regole, poi si ricarica l'app." : "Il consiglio deve ancora sistemare una regola in Firebase."}</p></div>`;
+const avvisoRegolaTodo = () => (regolaMancante("todo") ? `<section class="panel">${testoRegolaTodo()}</section>` : "");
+
+/* ---------- i modelli delle liste (9/12: «una sezione dedicata, quella dove ci sono i vari template») ----------
+   pagina #todo-modelli (elenco, nuovo) e #todo-modello-<k> (le voci per sezione: aggiungi, cambia, togli; nome, lista base,
+   duplica, elimina). «app» è la lista di partenza dell'app: si guarda e si copia in un modello nuovo. Tutto in config/todo
+   (lo scrive il consiglio: nessuna regola nuova). */
+const modelloTodo = (k) => k === "app" ? { k: "app", nome: "Lista di partenza dell'app", voci: vociBase(), app: true } : (cfg("todo").modelli || {})[k] ? { k, ...cfg("todo").modelli[k] } : null;
+/* quello che si propone preparando una lista: la lista base, se no il primo modello, se no la lista dell'app */
+function modelloBase() { const mod = modelliTodo(), b = cfg("todo").base; return mod.some((m) => m.k === b) ? b : mod.length ? mod[0].k : "app"; }
+const quanteVoci = (v) => { const n = (v || []).length; return `${n} ${n === 1 ? "cosa" : "cose"}`; };
+const quandoVoce = (p) => p == null || p === "" ? "senza scadenza" : Number(p) === 0 ? "il giorno dell'evento" : Number(p) > 0 ? `${Number(p)} ${Number(p) === 1 ? "giorno" : "giorni"} prima` : `${-Number(p)} ${Number(p) === -1 ? "giorno" : "giorni"} dopo`;
+const pesoVoce = (v) => (v.prima == null || v.prima === "" ? -1e9 : Number(v.prima));
+async function salvaModelli(cambia) {
+  const c = cfg("todo"), modelli = clone(c.modelli || {}), r = cambia(modelli) || {};
+  await wSet("config/todo", { ...strip(c), modelli, base: "base" in r ? r.base : c.base && modelli[c.base] ? c.base : null });
+}
+const soloConsTodo = (h, l) => `<div class="wrap">${backLink(h, l)}${empty("Solo per il consiglio", "I modelli delle liste li prepara il consiglio.")}</div>`;
+function vModelliTodo() {
+  if (!isCouncil()) return soloConsTodo("todo", "Cose da fare");
+  const mod = modelliTodo(), def = modelloBase();
+  const riga = (m) => `<a class="li" href="#todo-modello-${esc(m.k)}"><span class="td-ic">${ic(m.app ? "sparkle" : "doc")}</span><span class="grow td-g"><span class="t">${esc(m.nome)}</span>
+    <span class="s">${quanteVoci(m.voci)}${m.app ? " · burocrazia dalle Scadenze, il resto con giorni indicativi" : m.at ? ` · cambiato il ${fData(isoOf(new Date(m.at)))}${m.da ? " da " + esc(primoNome(m.da)) : ""}` : ""}</span></span>${m.k === def ? `<span class="pill ok">Lista base</span>` : ""}${ic("chev", "chev")}</a>`;
+  return `<div class="wrap">${backLink("todo", "Cose da fare")}
+    <div class="pagehead"><div class="stack"><span class="eyebrow">Cose da fare</span><h1>Modelli delle liste</h1></div><div class="btns"><button class="btn pri" data-act="tdm-nuovo">${ic("plus")}Nuovo modello</button></div></div>
+    <p class="small muted">Un modello è l'elenco delle cose da fare per un evento, con quanti giorni prima va fatta ognuna. Quando si prepara la lista di un evento si parte dalla <b>lista base</b> (o da un altro modello) e le date si calcolano da sole.</p>
+    <section class="panel"><div class="ph"><h3>I vostri modelli</h3>${mod.length ? `<span class="pill">${mod.length}</span>` : ""}</div>
+      ${mod.length ? `<div class="list">${mod.map(riga).join("")}</div>` : `<div class="pb"><p class="small muted">Ancora nessuno: fanne uno nuovo (anche copiando la lista dell'app qui sotto) oppure, dalla lista di un evento, «Salva come modello».</p></div>`}</section>
+    <section class="panel"><div class="ph"><h3>Già pronta nell'app</h3></div><div class="list">${riga(modelloTodo("app"))}</div></section>
+  </div>`;
+}
+function vModelloTodo(k) {
+  if (!isCouncil()) return soloConsTodo("todo-modelli", "Modelli delle liste");
+  const m = modelloTodo(k);
+  if (!m) return `<div class="wrap">${backLink("todo-modelli", "Modelli delle liste")}${empty("Modello non trovato", "Forse è stato eliminato.")}</div>`;
+  const def = modelloBase(), voci = (m.voci || []).map((v, i) => ({ v, i })), dalEv = m.dalEv && S.cal[m.dalEv];
+  const sezioni = SEZ_TODO.map((s) => {
+    const ls = voci.filter((x) => sezTodo(x.v.sez).k === s.k).sort((a, b) => pesoVoce(b.v) - pesoVoce(a.v) || a.i - b.i);
+    if (!ls.length && m.app) return "";
+    const det = (v) => esc([quandoVoce(v.prima), v.ente].filter(Boolean).join(" · "));
+    return `<section class="panel td-sez" id="tdm-${s.k}"><div class="ph"><h3><span class="td-ic">${ic(s.i)}</span>${esc(s.n)}</h3>${ls.length ? `<span class="pill">${ls.length}</span>` : ""}</div>
+      ${ls.length ? `<div class="list">${ls.map((x) => m.app ? `<div class="li"><span class="grow td-g"><span class="t">${esc(x.v.t)}</span><span class="s">${det(x.v)}</span></span></div>`
+        : `<button class="li" type="button" data-act="tdm-voce" data-k="${esc(k)}" data-i="${x.i}"><span class="grow td-g"><span class="t">${esc(x.v.t)}</span><span class="s">${det(x.v)}</span></span>${ic("edit", "chev")}</button>`).join("")}</div>`
+        : `<div class="pb"><p class="small muted">Ancora niente in questa sezione.</p></div>`}
+      ${m.app ? "" : `<div class="pb td-add"><button class="btn sm ghost" data-act="tdm-voce" data-k="${esc(k)}" data-sez="${s.k}" aria-label="Aggiungi in ${esc(s.n)}">${ic("plus")}Aggiungi</button></div>`}</section>`;
+  }).join("");
+  const info = m.app ? (def === "app" ? "Non c'è ancora un vostro modello: preparando una lista si parte da qui." : "Si usa solo se la scegli preparando una lista.") + " La burocrazia viene dal modello delle Scadenze del consiglio. Per cambiarla, copiala in un modello nuovo."
+    : [m.at ? `Cambiato il ${fData(isoOf(new Date(m.at)))}${m.da ? " da " + primoNome(m.da) : ""}` : "", dalEv ? `nato dalla lista di «${dalEv.titolo}»` : ""].filter(Boolean).join(", ");
+  return `<div class="wrap">${backLink("todo-modelli", "Modelli delle liste")}
+    <div class="pagehead"><div class="stack"><span class="eyebrow">Modello · ${quanteVoci(m.voci)}</span><h1>${esc(m.nome)}</h1></div>
+      <div class="btns">${m.app ? `<button class="btn pri" data-act="tdm-nuovo" data-da="app">${ic("plus")}Copia in un modello nuovo</button>`
+        : `<button class="btn" data-act="tdm-nome" data-k="${esc(k)}">${ic("edit")}Nome</button><button class="btn" data-act="tdm-nuovo" data-da="m:${esc(k)}">${ic("doc")}Duplica</button><button class="btn danger" data-act="tdm-del" data-k="${esc(k)}" aria-label="Elimina il modello">${ic("trash")}</button>`}</div></div>
+    <section class="panel"><div class="pb stack s">
+      ${k === def ? `<span><span class="pill ok">Lista base</span> <span class="small">È quella proposta quando si prepara la lista di un evento.</span></span>` : m.app ? "" : `<div class="row between" style="flex-wrap:wrap;gap:8px"><span class="small">Non è la lista base.</span><button class="btn sm" data-act="tdm-base" data-k="${esc(k)}">${ic("check")}Usala come lista base</button></div>`}
+      ${info ? `<span class="small muted">${esc(info)}</span>` : ""}
+      ${m.app ? "" : `<span class="small muted">Le date si calcolano dalla data di ogni evento. Le liste già preparate non cambiano.</span>`}</div></section>
+    ${sezioni}
+  </div>`;
+}
+/* nuovo modello: vuoto, dalla lista dell'app, copia di un altro, dalla lista di un evento */
+ACT["tdm-nuovo"] = (el) => {
+  if (!isCouncil()) return;
+  const mod = modelliTodo(), evs = eventi().filter((x) => todoEv(x.id).length).sort(ordinaEv).reverse().slice(0, 12), da = el.dataset.da || "vuoto";
+  const copia = da.startsWith("m:") ? modelloTodo(da.slice(2)) : null;
+  openSheet({ title: "Nuovo modello", body: `<form data-form="tdm-nuovo" id="fTdmN" class="stack">
+      <label class="field"><span>Nome</span><input class="in" name="nome" required maxlength="60" value="${esc(copia ? "Copia di " + copia.nome : da === "app" ? "Lista base" : "")}" placeholder="es. Fem Fest, Serata in sede"></label>
+      <div class="field"><span>Da dove parto</span><div class="opts" style="grid-template-columns:1fr">
+        ${radio("da", "vuoto", "Un modello vuoto", da === "vuoto")}
+        ${radio("da", "app", `Lista di partenza dell'app <small class="muted">· ${quanteVoci(vociBase())}</small>`, da === "app")}
+        ${mod.map((m) => radio("da", "m:" + m.k, `Copia di «${esc(m.nome)}» <small class="muted">· ${quanteVoci(m.voci)}</small>`, da === "m:" + m.k)).join("")}
+        ${evs.length ? radio("da", "ev", "La lista di un evento", false) : ""}</div></div>
+      ${evs.length ? `<label class="field" data-tdm-ev hidden><span>Quale evento</span><select class="in" name="ev">${evs.map((x) => opt(x.id, `${x.titolo} (${fData(x.data)})`)).join("")}</select></label>` : ""}
+      <label class="check"><input type="checkbox" name="base" ${mod.length ? "" : "checked"}><span><b>Usala come lista base</b><br><small class="muted">È quella proposta quando si prepara la lista di un evento nuovo.</small></span></label>
+      <p class="err" hidden></p></form>`,
+    foot: `<button class="btn ghost" data-act="sheet-close">Annulla</button><button class="btn pri" type="submit" form="fTdmN">${ic("plus")}Crea il modello</button>`,
+    mount: (root) => { const f = root.querySelector("#fTdmN"); if (!f || f.dataset.ok) return; f.dataset.ok = 1;
+      const agg = () => { const b = f.querySelector("[data-tdm-ev]"); if (b) b.hidden = (f.querySelector('[name="da"]:checked') || {}).value !== "ev"; };
+      f.addEventListener("change", agg); agg(); } });
+};
+FORMS["tdm-nuovo"] = async (f) => {
+  const nome = fv(f, "nome"), da = (f.querySelector('[name="da"]:checked') || {}).value || "vuoto";
+  if (!nome) return fErr(f, "Scrivi il nome del modello.");
+  const voci = da === "app" ? vociBase() : da.startsWith("m:") ? clone((modelloTodo(da.slice(2)) || {}).voci || []) : da === "ev" ? fonteTodo("ev:" + fv(f, "ev")) : [];
+  const k = genId("tm"), base = f.elements.base.checked;
+  await salvaModelli((mm) => { mm[k] = { nome, voci: voci.map((v) => ({ sez: sezTodo(v.sez).k, t: v.t, ente: v.ente || "", prima: v.prima == null || v.prima === "" ? null : Number(v.prima) })), da: ME(), at: Date.now(), ...(da === "ev" ? { dalEv: fv(f, "ev") } : {}) }; return base ? { base: k } : null; });
+  closeSheet(); toast(`Modello «${nome}» creato${base ? ": è la lista base" : ""}.`); location.hash = "#todo-modello-" + k;
+};
+/* una voce del modello: cosa, sezione, ufficio, quanti giorni prima o dopo l'evento */
+ACT["tdm-voce"] = (el) => {
+  const k = el.dataset.k, m = modelloTodo(k); if (!m || m.app || !isCouncil()) return;
+  const i = el.dataset.i != null ? Number(el.dataset.i) : null, v = i != null ? (m.voci || [])[i] : { sez: el.dataset.sez || "organizzazione", t: "", ente: "", prima: 7 };
+  if (!v) return;
+  const p = v.prima == null || v.prima === "" ? null : Number(v.prima), modo = p == null ? "no" : p < 0 ? "dopo" : "prima";
+  openSheet({ title: i != null ? "Modifica" : "Cosa c'è da fare", eyebrow: esc(m.nome), body: `<form data-form="tdm-voce" id="fTdmV" class="stack" data-k="${esc(k)}" data-i="${i != null ? i : ""}">
+      <label class="field"><span>Cosa</span><input class="in" name="t" required maxlength="140" value="${esc(v.t || "")}" placeholder="es. Permesso SIAE per la musica" ${i != null ? "" : "autofocus"}></label>
+      <div class="fields"><label class="field"><span>Sezione</span><select class="in" name="sez">${SEZ_TODO.map((s) => opt(s.k, s.n, s.k === sezTodo(v.sez).k)).join("")}</select></label>
+        <label class="field"><span>Ufficio o fornitore <small>(facoltativo)</small></span><input class="in" name="ente" maxlength="60" value="${esc(v.ente || "")}" placeholder="Comune, SIAE…"></label></div>
+      <div class="field"><span>Entro quando <small>(rispetto all'evento)</small></span><div class="fields">
+        <select class="in" name="modo" data-tdm-modo>${opt("prima", "Giorni prima", modo === "prima")}${opt("dopo", "Giorni dopo", modo === "dopo")}${opt("no", "Nessuna scadenza", modo === "no")}</select>
+        <input class="in" name="giorni" type="number" min="0" max="365" inputmode="numeric" value="${p == null ? "" : Math.abs(p)}" placeholder="es. 30" data-tdm-g ${modo === "no" ? "hidden" : ""}></div>
+        <small>0 giorni prima = il giorno dell'evento. Le date si calcolano per ogni evento.</small></div>
+      <p class="err" hidden></p></form>`,
+    foot: `${i != null ? `<button class="btn danger" data-act="tdm-voce-del" data-k="${esc(k)}" data-i="${i}" aria-label="Togli dal modello">${ic("trash")}</button>` : ""}<button class="btn ghost" data-act="sheet-close">Annulla</button><button class="btn pri" type="submit" form="fTdmV">${i != null ? "Salva" : "Aggiungi"}</button>`,
+    mount: (root) => { const f = root.querySelector("#fTdmV"); if (!f || f.dataset.ok) return; f.dataset.ok = 1;
+      f.addEventListener("change", () => { f.querySelector("[data-tdm-g]").hidden = f.elements.modo.value === "no"; }); } });
+};
+FORMS["tdm-voce"] = async (f) => {
+  const k = f.dataset.k, i = f.dataset.i === "" ? null : Number(f.dataset.i), t = fv(f, "t"), modo = fv(f, "modo"), g = f.elements.giorni.value;
+  if (!t) return fErr(f, "Scrivi cosa c'è da fare.");
+  if (modo !== "no" && (g === "" || !(Number(g) >= 0))) return fErr(f, "Scrivi quanti giorni, es. 30 (0 = il giorno dell'evento).");
+  const v = { sez: fv(f, "sez"), t, ente: fv(f, "ente"), prima: modo === "no" ? null : modo === "dopo" ? -Number(g) : Number(g) };
+  await salvaModelli((mm) => { const m = mm[k]; if (!m) return; m.voci = [...(m.voci || [])]; if (i != null && m.voci[i]) m.voci[i] = v; else m.voci.push(v); m.da = ME(); m.at = Date.now(); });
+  closeSheet(); toast(i != null ? "Salvato." : `Aggiunto a «${(modelloTodo(k) || {}).nome || "modello"}».`);
+};
+ACT["tdm-voce-del"] = async (el) => {
+  const k = el.dataset.k, i = Number(el.dataset.i), m = modelloTodo(k), v = m && (m.voci || [])[i]; if (!v) return;
+  await salvaModelli((mm) => { mm[k].voci = (mm[k].voci || []).filter((_, j) => j !== i); mm[k].da = ME(); mm[k].at = Date.now(); });
+  closeSheet(); toast(`Tolto «${v.t}» dal modello.`, { label: "Annulla", fn: () => salvaModelli((mm) => { if (mm[k]) { mm[k].voci = [...(mm[k].voci || [])]; mm[k].voci.splice(i, 0, v); } }) });
+};
+ACT["tdm-nome"] = (el) => {
+  const k = el.dataset.k, m = modelloTodo(k); if (!m || m.app) return;
+  openSheet({ title: "Nome del modello", body: `<form data-form="tdm-nome" id="fTdmR" class="stack" data-k="${esc(k)}">
+      <label class="field"><span>Nome</span><input class="in" name="nome" required maxlength="60" value="${esc(m.nome || "")}"></label><p class="err" hidden></p></form>`,
+    foot: `<button class="btn ghost" data-act="sheet-close">Annulla</button><button class="btn pri" type="submit" form="fTdmR">Salva</button>` });
+};
+FORMS["tdm-nome"] = async (f) => {
+  const k = f.dataset.k, nome = fv(f, "nome"); if (!nome) return fErr(f, "Scrivi il nome.");
+  await salvaModelli((mm) => { if (mm[k]) mm[k].nome = nome; }); closeSheet(); toast("Nome cambiato.");
+};
+ACT["tdm-base"] = async (el) => { const k = el.dataset.k, m = modelloTodo(k); if (!m || m.app) return; await salvaModelli(() => ({ base: k })); toast(`«${m.nome}» è la lista base.`); };
+ACT["tdm-del"] = (el) => {
+  const k = el.dataset.k, m = modelloTodo(k); if (!m || m.app) return;
+  confirmSheet({ title: "Eliminare il modello?", text: `«${m.nome}» (${quanteVoci(m.voci)}) sparisce dai modelli. Le liste già preparate con questo modello restano come sono.`, ok: "Elimina", danger: true,
+    onOk: async () => { await salvaModelli((mm) => { delete mm[k]; }); location.hash = "#todo-modelli"; toast(`Modello «${m.nome}» eliminato.`); } });
+};
 
 /* ================= NATALE (8/12/2026) =================
    «L'8 dicembre si mettono fuori le decorazioni: voglio fare lo stesso per BagaeraPP, fino al 6 gennaio. Colori sul rosso scuro
@@ -9465,8 +10296,8 @@ function apriBabbo(prova) {
   el.id = "natale"; el.className = "nv-ov"; el.tabIndex = -1; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Una sorpresa di Natale");
   if (prova) el.dataset.prova = "1";
   el.innerHTML = `<div class="nv-ov-cielo"></div><span class="nv-ov-neve" aria-hidden="true">${fiocchi(34, 9)}</span>
-    <svg class="nv-ov-terra" viewBox="0 0 400 110" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50Q90 16 200 40T400 30V110H0z" fill="#e9f0f8"/><path d="M0 66Q120 40 230 60T400 52V110H0z" fill="#f8fbfe"/></svg>
-    <div class="nv-ov-scena" aria-hidden="true">
+    <svg class="nv-ov-terra" data-grande viewBox="0 0 400 110" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50Q90 16 200 40T400 30V110H0z" fill="#e9f0f8"/><path d="M0 66Q120 40 230 60T400 52V110H0z" fill="#f8fbfe"/></svg>
+    <div class="nv-ov-scena" data-grande aria-hidden="true">
       <svg class="nv-ov-albero" viewBox="0 0 120 150"><path d="M60 6l26 34H72l24 32H80l28 38H12l28-38H24l24-32H34z" fill="#1f7a3c"/><rect x="53" y="110" width="14" height="22" fill="#6b4226"/><circle cx="48" cy="52" r="4" fill="#d0312d"/><circle cx="74" cy="76" r="4" fill="#f0bb2b"/><circle cx="44" cy="96" r="4" fill="#2f6fd0"/><circle cx="80" cy="100" r="4" fill="#d0312d"/><circle cx="62" cy="64" r="3" fill="#fff"/><path d="${stellaSvg(60, 8, 9)}" fill="#f6c93b"/></svg>
       <div class="nv-ov-regali">${[0, 1, 2].map((i) => `<svg class="nv-ov-pacco" style="--i:${i}" viewBox="0 0 60 60">${regaloSvg(30, 58, i === 1 ? 40 : 34, i === 2 ? 28 : 34, i * 2)}</svg>`).join("")}</div>
       <div class="nv-ov-babbo">${babboSvg()}<p class="nv-fumetto">Oh oh oh!<br>Buon Natale, ${esc(nome)}!</p></div>
