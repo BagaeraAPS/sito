@@ -1,0 +1,12 @@
+{"voci":[
+{"n":"abdone","m":"persone","t":["nome","maschile"],"l":5},
+{"n":"gazzosa|gassosa","m":"cibo","t":["bevanda"]},
+{"n":"plutonio","m":"cose","t":["materiale","metallo"],"l":5},
+{"n":"pene","m":"cose","t":["corpo","organo"],"l":4},
+{"n":"ileopsoas|psoas|muscolo ileopsoas","m":"cose","t":["corpo","muscolo"],"l":5},
+{"n":"amigdala","m":"cose","t":["corpo","organo"],"l":5},
+{"n":"cervelletto","m":"cose","t":["corpo","organo"],"l":4},
+{"n":"tre cime di lavaredo|lavaredo","m":"luoghi","t":["monte","dolomiti"]},
+{"n":"piumino per la polvere|piumetta|spiumino","m":"cose","t":["pulizia"]},
+{"n":"alcol|alcool","m":"cose","t":["pulizia"]}
+]}
