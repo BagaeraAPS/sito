@@ -1,0 +1,7 @@
+{"voci":[
+{"n":"decespugliatore","m":"cose","t":["casa","esterno"]},
+{"n":"tagliasiepi","m":"cose","t":["casa","esterno"]},
+{"n":"gnomo da giardino|gnomo|nano da giardino","m":"cose","t":["casa","esterno"]},
+{"n":"copernicio","m":"cose","t":["materiale","metallo"],"l":5},
+{"n":"einsteinio|einstenio|eistanio","m":"cose","t":["materiale","metallo"],"l":5}
+]}
