@@ -56,7 +56,25 @@ const giocatori = () => Object.values(D.gioc).filter((d) => attivo(d.id));
    - il telefono di ognuno, appena vede il segno, cancella da solo i suoi dati di quel gioco (`pulisciAzzerati`: giocatori/<id>.<g> = null).
    Ogni salvataggio di un gioco porta `at` (salva lo aggiunge se manca), così si sa se è venuto prima o dopo. */
 const azzerato = (g) => Number((cfg("giochi").azzerato || {})[g === "cruci" ? "cruciverba" : g]) || 0;
-const vivo = (x, g) => (x && typeof x === "object" && !Array.isArray(x) && (Number(x.at) || 0) >= azzerato(g) ? x : null);
+/* ---------- azzerare tenendo la giornata di oggi (12/12, solo Giù nel Lario) ----------
+   «Avrei bisogno che mi rendessi possibile l'azzeramento della classifica di Giù nel Lario mantenendo però i punteggi fatti oggi
+   (quindi rimuovere il precedente tenendo solo quelli di oggi). Deve essere una funzione solo per lo sviluppatore».
+   Come l'azzeramento di sopra, senza regole nuove: lo sviluppatore segna config/giochi.tieni.lario = { at: ms, g: giornata da tenere }
+   (la giornata del Lario in corso, quella della classifica «Oggi»: cambia alle 20). Poi:
+   - `vivo` dà, al posto dei dati del Lario che hanno qualcosa di prima, quelli rifatti con la sola giornata tenuta (laTieni): oggi,
+     settimana, sempre, record, Scoperte, «Le tue immersioni» e parole usate ripartono da lì. Rifatti se sono stati salvati prima del
+     segno, o se hanno ancora tracce dei giorni prima (laVecchio: serve per chi gioca dopo il segno con l'app vecchia ancora sul telefono);
+   - il telefono di ognuno, appena vede il segno, riscrive il suo giocatori/<id>.lario con la versione rifatta (pulisciAzzerati).
+   Un azzeramento completo fatto dopo lo supera (tieniCfg non vale più). */
+const tieniCfg = (g) => { const t = (cfg("giochi").tieni || {})[g]; return t && Number(t.at) > azzerato(g) && /^\d{4}-\d{2}-\d{2}$/.test(t.g || "") ? { at: Number(t.at), g: t.g } : null; };
+const TENUTI = new WeakMap();
+function vivo(x, g) {
+  if (!(x && typeof x === "object" && !Array.isArray(x) && (Number(x.at) || 0) >= azzerato(g))) return null;
+  const t = g === "lario" ? tieniCfg(g) : null;
+  if (!t || !laVecchio(x, t)) return x;
+  const c = TENUTI.get(x); if (c && c.at === t.at && c.g === t.g) return c.v;
+  const v = laTieni(x, t.g); TENUTI.set(x, { at: t.at, g: t.g, v }); return v;
+}
 const PULITI = {};
 function pulisciAzzerati() {
   const id = mio(), d = D.gioc[id]; if (!id || !d || !D.pronto || D.err || !S.db) return;
@@ -67,9 +85,22 @@ function pulisciAzzerati() {
     if (g === "lario") try { localStorage.removeItem("bagaera-lario-" + id); } catch (e) { /* niente */ }
     wUpd("giocatori/" + id, { [campo]: null }, { quiet: true }).catch((e) => console.warn("azzera", e));
   }
+  /* 12/12: tenuta solo la giornata di oggi → il mio Lario rifatto. Prima null e poi i dati: un update di Firestore fonde campo per
+     campo, e le parole usate dei giorni prima resterebbero (le due scritture partono in ordine, una dopo l'altra) */
+  const t = tieniCfg("lario"), x = d.lario;
+  if (t && x && typeof x === "object" && !Array.isArray(x) && (Number(x.at) || 0) >= azzerato("lario") && laVecchio(x, t) && PULITI["lario-tieni"] !== t.at) {
+    PULITI["lario-tieni"] = t.at;
+    const k = { ...laTieni(x, t.g), at: Date.now() };
+    d.lario = k;
+    wUpd("giocatori/" + id, { lario: null }, { quiet: true }).catch((e) => console.warn("tieni oggi", e));
+    wUpd("giocatori/" + id, { lario: k }, { quiet: true }).catch((e) => console.warn("tieni oggi", e));
+  }
 }
 /* quanti Bagai hanno punteggi di un gioco che valgono ancora (per «Azzera i punteggi») */
 const conPunteggi = (g) => giocatori().filter((d) => { const x = vivo(d[g === "cruciverba" ? "cruci" : g], g); return x && Object.keys(x).some((k) => k !== "at" && k !== "avvisi"); }).length;
+/* Lario (12/12): quanti hanno ancora qualcosa di prima dell'immersione di oggi, e quanti l'hanno già finita */
+const conVecchi = () => giocatori().filter((d) => { const x = vivo(d.lario, "lario"); return x && laVecchio(x, { at: 0, g: giornoWordy() }); }).length;
+const conOggi = () => giocatori().filter((d) => { const x = vivo(d.lario, "lario"); return x && x.giorno === giornoWordy() && x.fine; }).length;
 function fondi(a, b) { const o = { ...(a || {}) }; for (const [k, v] of Object.entries(b || {})) o[k] = v && typeof v === "object" && !Array.isArray(v) && o[k] && typeof o[k] === "object" && !Array.isArray(o[k]) ? fondi(o[k], v) : v; return o; }
 /* ---------------- silenzio a distanza (1/12 sera) ----------------
    Richiesta: un'associata vuole un tasto per silenziare i giochi del fidanzato; il potere si deve poter revocare; niente di nuovo
@@ -193,6 +224,7 @@ ACT["gx-zitti-del"] = (el) => {
 function salva(g, dati) {
   const id = mio(); if (!id || !S.db) return Promise.resolve();
   if (D.err) { toast("Le classifiche non sono ancora attive: il punteggio non è stato salvato."); return Promise.resolve(); }
+  pulisciAzzerati(); /* 12/12: se lo sviluppatore ha azzerato (anche tenendo oggi), i miei dati vecchi si sistemano prima di scriverci sopra */
   if (dati && typeof dati === "object" && !dati.at) dati = { ...dati, at: Date.now() }; /* 11/12: serve a capire se è venuto dopo un azzeramento */
   const path = "giocatori/" + id, cera = !!D.gioc[id], gk = g === "cruci" ? "cruciverba" : g;
   const prima = D.pronto && GL[gk] ? posizioni(gk) : null;
@@ -448,7 +480,7 @@ function stato(g) {
     if (y.giorno === gg && y.fine) { const pos = righe("wordy", "oggi").findIndex((r) => r.u === mio()) + 1; return y.tent ? `Fatta al ${y.tent}° tentativo${pos ? ` · ${pos}° di oggi` : ""}` : "Oggi non l'hai trovata"; }
     return (y.prova || {}).giorno === gg && (y.prova.righe || []).length ? "Ne hai una a metà" : "La parola di oggi ti aspetta";
   }
-  if (g === "lario") { const y = x.lario || {}, gg = giornoWordy(); if (y.giorno === gg && y.fine) { const pos = righe("lario", "oggi").findIndex((r) => r.u === mio()) + 1; return `Oggi ${int(y.m || 0)} m${pos ? ` · ${pos}° di oggi` : ""}`; } return y.prova && y.prova.g === gg && y.prova.i > 0 ? "Ne hai una a metà" : "Le domande di oggi ti aspettano"; }
+  if (g === "lario") { const y = vivo(x.lario, "lario") || {}, gg = giornoWordy(); if (y.giorno === gg && y.fine) { const pos = righe("lario", "oggi").findIndex((r) => r.u === mio()) + 1; return `Oggi ${int(y.m || 0)} m${pos ? ` · ${pos}° di oggi` : ""}`; } return y.prova && y.prova.g === gg && y.prova.i > 0 ? "Ne hai una a metà" : "Le domande di oggi ti aspettano"; }
   if (g === "impact") { const y = x.impact || {}; return y.best ? `Il tuo record: ${int(y.best)}${y.bestG ? ` · giro ${y.bestG}, mondo ${y.bestM}` : ""}` : "Otto mondi, tre giri: ci provi?"; }
   if (g === "trenino") { const y = x[g] || {}; return y.best ? `Il tuo record: ${int(y.best)}` : "Non ci hai ancora giocato"; }
   if (g === "opere") { const y = x.opere || {}; return y.best ? `Il tuo record: ${int(y.best)}${y.bestL ? ` · ${(GO_LIV[y.bestL - 1] || {}).n || ""}${y.bestG > 1 ? `, giro ${y.bestG}` : ""}` : ""}` : "Nuovo: arrivi in cima?"; }
@@ -590,9 +622,11 @@ function riquadroProva(g) {
   /* 11/12, 20:57: «è già pubblicato il gioco però, lo sviluppatore deve poter rimuovere tutti quelli di prova; per oggi è semplice
      siccome è stato pubblicato oggi» → anche a gioco pubblico (azzera tutto fino ad adesso: chi ha già giocato oggi rigioca) */
   const azzPub = nAz ? `<p class="small gx-azz">${ic("trash")} In classifica ${nAz === 1 ? "c'è 1 Bagai" : "ci sono " + nAz + " Bagai"}. <button class="lnk" data-act="gx-azzera" data-g="${g}" data-pub="1">Azzera i punteggi</button></p>` : "";
-  if (st === "tutti") return `<div class="notice gx-provabox"><span><b>Visibile a tutti i soci.</b> Se serve, ${sviluppatori().length ? "lo sviluppatore" : "il consiglio"} può rimetterlo in prova.</span>${azzPub}<div class="btns"><button class="btn sm ghost" data-act="gx-visibile" data-g="${g}" data-v="0">Nascondi di nuovo</button><button class="btn sm ghost" data-act="gx-stato" data-g="${g}" data-v="sviluppo">Solo io</button></div></div>`;
-  if (st === "sviluppo") return `<div class="notice warn gx-provabox"><span><b>Solo tu:</b> per ora lo vedi solo tu${sviluppatori().length ? " (sviluppatore)" : ""}, nemmeno il consiglio. Quando è pronto, mettilo in prova per il consiglio o pubblicalo per tutti.</span>${prog}${azz}<div class="btns"><button class="btn sm pri" data-act="gx-visibile" data-g="${g}" data-v="1">Pubblica per tutti</button><button class="btn sm" data-act="gx-stato" data-g="${g}" data-v="prova">In prova al consiglio</button>${progBtn}</div></div>`;
-  return `<div class="notice warn gx-provabox"><span><b>In prova:</b> per ora lo vede solo il consiglio. Provatelo con calma: quando vi convince, pubblicatelo per tutti.</span>${prog}${azz}<div class="btns"><button class="btn sm pri" data-act="gx-visibile" data-g="${g}" data-v="1">Pubblica per tutti</button><button class="btn sm ghost" data-act="gx-stato" data-g="${g}" data-v="sviluppo">Solo io</button>${progBtn}</div></div>`;
+  /* 12/12: solo il Lario, e solo se qualcuno ha ancora punteggi dei giorni prima dell'immersione di oggi */
+  const nV = g === "lario" ? conVecchi() : 0, tieni = nV ? `<p class="small gx-azz gx-tieni">${ic("cal")} ${nV === 1 ? "1 Bagai ha" : nV + " Bagai hanno"} punteggi di prima di oggi. <button class="lnk" data-act="gx-azzera-oggi" data-g="${g}">Tieni solo l'immersione di oggi</button></p>` : "";
+  if (st === "tutti") return `<div class="notice gx-provabox"><span><b>Visibile a tutti i soci.</b> Se serve, ${sviluppatori().length ? "lo sviluppatore" : "il consiglio"} può rimetterlo in prova.</span>${azzPub}${tieni}<div class="btns"><button class="btn sm ghost" data-act="gx-visibile" data-g="${g}" data-v="0">Nascondi di nuovo</button><button class="btn sm ghost" data-act="gx-stato" data-g="${g}" data-v="sviluppo">Solo io</button></div></div>`;
+  if (st === "sviluppo") return `<div class="notice warn gx-provabox"><span><b>Solo tu:</b> per ora lo vedi solo tu${sviluppatori().length ? " (sviluppatore)" : ""}, nemmeno il consiglio. Quando è pronto, mettilo in prova per il consiglio o pubblicalo per tutti.</span>${prog}${azz}${tieni}<div class="btns"><button class="btn sm pri" data-act="gx-visibile" data-g="${g}" data-v="1">Pubblica per tutti</button><button class="btn sm" data-act="gx-stato" data-g="${g}" data-v="prova">In prova al consiglio</button>${progBtn}</div></div>`;
+  return `<div class="notice warn gx-provabox"><span><b>In prova:</b> per ora lo vede solo il consiglio. Provatelo con calma: quando vi convince, pubblicatelo per tutti.</span>${prog}${azz}${tieni}<div class="btns"><button class="btn sm pri" data-act="gx-visibile" data-g="${g}" data-v="1">Pubblica per tutti</button><button class="btn sm ghost" data-act="gx-stato" data-g="${g}" data-v="sviluppo">Solo io</button>${progBtn}</div></div>`;
 }
 /* scrive config/giochi: stato del gioco (e visibili, come prima, per chi ha l'app vecchia); toglie un'uscita programmata */
 async function salvaStatoGioco(g, st, extra = {}) {
@@ -659,6 +693,18 @@ ACT["gx-azzera"] = (el) => {
       const c = cfg("giochi");
       if (!(await salvaStatoGioco(g, statoGioco(g), { azzerato: { ...(c.azzerato || {}), [g]: Date.now() }, ...(c.dal && c.dal[g] ? { dal: c.dal } : {}), ...(c.regalo && c.regalo[g] ? { regalo: c.regalo } : {}), ...(c.avvisa && g in c.avvisa ? { avvisa: c.avvisa } : {}) }))) return;
       pulisciAzzerati(); toast(`Punteggi di ${n} azzerati.`); render(true);
+    } });
+};
+/* 12/12: azzera tutto quello di prima e tiene la giornata in corso del Lario (vedi tieniCfg, in cima) */
+ACT["gx-azzera-oggi"] = (el) => {
+  const g = el.dataset.g; if (g !== "lario" || !isSvil()) return;
+  const G = giornoWordy(), nV = conVecchi(), nO = conOggi();
+  confirmSheet({ title: "Tenere solo l'immersione di oggi?", danger: true, ok: "Azzera il resto",
+    text: `Tolgo dalle classifiche di ${GL[g].n} tutto quello fatto prima dell'immersione di ${fDataL(G)} (${nV === 1 ? "1 Bagai" : nV + " Bagai"}): settimana, sempre, record, Scoperte e parole già usate ripartono da oggi. ${nO ? `Le immersioni di oggi restano come sono (${nO === 1 ? "1 Bagai" : nO + " Bagai"}) e diventano il primo punteggio di tutti.` : "Oggi non l'ha ancora finita nessuno."} Chi la sta facendo adesso va avanti da dove è. Non si può annullare.`,
+    onOk: async () => {
+      const c = cfg("giochi");
+      if (!(await salvaStatoGioco(g, statoGioco(g), { tieni: { ...(c.tieni || {}), [g]: { at: Date.now(), g: G } }, ...(c.dal && c.dal[g] ? { dal: c.dal } : {}), ...(c.regalo && c.regalo[g] ? { regalo: c.regalo } : {}), ...(c.avvisa && g in c.avvisa ? { avvisa: c.avvisa } : {}) }))) return;
+      pulisciAzzerati(); toast(`${GL[g].n}: restano solo le immersioni di oggi.`); render(true);
     } });
 };
 ACT["gx-pubblica"] = (el) => { if (S.sheet && S.sheet.salva) S.sheet.salva(el.dataset.avvisa === "1"); };
@@ -11715,6 +11761,44 @@ function laFine() {
   if (laScoperte()) dati.scoperte = (x.scoperte || 0) + laScoperte();
   salva("lario", dati);
 }
+/* ---------- tenere solo la giornata di oggi (12/12, lo sceglie lo sviluppatore: vedi tieniCfg in giochi.js) ----------
+   laVecchio: i dati di un Bagai hanno ancora qualcosa di prima della giornata t.g? Sì se salvati prima del segno (t.at), oppure se
+   ci sono tracce dei giorni prima: l'ultima giornata finita o il record di prima, più immersioni di quante giornate ci sono state da
+   t.g, una parola usata prima. (Le tracce servono per chi gioca dopo il segno con l'app vecchia: ricopia i totali di prima.)
+   Con t.at = 0 dice solo se ci sono tracce (per il riquadro dello sviluppatore). */
+function laVecchio(x, t) {
+  if (!x || typeof x !== "object") return false;
+  if ((Number(x.at) || 0) < t.at) return true;
+  const G = t.g, N = giorniTra(LA_DATI.inizio, G), gio = /^\d{4}-\d{2}-\d{2}$/.test(x.giorno || "") ? x.giorno : "";
+  if ((gio && gio < G) || (x.bestG && String(x.bestG) < G)) return true;
+  if ((Number(x.partite) || 0) > (gio && gio >= G ? 1 + giorniTra(G, gio) : 0)) return true;
+  return Object.values(x.usate || {}).some((a) => Array.isArray(a) && a.some((d) => typeof d === "number" && d < N));
+}
+/* laTieni: gli stessi dati con la sola giornata G (o una dopo, se è l'ultima finita): oggi com'era, e settimana, sempre, record,
+   fondo, Abisso e Scoperte rifatti da quella sola; delle parole usate restano i giorni da G in poi; la partita in corso e le parole
+   mandate da controllare (le legge lo script ogni ora) restano come sono. */
+function laTieni(x, G) {
+  const N = giorniTra(LA_DATI.inizio, G), o = {};
+  const gio = /^\d{4}-\d{2}-\d{2}$/.test(x.giorno || "") && x.giorno >= G && x.fine ? x.giorno : "";
+  if (gio) {
+    const m = Number(x.m) || 0, pr = x.prova && x.prova.g === gio ? x.prova : null, scop = pr ? (pr.r || []).filter((y) => y && y.s).length : 0;
+    Object.assign(o, { giorno: gio, fine: true, m, r: x.r || [], sett: settimana(gio), mSett: m, nSett: 1, tot: m, partite: 1, ultima: m });
+    if (m > 0) { o.best = m; o.bestG = gio; }
+    if (m >= LA_FONDO) o.fondi = 1;
+    if (m > LA_FONDO) o.abissi = 1;
+    if (scop) o.scoperte = scop;
+  }
+  if (x.prova && /^\d{4}-\d{2}-\d{2}$/.test(x.prova.g || "") && x.prova.g >= G) o.prova = x.prova;
+  const usate = {};
+  for (const [k, a] of Object.entries(x.usate || {})) {
+    const d = (Array.isArray(a) ? a.slice(1) : []).filter((n) => typeof n === "number" && n >= N);
+    if (d.length) usate[k] = [typeof a[0] === "number" && a[0] >= N ? a[0] : Math.min(...d), ...d];
+  }
+  if (Object.keys(usate).length) o.usate = usate;
+  if (x.segnalate) o.segnalate = x.segnalate;
+  o.at = Number(x.at) || 0;
+  return o;
+}
 
 /* ---------- disegno (10/12 notte, rifatto: «bisogna migliorare assolutamente la grafica», con le foto di riferimento in stile pixel)
    Tutto disegnato da noi e sul Lario: il battello in superficie con le montagne dietro, l'acqua che si fa scura scendendo, i banchi
@@ -11959,7 +12043,7 @@ function laDisegna() {
 }
 function laFineSchermo(ui) {
   const g = LA.g, doms = laDomandeDi(g), m = laMetri(), x = vivo(mioDoc().lario, "lario") || {};
-  const altri = LA.prova ? [] : giocatori().filter((d) => d.id !== mio() && vivo(d.lario, "lario") && d.lario.giorno === g && d.lario.fine);
+  const altri = LA.prova ? [] : giocatori().filter((d) => { const y = d.id !== mio() && vivo(d.lario, "lario"); return y && y.giorno === g && y.fine; });
   const righe_ = doms.map((d, i) => {
     const y = LA.r[i], l = y ? y.l : 0; /* 11/12: le risposte rare non si svelano («non devi spoilerarlo alla fine») */
     const loro = altri.map((a) => { const z = laR((a.lario.r || [])[i]), c = z && (z.c || z.t); return c ? `${esc(primoNome(a.id))}: ${esc(laMaiusc(c))}` : ""; }).filter(Boolean);
