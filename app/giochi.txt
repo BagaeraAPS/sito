@@ -12665,18 +12665,18 @@ const chiaveLa = (p = LA.prova) => "bagaera-lario-" + (p ? "prova" + p + "-" : "
 function laCarica() {
   const p = LA.prova = LA_MODO, g = p ? "prova-" + p : giornoWordy(), x = p ? {} : vivo(mioDoc().lario, "lario") || {};
   const T = p ? 0 : azzerato("lario"); /* 11/12: una partita salvata prima che lo sviluppatore azzerasse i punteggi non conta: si rigioca */
-  let st = { g, r: [], i: 0, t0: 0, no: {} };
-  if (x.prova && x.prova.g === g && (Number(x.prova.ts) || 0) >= T) st = { ...st, ...x.prova };
-  try { const l = JSON.parse(ls.get(chiaveLa()) || "null"); if (l && l.g === g && (Number(l.ts) || 0) >= T && (l.i > st.i || (l.i === st.i && (l.t0 || 0) > (st.t0 || 0)))) st = { ...st, ...l }; } catch (e) {}
+  let st = { g, r: [], i: 0, t0: 0 }, da = null; /* da = da dove arriva la partita (le parole non prese si prendono da lì: laNoLeggi) */
+  if (x.prova && x.prova.g === g && (Number(x.prova.ts) || 0) >= T) { st = { ...st, ...x.prova }; da = x.prova; }
+  try { const l = JSON.parse(ls.get(chiaveLa()) || "null"); if (l && l.g === g && (Number(l.ts) || 0) >= T && (l.i > st.i || (l.i === st.i && (l.t0 || 0) > (st.t0 || 0)))) { st = { ...st, ...l }; da = l; } } catch (e) {}
   if (LA.g !== g) LA.cur = "";
   if (LA.g !== g) LA.togli = new Set();
-  Object.assign(LA, { g, r: (st.r || []).slice(0, LA_N).map(laR), no: st.no && typeof st.no === "object" && !Array.isArray(st.no) ? st.no : {}, i: Math.min(LA_N, st.i || 0), t0: st.t0 || 0, msg: "", esito: null,
+  Object.assign(LA, { g, r: (st.r || []).slice(0, LA_N).map(laR), no: laNoLeggi(da, g), i: Math.min(LA_N, st.i || 0), t0: st.t0 || 0, msg: "", esito: null,
     run: p ? String(st.run || Date.now().toString(36)).replace(/[^a-z0-9]/gi, "") : "" });
   LA.fine = LA.i >= LA_N || (x.giorno === g && !!x.fine);
   if (!p && LA.i >= LA_N && !(x.giorno === g && x.fine)) laFine(); /* finita su questo telefono ma non arrivata in classifica (es. senza rete): la rimando */
 }
 function laSalva(remoto) {
-  const p = { g: LA.g, r: LA.r.map((y) => y || null), i: LA.i, t0: LA.t0, no: LA.no, ts: Date.now(), ...(LA.prova ? { run: LA.run } : {}) };
+  const p = { g: LA.g, r: LA.r.map((y) => y || null), i: LA.i, t0: LA.t0, no: laNoSalva(), noG: LA.g, ts: Date.now(), ...(LA.prova ? { run: LA.run } : {}) };
   ls.set(chiaveLa(), JSON.stringify(p));
   if (remoto && !LA.prova) salva("lario", { prova: p });
 }
@@ -12685,6 +12685,18 @@ const laMetri = (r = LA.r) => r.reduce((s, x) => s + ((x && x.m) || 0), 0);
 /* una risposta: { t: scritta, l: livello, m: metri, c: nome giusto } (nella versione alpha era una lista: si legge ancora) */
 const laR = (y) => (!y ? null : Array.isArray(y) ? { t: y[0], l: y[1] || 0, m: y[2] || 0, c: y[3] || "" } : y);
 /* le risposte che il gioco non ha preso, per domanda (si possono mandare da controllare alla fine) */
+/* 14/12, bug: «Non le ho prese» mostrava sotto le domande di oggi parole dei giorni prima (sotto «Un pesce d'acqua dolce»: pasta
+   pasticciata e filetto alla Wellington del 12/12, sotto «Un lavoro nello spettacolo»: Po e Reno dell'11/12). L'update dell'app scrive
+   campo per campo (campiUpdate in index.html): lario.prova.no.<numero della domanda> restava sul server se il giorno dopo quella
+   domanda non aveva parole scartate, e riaprendo il gioco tornava sotto la domanda di oggi con lo stesso numero.
+   Ora si scrivono sempre tutte e sette le domande (null = niente, così la parola vecchia si cancella) e la lista porta il suo giorno
+   (noG): se non è quello della partita (o manca, come nei salvataggi di prima) non si usa. */
+const laNoSalva = () => { const o = {}; for (let i = 0; i < LA_N; i++) o[i] = LA.no[i] && LA.no[i].length ? LA.no[i].slice() : null; return o; };
+function laNoLeggi(s, g) {
+  const o = {}; if (!s || s.noG !== g || !s.no || typeof s.no !== "object") return o;
+  for (let i = 0; i < LA_N; i++) { const a = s.no[i]; if (Array.isArray(a) && a.length) o[i] = a.filter((w) => typeof w === "string").slice(0, 6); }
+  return o;
+}
 function laNoAggiungi(i, t) {
   t = String(t || "").trim().slice(0, 40); const k = laNorm(t); if (k.length < 2) return;
   const a = (LA.no[i] = (LA.no[i] || []).slice()); if (a.length >= 6 || a.some((x) => laNorm(x) === k)) return; a.push(t);
@@ -12777,7 +12789,7 @@ function laFine() {
   if (LA.prova) { laSegnaProva(); return; } /* le giornate di prova non vanno in classifica */
   const x = vivo(mioDoc().lario, "lario") || {}, g = LA.g, sett = settimana(g), m = laMetri();
   if (x.giorno === g && x.fine) return;
-  const dati = { giorno: g, fine: true, m, r: LA.r.map((y) => ({ c: y ? y.c || "" : "", l: y ? y.l || 0 : 0 })), prova: { g, r: LA.r.map((y) => y || null), i: LA_N, t0: 0, no: LA.no },
+  const dati = { giorno: g, fine: true, m, r: LA.r.map((y) => ({ c: y ? y.c || "" : "", l: y ? y.l || 0 : 0 })), prova: { g, r: LA.r.map((y) => y || null), i: LA_N, t0: 0, no: laNoSalva(), noG: g },
     sett, mSett: (x.sett === sett ? x.mSett || 0 : 0) + m, nSett: (x.sett === sett ? x.nSett || 0 : 0) + 1, tot: (x.tot || 0) + m, partite: (x.partite || 0) + 1, ultima: m, at: Date.now() };
   if (m > (x.best || 0)) { dati.best = m; dati.bestG = g; }
   if (m >= LA_FONDO) dati.fondi = (x.fondi || 0) + 1;
