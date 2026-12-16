@@ -275,6 +275,9 @@ textarea.in { min-height: 84px; resize: vertical; line-height: 1.4; }
 .x svg { width: 20px; height: 20px; }
 .x:hover { background: var(--ink); color: var(--bg); }
 @media (min-width: 700px) { .scrim { align-items: center; padding: 20px; } .sheet { border: 2px solid var(--rule); border-top: 6px solid var(--verde); box-shadow: 10px 10px 0 var(--verde); max-height: 92%; } }
+/* 16/12: con la tastiera aperta il pannello sta nella parte di schermo che resta visibile (tastieraPannello in core.js) */
+.scrim { padding-top: var(--kbt, 0px); padding-bottom: var(--kb, 0px); }
+@media (min-width: 700px) { .scrim { padding: calc(20px + var(--kbt, 0px)) 20px calc(20px + var(--kb, 0px)); } }
 
 .toast { position: fixed; left: 50%; transform: translateX(-50%); top: calc(var(--top-h) + 14px + env(safe-area-inset-top, 0px)); z-index: 80; background: var(--ink); color: var(--bg);
   border: 2px solid var(--verde); padding: 12px 16px; font-weight: 650; max-width: calc(100% - 32px); display: flex; gap: 14px; align-items: center; box-shadow: var(--shadow); }
@@ -507,6 +510,13 @@ table.tbl { border-collapse: collapse; width: 100%; font-size: .9rem; }
 .tile.flash { animation: flash .35s ease-out; }
 @keyframes flash { 0% { box-shadow: 0 0 0 0 var(--verde); } 100% { box-shadow: 0 0 0 12px transparent; } }
 .tile.out { opacity: .55; }
+/* 16/12: «Finiti in magazzino» in fondo alla cassa; «ne restano 3» in evidenza sulla mattonella */
+.csf { margin-top: 18px; padding-top: 14px; border-top: 2px dashed var(--line, var(--rule)); display: flex; flex-direction: column; gap: 8px; }
+.csf-h { display: flex; align-items: center; gap: 8px; }
+.csf-h h3 { margin: 0; font-size: 1.02rem; }
+.csf > p { margin: 0; }
+.tile .csf-poco { display: inline-block; color: var(--warn); background: var(--warn-bg); font-weight: 700; padding: 1px 6px; border-radius: 6px; }
+.tile .csf-perche { font-weight: 650; color: var(--ink); overflow-wrap: anywhere; }
 .regbar { position: sticky; bottom: calc(var(--tab-h) + env(safe-area-inset-bottom, 0px) + 10px); z-index: 10; display: flex; gap: 8px; align-items: center; background: var(--bg); border: 2px solid var(--rule); padding: 8px; box-shadow: var(--shadow); }
 .regbar .grow { font-size: .84rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
@@ -2008,7 +2018,38 @@ function closeSheet() {
   /* prima tolgo il cursore dal campo (su Android la tastiera si chiude bene), poi il pannello */
   const a = document.activeElement; if (a && root.contains(a) && a.blur) try { a.blur(); } catch (e) {}
   root.innerHTML = ""; document.body.style.overflow = ""; if (o && o.onClose) o.onClose();
+  tastieraPannello();
 }
+/* ================= la tastiera non copre il pannello (16/12) =================
+   «controlla i layout, quando scrivi l'importo altro con il tastierino non deve coprire il box in cui metti il valore»: su Android
+   (Chrome) e su iPad/iPhone la tastiera si apre sopra la pagina senza accorciarla, e il pannello, attaccato in fondo (o in mezzo
+   sul tablet), ci finisce sotto. visualViewport dice quale parte della pagina resta visibile: il velo del pannello prende solo
+   quella (--kbt in alto, --kb in fondo: padding di .scrim) e il campo con il cursore resta in vista dentro il pannello.
+   Solo con un campo di testo attivo dentro un pannello (le barre del browser che compaiono e spariscono non sono la tastiera) e
+   non con lo zoom fatto con le dita. */
+const CAMPO_TASTIERA = 'input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=button]):not([type=submit]):not([type=color]), textarea, select, [contenteditable="true"]';
+let kbOra = "0/0";
+function tastieraPannello() {
+  const vv = window.visualViewport, sc = document.querySelector("#sheetRoot .scrim"), a = document.activeElement;
+  let su = 0, giu = 0;
+  if (vv && sc && a && sc.contains(a) && a.matches && a.matches(CAMPO_TASTIERA) && !(vv.scale > 1.05)) {
+    const r = sc.getBoundingClientRect(), top = Math.max(0, vv.offsetTop || 0), bot = r.bottom - (top + vv.height);
+    if (bot > 80) { giu = Math.round(bot); su = Math.round(top); }
+  }
+  const k = su + "/" + giu; if (k === kbOra) return; kbOra = k;
+  const st = document.documentElement.style; st.setProperty("--kb", giu + "px"); st.setProperty("--kbt", su + "px");
+  if (giu) requestAnimationFrame(() => campoInVista(a));
+}
+/* il campo attivo dentro il pannello: sotto il titolo e sopra i pulsanti in fondo */
+function campoInVista(a) {
+  const sh = a && a.closest && a.closest(".sheet"); if (!sh) return;
+  const r = a.getBoundingClientRect(), s = sh.getBoundingClientRect(), h = sh.querySelector(".sh-h"), f = sh.querySelector(".sh-f");
+  const alto = s.top + (h ? h.offsetHeight : 0) + 8, basso = s.bottom - (f ? f.offsetHeight : 0) - 8;
+  if (r.bottom > basso) sh.scrollTop += Math.min(r.bottom - basso, r.top - alto); else if (r.top < alto) sh.scrollTop -= alto - r.top;
+}
+if (window.visualViewport) { visualViewport.addEventListener("resize", tastieraPannello); visualViewport.addEventListener("scroll", tastieraPannello); }
+document.addEventListener("focusin", () => { tastieraPannello(); setTimeout(tastieraPannello, 350); });
+document.addEventListener("focusout", () => setTimeout(tastieraPannello, 60));
 /* ================= paracadute dello scorrimento (29/11: «ogni tanto non scorre più», Android dall'icona) =================
    Un pannello aperto blocca lo scorrimento della pagina sotto (overflow sul body) e un gioco aperto anche (classe gx-dentro).
    Se per un qualsiasi motivo il blocco resta quando pannello o gioco non ci sono più, al primo tocco (e a ogni cambio pagina,
@@ -6183,7 +6224,12 @@ function totaliSerata(sid) {
 function euroDi(t, pid) { const e = (t.euro || {})[pid], c = (t.counts || {})[pid] || {}, pr = Number((P(pid) || {}).price) || 0; return e ? { k: e.k || 0, c: e.c || 0 } : { k: (c.k || 0) * pr, c: (c.c || 0) * pr }; }
 function pendingMap() {
   const out = {};
-  for (const s of serateAperte().filter((x) => !x.prova)) for (const [pid, c] of Object.entries(totaliSerata(s.id))) {
+  for (const s of serateAperte().filter((x) => !x.prova)) pendDiSerata(s.id, out);
+  return out;
+}
+/* 16/12: il venduto di una serata, in pezzi del magazzino (prima stava dentro pendingMap; serve anche alla cassa di prova) */
+function pendDiSerata(sid, out) {
+  for (const [pid, c] of Object.entries(totaliSerata(sid))) {
     const q = (c.k || 0) + (c.c || 0) + (c.i || 0); if (!q) continue; const p = P(pid); if (!p) continue;
     if (p.track === "none") { for (const u of p.uses || []) if (u.pid) out[u.pid] = (out[u.pid] || 0) + q * (Number(u.n) || 1); } else out[pid] = (out[pid] || 0) + q;
   }
@@ -6603,7 +6649,7 @@ let tallyTimer = null, tallyInflight = false, tallyDirty = false;
 const BK = (sid) => "bagaera-cassa-" + sid;
 function mioConteggio(sid) { const t = (S.tallies[sid] || {})[tallyKey()]; return t ? clone(t) : { counts: {}, log: [] }; }
 /* il mio conteggio, sempre anche nella memoria del tablet: se cade la rete o si chiude l'app non si perde niente */
-function salvaCopia(sid) { const t = (S.tallies[sid] || {})[tallyKey()]; if (t) ls.set(BK(sid), JSON.stringify({ counts: t.counts, euro: t.euro || null, fasce: t.fasce || null, nome: t.nome || null, log: t.log, conti: t.conti || 0, at: t.at || Date.now() })); }
+function salvaCopia(sid) { const t = (S.tallies[sid] || {})[tallyKey()]; if (t) ls.set(BK(sid), JSON.stringify({ counts: t.counts, euro: t.euro || null, fasce: t.fasce || null, nome: t.nome || null, log: t.log, conti: t.conti || 0, at: t.at || Date.now(), conto: t.conto || null, contoAt: t.contoAt || null })); }
 function leggiCopia(sid) { try { return JSON.parse(ls.get(BK(sid)) || "null"); } catch (e) { return null; } }
 /* arrivano i conteggi dall'archivio: il mio resta quello più recente tra archivio, memoria e copia sul tablet */
 function unisciMio(sid, t) {
@@ -6619,7 +6665,8 @@ async function flushTally() {
   const sid = tallyDirty; if (tallyInflight || !sid) return;
   tallyInflight = true; tallyDirty = false;
   const body = (S.tallies[sid] || {})[tallyKey()] || { counts: {}, log: [] };
-  const dati = { counts: body.counts, euro: body.euro || null, fasce: body.fasce || null, nome: body.nome || nomeCassa() || null, log: body.log.slice(-60), conti: body.conti || 0, by: ME(), at: body.at || Date.now() };
+  const dati = { counts: body.counts, euro: body.euro || null, fasce: body.fasce || null, nome: body.nome || nomeCassa() || null, log: body.log.slice(-60), conti: body.conti || 0, by: ME(), at: body.at || Date.now(),
+    conto: body.conto || null, contoAt: body.contoAt || null };   /* 16/12: il conto non ancora pagato, lo vedono le altre casse */
   try {
     /* l'archivio la tiene in locale subito e la manda appena c'è rete: non aspetto la conferma più di qualche secondo */
     const p = dbCall(`serate/${sid}/tallies/${tallyKey()}`, "set", dati);
@@ -6662,6 +6709,79 @@ const salvaConto = () => ls.set("bagaera-conto", JSON.stringify(CONTO));
 function righeConto(sid) { const f = fasciaOra(); return Object.entries(contoDi(sid)).filter(([pid, n]) => n > 0 && P(pid)).map(([pid, n]) => ({ pid, n, p: P(pid), imp: Math.round(n * prezzoDi(P(pid), f) * 100) / 100 })); }
 const totConto = (sid) => righeConto(sid).reduce((x, r) => x + r.imp, 0);
 const pezziConto = (sid) => righeConto(sid).reduce((x, r) => x + r.n, 0);
+
+/* ---------- 16/12: il magazzino visto dalla cassa, aggiornato al secondo ----------
+   «quando un prodotto non ha più quantità in magazzino viene spostato in fondo in una sezione prodotti finiti»
+   «con due cassieri, se tolgo un prodotto viene scalato immediatamente anche dall'altra cassa? non vorrei vendere la stessa cosa
+   quando magari non ne ho più. deve essere super aggiornato il magazzino»
+   Quanto resta = magazzino − venduto nella serata da tutte le casse (pendingMap: il conteggio di ogni tablet arriva agli altri in
+   un secondo) − i conti non ancora pagati: il mio (CONTO) e quelli delle altre casse (`conto` + `contoAt` nel loro conteggio,
+   scritti a ogni tocco; valgono 20 minuti, così un tablet spento a metà conto non tiene fermo niente).
+   Un drink «solo listino» è finito quando uno dei prodotti che scala non basta più per un drink (pezzi a lotti o a conteggio) o non
+   c'è più (bottiglie e fusti: né chiusi né aperti). Un prodotto finito va in fondo, in «Finiti in magazzino», e si può ancora
+   toccare (se il magazzino sbaglia si vende lo stesso, con l'avviso). Alla chiusura il magazzino si scala come prima: i conti
+   aperti lì non contano. Nella cassa di prova conta anche il venduto della prova (solo sullo schermo della cassa). */
+const CONTO_VALE = 20 * 60e3;
+function pendCassa(s) { const out = pendingMap(); return s && s.prova ? pendDiSerata(s.id, out) : out; }
+/* i pezzi del magazzino che servono a un conto {pid: n} (un drink «solo listino» vale i prodotti che scala) */
+function usoContoCassa(r) {
+  const out = {};
+  for (const [pid, n] of Object.entries(r || {})) {
+    const p = P(pid); if (!p || !(n > 0)) continue;
+    if (p.track === "none") { for (const u of p.uses || []) if (u.pid) out[u.pid] = (out[u.pid] || 0) + n * (Number(u.n) || 1); } else out[pid] = (out[pid] || 0) + n;
+  }
+  return out;
+}
+/* i conti non ancora pagati delle altre casse della serata */
+function contiAltreCasse(sid) {
+  const out = {}, ora = Date.now();
+  for (const [k, t] of Object.entries(S.tallies[sid] || {})) {
+    if (k === tallyKey() || !t || !t.conto || ora - (Number(t.contoAt) || 0) > CONTO_VALE) continue;
+    for (const [pid, n] of Object.entries(usoContoCassa(t.conto))) out[pid] = (out[pid] || 0) + n;
+  }
+  return out;
+}
+/* quanto resta di un prodotto del magazzino tolti il venduto e i conti dati (null = non si conta a pezzi) */
+function restaCassa(p, pend, ...conti) {
+  const via = conti.reduce((x, c) => x + ((c || {})[p.id] || 0), 0);
+  if (p.track === "lots") return lotsTotal(p) - (pend[p.id] || 0) - via;
+  if (p.track === "count") return (Number(p.qty) || 0) - (pend[p.id] || 0) - via;
+  return null;
+}
+/* quanti se ne possono ancora vendere: n (null = non si sa) e, per i drink, il prodotto che manca */
+function quantiCassa(p, pend, ...conti) {
+  if (p.track !== "none") return { n: restaCassa(p, pend, ...conti), manca: null };
+  let n = null, manca = null;
+  for (const u of p.uses || []) {
+    const b = P(u.pid); if (!b || b.active === false || b.track === "none") continue;
+    let k = null;
+    if (b.track === "bottles") k = (Number(b.closed) || 0) + (Number(b.open) || 0) > 0 ? null : 0;
+    else { const r = restaCassa(b, pend, ...conti); if (r !== null) k = Math.floor(r / (Number(u.n) || 1) + 1e-9); }
+    if (k === null) continue;
+    if (n === null || k < n) n = k;
+    if (k <= 0 && !manca) manca = b.name;
+  }
+  return { n, manca };
+}
+/* lo stato di una mattonella: finito (va in fondo; il mio conto non conta, così la mattonella non scappa mentre faccio il conto),
+   n = quanti ne restano contando anche il mio conto, altri = finito solo per i conti delle altre casse */
+function statoCassa(p, pend, mio, altri) {
+  const a = quantiCassa(p, pend, altri), b = quantiCassa(p, pend, mio, altri), finito = a.n !== null && a.n <= 0;
+  return { finito, n: b.n, manca: a.manca || b.manca, altri: finito && quantiCassa(p, pend).n > 0 };
+}
+/* il mio conto non pagato va nel mio conteggio: così le altre casse lo tolgono da quello che resta */
+function segnaContoCassa(s) {
+  const m = mioDoc(s), r = contoDi(s.id), pieno = Object.keys(r).length > 0;
+  if (!pieno && !m.conto) return;
+  m.conto = pieno ? { ...r } : null; m.contoAt = Date.now(); m.at = Date.now(); scheduleTally(s.id);
+}
+/* l'avviso quando si tocca un prodotto che risulta finito (prima del tocco) */
+function avvisoFinito(s, p, mio) {
+  const pend = pendCassa(s), altri = contiAltreCasse(s.id), q = quantiCassa(p, pend, mio, altri);
+  if (q.n === null || q.n > 0) return;
+  if (quantiCassa(p, pend, mio).n > 0) return toast(`${p.name}: gli ultimi sono nel conto di un'altra cassa. Lo segno lo stesso: guardate se ce n'è davvero.`);
+  toast(p.track === "none" && q.manca ? `${p.name}: in magazzino è finito «${q.manca}». Lo segno lo stesso, poi controllate le scorte.` : `${p.name}: in magazzino risulta finito. Lo segno lo stesso, poi controllate le scorte.`);
+}
 /* schermo sempre acceso finché la cassa è aperta davanti */
 let wakeLk = null;
 async function schermoAcceso(on) {
@@ -6726,8 +6846,20 @@ route("cassa", () => {
   const t = totaliCassa(s.id);
   const mine = mioConteggio(s.id);
   const conto = contoDi(s.id);
-  const pend = pendingMap();
+  const pend = pendCassa(s), mioUso = mode === "v" ? usoContoCassa(conto) : {}, altri = contiAltreCasse(s.id);
   const tiles = prodotti(sellsInCassa).sort((a, b) => (a.cat === "drink" ? 0 : 1) - (b.cat === "drink" ? 0 : 1) || (a.order ?? 999) - (b.order ?? 999));
+  const stati = {}; for (const p of tiles) stati[p.id] = statoCassa(p, pend, mioUso, altri);
+  /* 16/12: la mattonella di un prodotto; quelli finiti in magazzino vanno in fondo, in «Finiti in magazzino» */
+  const tile = (p) => {
+    const d = stati[p.id], mc = mode === "v" ? conto[p.id] || 0 : ((mine.counts[p.id] || {}).i || 0), tc = t.tot[p.id] || { k: 0, c: 0, i: 0 };
+    const venduti = tc.k + tc.c + tc.i ? `${tc.k + tc.c} ${tc.k + tc.c === 1 ? "venduto" : "venduti"}${tc.i ? ` · ${tc.i} int.` : ""}` : "";
+    const sotto = d.finito ? `<span class="csf-perche">${esc(d.altri ? "gli ultimi sono in un altro conto" : d.manca ? "finito: " + d.manca : "finito in magazzino")}</span>`
+      : d.n !== null && d.n <= 0 ? `<span class="csf-poco">non ne restano altri</span>`
+      : d.n !== null && d.n <= 5 ? `<span class="csf-poco">${d.n === 1 ? "ne resta 1" : `ne restano ${int(d.n)}`}</span>`
+      : venduti || (p.track === "lots" && d.n !== null ? `${int(d.n)} in magazzino` : "&nbsp;");
+    return `<button class="tile ${d.finito || (d.n !== null && d.n <= 0) ? "out" : ""}" data-act="tap" data-id="${p.id}" aria-label="${esc(p.name)}: aggiungi uno${d.finito ? " (finito in magazzino)" : ""}"><span class="tn">${esc(p.name)}</span><span class="tp"><b>${esc(euroT(mode === "v" ? prezzoDi(p, fasciaOra()) : p.price))}</b>${sotto}</span>${mc ? `<span class="cnt">${mc}</span><span class="minus" data-act="untap" data-id="${p.id}" role="button" aria-label="Togli uno">−</span>` : ""}</button>`;
+  };
+  const finiti = tiles.filter((p) => stati[p.id].finito);
   const html = `<div class="wrap cassa">
     <div class="ctop">
     <div class="pagehead"><div class="stack"><span class="eyebrow"><span class="dot" style="display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--verde);margin-right:6px"></span>${s.prova ? "Cassa di prova" : s.kind === "riunione" ? "Consumi riunione" : "Cassa aperta"} · da ${esc(fTs(s.openedAt).split(" · ")[1])}</span><h1>${esc(s.name)}</h1></div>
@@ -6737,8 +6869,8 @@ route("cassa", () => {
     </div>
     ${s.prova ? `<div class="provabar">${ic("sparkle")}<span><b>Cassa di prova.</b> Vendi pure: niente esce dal magazzino e alla chiusura non resta niente.</span></div>` : ""}
     <div class="cassa-lay">
-    <div class="ccol"><div class="tiles">${tiles.map((p) => { const mc = mode === "v" ? conto[p.id] || 0 : ((mine.counts[p.id] || {}).i || 0); const tc = t.tot[p.id] || { k: 0, c: 0, i: 0 }; const left = p.track === "lots" ? lotsTotal(p) - (pend[p.id] || 0) - (mode === "v" ? conto[p.id] || 0 : 0) : null;
-      return `<button class="tile ${left !== null && left <= 0 ? "out" : ""}" data-act="tap" data-id="${p.id}" aria-label="${esc(p.name)}: aggiungi uno"><span class="tn">${esc(p.name)}</span><span class="tp"><b>${esc(euroT(mode === "v" ? prezzoDi(p, fasciaOra()) : p.price))}</b>${tc.k + tc.c + tc.i ? `${tc.k + tc.c} ${tc.k + tc.c === 1 ? "venduto" : "venduti"}${tc.i ? ` · ${tc.i} int.` : ""}` : left !== null ? `${int(left)} in magazzino` : "&nbsp;"}</span>${mc ? `<span class="cnt">${mc}</span><span class="minus" data-act="untap" data-id="${p.id}" role="button" aria-label="Togli uno">−</span>` : ""}</button>`; }).join("")}</div>
+    <div class="ccol"><div class="tiles">${tiles.filter((p) => !stati[p.id].finito).map(tile).join("")}</div>
+    ${finiti.length ? `<section class="csf" aria-labelledby="csfT"><div class="csf-h"><h3 id="csfT">Finiti in magazzino</h3><span class="pill">${finiti.length}</span></div><p class="small muted">Se ne trovi ancora, toccalo lo stesso: lo segno e poi sistemate il magazzino.</p><div class="tiles">${finiti.map(tile).join("")}</div></section>` : ""}
     ${(() => { const bt = prodotti((p) => p.track === "bottles" && ((p.closed || 0) + (p.open || 0) > 0)); return bt.length ? `<details class="panel bottiglie"><summary class="ph" style="cursor:pointer"><h3>Bottiglie e fusti</h3><span class="pill">${bt.reduce((x, p) => x + (p.open || 0), 0)} aperti</span></summary><div class="list">${bt.map((p) => `<div class="li"><span class="grow"><span class="t">${esc(p.name)}</span><br><span class="s">${int(p.closed)} ${isKeg(p) ? "chiusi" : "chiuse"} · ${int(p.open)} ${isKeg(p) ? "attaccati" : "aperte"}</span></span><button class="btn sm" data-act="bott-apri" data-id="${p.id}" ${p.closed > 0 ? "" : "disabled"}>${isKeg(p) ? "Attacca" : "Apri"}</button><button class="btn sm ghost" data-act="bott-finita" data-id="${p.id}" ${p.open > 0 ? "" : "disabled"}>${isKeg(p) ? "Finito" : "Finita"}</button></div>`).join("")}</div></details>` : ""; })()}
     </div>
     ${barraCassa(s, mode, t, mine)}
@@ -6751,11 +6883,15 @@ function mioDoc(s) { const all = S.tallies[s.id] || (S.tallies[s.id] = {}); retu
 function flashTile(pid) { const tl = $(`.tile[data-id="${pid}"]`); if (tl) { tl.classList.remove("flash"); void tl.offsetWidth; tl.classList.add("flash"); } }
 function tapProd(pid, delta) {
   const s = serateAperte()[0]; if (!s) return;
+  const p = P(pid);
   if (S.ui.mode !== "i") { /* vendita: va nel conto, si conta solo quando è pagato */
-    const r = contoDi(s.id); r[pid] = Math.max(0, (r[pid] || 0) + delta); if (!r[pid]) delete r[pid]; salvaConto(); S.ui.esito = null;
-    const p = P(pid); if (delta > 0 && p && p.track === "lots" && lotsTotal(p) - (pendingMap()[pid] || 0) - r[pid] < 0) toast(`${p.name}: in magazzino risulta finito. Lo segno lo stesso, poi controllate le scorte.`);
+    const r = contoDi(s.id);
+    if (delta > 0 && p) avvisoFinito(s, p, usoContoCassa(r));   /* 16/12: anche i drink e i conti delle altre casse */
+    r[pid] = Math.max(0, (r[pid] || 0) + delta); if (!r[pid]) delete r[pid]; salvaConto(); S.ui.esito = null;
+    segnaContoCassa(s);   /* 16/12: le altre casse lo tolgono subito da quello che resta */
     render(true); if (delta > 0) flashTile(pid); return;
   }
+  if (delta > 0 && p) avvisoFinito(s, p, {});
   const mine = mioDoc(s);
   const c = mine.counts[pid] || (mine.counts[pid] = { k: 0, c: 0, i: 0 });
   if (delta > 0) { c.i = (c.i || 0) + 1; mine.log.push([pid, "i", Date.now()]); if (mine.log.length > 60) mine.log.shift(); }
@@ -6765,8 +6901,8 @@ function tapProd(pid, delta) {
 }
 ACT.tap = (el, e) => { if (e.target.closest(".minus")) return tapProd(el.dataset.id, -1); tapProd(el.dataset.id, 1); };
 ACT.untap = (el) => tapProd(el.dataset.id, -1);
-ACT["conto-meno"] = (el) => { const s = serateAperte()[0]; if (!s) return; const r = contoDi(s.id); if (r[el.dataset.id] > 0) r[el.dataset.id]--; if (!r[el.dataset.id]) delete r[el.dataset.id]; salvaConto(); render(true); };
-ACT["conto-svuota"] = () => { const s = serateAperte()[0]; if (!s) return; CONTO = { sid: s.id, r: {} }; salvaConto(); render(true); };
+ACT["conto-meno"] = (el) => { const s = serateAperte()[0]; if (!s) return; const r = contoDi(s.id); if (r[el.dataset.id] > 0) r[el.dataset.id]--; if (!r[el.dataset.id]) delete r[el.dataset.id]; salvaConto(); segnaContoCassa(s); render(true); };
+ACT["conto-svuota"] = () => { const s = serateAperte()[0]; if (!s) return; CONTO = { sid: s.id, r: {} }; salvaConto(); segnaContoCassa(s); render(true); };
 /* incasso: i pezzi del conto diventano vendite in contanti o con carta, il conto si chiude e si passa al prossimo */
 function registraConto(m, ricevuti) {
   const s = serateAperte()[0]; if (!s) return;
@@ -6782,6 +6918,7 @@ function registraConto(m, ricevuti) {
   const fx = mine.fasce[f] || (mine.fasce[f] = { pz: 0, imp: 0, conti: 0 }); fx.pz += pezziConto(s.id); fx.imp = Math.round((fx.imp + tot) * 100) / 100; fx.conti++;
   while (mine.log.length > 60) mine.log.shift();
   mine.conti = (mine.conti || 0) + 1; mine.at = now; if (nomeCassa()) mine.nome = nomeCassa();
+  mine.conto = null; mine.contoAt = now;   /* 16/12: pagato, i pezzi passano dal conto al venduto nella stessa scrittura */
   CONTO = { sid: s.id, r: {} }; salvaConto();
   const ric = m === "k" && isFinite(ricevuti) ? Math.max(ricevuti, tot) : tot;
   S.ui.fascia = "n"; /* il prossimo cliente parte dal prezzo pieno */
@@ -9417,7 +9554,7 @@ function bloccoSponsorizzate() {
 /* ================= GIOCHI: la parte vera sta in un file a parte (giochi.txt) =================
    L'app resta leggera: il file dei giochi si scarica solo quando qualcuno apre la sezione, poi resta in memoria
    (e il telefono lo tiene anche senza rete). Qui c'è solo il caricatore e la pagina d'attesa. */
-const GIOCHI_V = "7ef256ee8a";
+const GIOCHI_V = "609b57c41f";
 const GIOCHI = { stato: null, err: "" }; /* null · carico · ok · errore */
 function caricaGiochi() {
   if (GIOCHI.stato) return; /* già scaricato, in arrivo o andato male (si riprova solo col pulsante) */
@@ -9907,6 +10044,14 @@ ACT["pres-vis"] = (el) => {
    - Non compare: nella cassa a tutto schermo, durante un gioco, sopra un altro pannello o sopra la sorpresa notturna (riprova dopo).
    - Tutte le voci restano nella pagina #novita (Mi son → Novità dell'app). */
 const NOVITA = [
+  {
+    id: "2026-12-16", data: "16 dicembre 2026", titolo: "La cassa sa cosa è finito",
+    punti: [
+      { ic: "box", t: "Finiti in fondo", d: "Nella cassa i prodotti finiti in magazzino vanno in fondo, in «Finiti in magazzino». Sui quasi finiti c'è scritto quanti ne restano; per i drink anche cosa manca («finito: Aperol»)." },
+      { ic: "people", t: "Due casse, un magazzino", d: "Con più casse aperte, quello che una vende o ha già nel conto si toglie subito anche dalle altre: l'ultima lattina non si vende due volte." },
+      { ic: "edit", t: "La tastiera non copre più", d: "Quando scrivi un importo (per esempio «Altro» in cassa) il pannello sta sopra la tastiera e vedi sempre cosa scrivi." },
+    ],
+  },
   {
     id: "2026-12-11-2", data: "11 dicembre 2026", titolo: "La spesa dalla nota del telefono",
     punti: [
