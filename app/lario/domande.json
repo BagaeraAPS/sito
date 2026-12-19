@@ -1,0 +1,33 @@
+{
+ "testi": {},
+ "giorni": {
+  "2026-12-19": {
+   "1": [
+    "Un mezzo di trasporto",
+    "cose",
+    [
+     "mezzo"
+    ]
+   ],
+   "5": [
+    "Un uccello che vive su laghi o fiumi",
+    "animali",
+    [
+     "uccello",
+     "lago"
+    ]
+   ],
+   "6": [
+    "Un dolce tipico di Natale",
+    "cibo",
+    [
+     "dolce",
+     "natale"
+    ]
+   ]
+  }
+ },
+ "tolte": {
+  "Una pianta o erba aromatica": "doppione di «Un'erba aromatica»: stessa etichetta erba, stesse risposte"
+ }
+}
