@@ -25,9 +25,50 @@
      "natale"
     ]
    ]
+  },
+  "2026-12-20": {
+   "1": [
+    "Un colore",
+    "cose",
+    [
+     "colore"
+    ]
+   ],
+   "2": [
+    "Un formaggio lombardo",
+    "cibo",
+    [
+     "formaggio",
+     "lombardo"
+    ]
+   ],
+   "4": [
+    "Un animale notturno",
+    "animali",
+    [
+     "notturno"
+    ]
+   ],
+   "5": [
+    "Uno strumento a corda",
+    "cose",
+    [
+     "strumento",
+     "corda"
+    ]
+   ],
+   "6": [
+    "Un piatto con il riso",
+    "cibo",
+    [
+     "piatto",
+     "riso"
+    ]
+   ]
   }
  },
  "tolte": {
-  "Una pianta o erba aromatica": "doppione di «Un'erba aromatica»: stessa etichetta erba, stesse risposte"
+  "Una pianta o erba aromatica": "doppione di «Un'erba aromatica»: stessa etichetta erba, stesse risposte",
+  "Una capitale": "ripetitiva: doppione di «Una capitale europea/asiatica/del continente americano», che escono spesso"
  }
 }
