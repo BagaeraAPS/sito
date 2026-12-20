@@ -1546,6 +1546,21 @@ body.kiosk #neve, body.nv-ferma #neve, body.gx-dentro #neve, body.kiosk .nv-top 
 @keyframes nv-trema { 20% { transform: rotate(-7deg); } 40% { transform: rotate(6deg); } 60% { transform: rotate(-4deg); } 80% { transform: rotate(2deg); } }
 .nv-lungo .nv-regalo.trema { animation-name: nv-trema-l; }
 @keyframes nv-trema-l { 20% { transform: rotate(-2.5deg); } 40% { transform: rotate(2deg); } 60% { transform: rotate(-1.4deg); } 80% { transform: rotate(.7deg); } }
+/* i pacchi (20/12): da aprire dopo Babbo Natale respirano; quello appena aperto salta, il coperchio vola e brilla */
+.nv-pacco.da-aprire .nv-regalo { animation: nv-respira 1.8s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+.nv-pacco.da-aprire .nv-regalo.trema { animation: nv-trema .5s ease; }
+@keyframes nv-respira { 50% { transform: scale(1.05) translateY(-1px); } }
+.nv-pacco.appena .nv-regalo { animation: nv-salto .7s cubic-bezier(.3, 1.6, .5, 1); transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes nv-salto { 0% { transform: scale(.9, 1.08); } 35% { transform: translateY(-6px) scale(1.06); } 100% { transform: none; } }
+.nv-pacco.appena .nv-coperchio { animation: nv-vola .8s ease-out; transform-box: fill-box; transform-origin: 0 100%; }
+@keyframes nv-vola { 0% { transform: none; } 45% { transform: translateY(-16px) rotate(-40deg); } 100% { transform: rotate(-18deg); } }
+.nv-scint { transform-box: fill-box; transform-origin: center; animation: nv-scint 1.4s ease-out both; animation-delay: calc(var(--k) * 90ms); pointer-events: none; }
+@keyframes nv-scint { 0% { transform: scale(0); opacity: 0; } 30% { transform: scale(1.3) rotate(30deg); opacity: 1; } 100% { transform: scale(.4) rotate(90deg); opacity: 0; } }
+.nv-pacchi-sc { display: grid; gap: 8px; }
+.nv-pr { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.nv-pr .opt { flex: 1 1 110px; min-width: 0; }
+.nv-pr .nv-forma { flex: 0 0 180px; width: 180px; min-width: 0; font-size: .9rem; }
+.nv-pr:not(:has(input:checked)) .nv-forma { display: none; }   /* la forma solo per i giochi messi sotto l'albero */
 .nv-suggerimento { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); z-index: 2; margin: 0; padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.92); color: #5a0f17;
   font-weight: 700; font-size: .85rem; white-space: nowrap; box-shadow: 0 4px 12px -4px rgba(0,0,0,.4); pointer-events: none; }
 .nv-azioni { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 14px 0 4px; }
@@ -9554,7 +9569,7 @@ function bloccoSponsorizzate() {
 /* ================= GIOCHI: la parte vera sta in un file a parte (giochi.txt) =================
    L'app resta leggera: il file dei giochi si scarica solo quando qualcuno apre la sezione, poi resta in memoria
    (e il telefono lo tiene anche senza rete). Qui c'è solo il caricatore e la pagina d'attesa. */
-const GIOCHI_V = "da11cc08a9";
+const GIOCHI_V = "3e75bc3230";
 const GIOCHI = { stato: null, err: "" }; /* null · carico · ok · errore */
 function caricaGiochi() {
   if (GIOCHI.stato) return; /* già scaricato, in arrivo o andato male (si riprova solo col pulsante) */
@@ -9595,7 +9610,7 @@ for (const ev of ["online", "offline"]) window.addEventListener(ev, () => { if (
    - sviluppo: lo vede solo lo sviluppatore; prova: anche il consiglio; tutti: tutti i soci.
    - dal: da quel momento è di tutti (uscita programmata; con `avvisa` la notifica «Nuovo gioco» la lascia l'app dello sviluppatore, v_natale.js).
    - regalo: è un regalo sotto l'albero di Natale ed esce quando passa Babbo Natale (config/natale.quando, v_natale.js). */
-const GIOCHI_PROVA = ["paletto", "faro", "palloncini", "cincin", "fuga", "zucche", "crossy", "lario", "pollastra"];
+const GIOCHI_PROVA = ["paletto", "faro", "palloncini", "cincin", "fuga", "zucche", "crossy", "lario", "pollastra", "pips"];   /* 20/12: Pips nasce in prova */
 /* lo sviluppatore deve avere un ruolo nel consiglio: config/giochi e config/natale li scrive solo il consiglio (regole di adesso, 8/12) */
 const sviluppatori = () => Object.keys(S.soci).filter((u) => S.soci[u] && S.soci[u].sviluppatore === true && S.soci[u].attivo !== false && isCouncil(u));
 const isSvil = (uid = ME()) => !!uid && (uid === ADMIN || (isCouncil(uid) && ((S.soci[uid] || {}).sviluppatore === true || !sviluppatori().length)));
@@ -9945,7 +9960,7 @@ function notificaEsito(uid, id, e, nota = "") {
    La leggono tutti i soci (regola «presenza»). Online = segnale da meno di 4 minuti e mezzo, non off e non nascosto.
    La collezione si ascolta solo nelle pagine che la mostrano (Giochi e Soci e tessere), per non consumare letture. */
 const PRES_OGNI = 3 * 60e3, PRES_VALE = 4.5 * 60e3;
-const NOMI_GIOCHI = { wordy: "Wordy", lario: "Giù nel Lario", cruciverba: "Cruciverba", impact: "Bagaera Impact", opere: "Bagaera Kong", trenino: "Trenino", paletto: "Paletto Bagaera", beertower: "Beer Tower", faro: "Fem Fest Fall", palloncini: "Palloncini", cincin: "Cin Cin", fuga: "Fuga da Guido", crossy: "Crossy Brianza", pollastra: "La Pollastra", zucche: "Gourd Ninja", memory: "Memory" };
+const NOMI_GIOCHI = { wordy: "Wordy", lario: "Giù nel Lario", pips: "Pips", cruciverba: "Cruciverba", impact: "Bagaera Impact", opere: "Bagaera Kong", trenino: "Trenino", paletto: "Paletto Bagaera", beertower: "Beer Tower", faro: "Fem Fest Fall", palloncini: "Palloncini", cincin: "Cin Cin", fuga: "Fuga da Guido", crossy: "Crossy Brianza", pollastra: "La Pollastra", zucche: "Gourd Ninja", memory: "Memory" };
 S.presenza = S.presenza || {};
 let presUnsub = null, presUltima = 0, presGioco = null, presFuoriDa = 0;
 const presId = () => (typeof mioId === "function" ? mioId() : ME());
@@ -11171,13 +11186,56 @@ function lucine() {
   }
   return h;
 }
-const NV_LUNGO = 4;
+/* ---------------- i pacchi sotto l'albero (20/12) ----------------
+   «in base a quanti regali aggiungo sotto l'albero devono comparire dei pacchi sotto all'albero (che poi si potranno aprire).
+   io sviluppatore devo poter inserire per ogni pacco se è un pacco grande/piccolo/lungo orizzontale, lungo verticale»
+   - Un pacco per ogni regalo (config/giochi.regalo), niente pacchi finti: senza regali sotto l'albero non c'è niente.
+   - La forma la sceglie lo sviluppatore nella sorpresa di Natale: config/giochi.pacchi = { g: "grande" | "piccolo" | "oriz" | "vert" }.
+     Senza scelta come prima del 20/12: grande, piccolo, grande, piccolo e il quinto lungo orizzontale (10/12).
+   - In una fila sola se ci stanno, se no due (i più alti dietro); se ancora non ci stanno, tutti un po' più piccoli.
+   - Quando passa Babbo Natale ognuno apre i suoi pacchi toccandoli (sul telefono: localStorage bagaera-regali-aperti-<anno>);
+     un pacco aperto ha sopra il nome del gioco e un tocco apre il gioco. Prima di Natale: «Niente sbirciatine!». */
+const NV_FORME = { grande: [54, 42, "Grande"], piccolo: [34, 26, "Piccolo"], oriz: [118, 19, "Lungo orizzontale"], vert: [26, 62, "Lungo verticale"] };
+const formaBase = (i) => ["grande", "piccolo", "grande", "piccolo", "oriz"][i % 5];
+const formaPacco = (g, i) => { const f = (cfg("giochi").pacchi || {})[g]; return NV_FORME[f] ? f : formaBase(i); };
+function posPacchi(regali) {
+  const el = regali.map((g, i) => { const f = formaPacco(g, i), [w, h] = NV_FORME[f]; return { g, i, f, w, h }; });
+  const GAP = 7, MAX = 334, larg = (r) => r.reduce((s, q) => s + q.w, 0) + GAP * Math.max(0, r.length - 1);
+  let file = [el];
+  if (larg(el) > MAX) {
+    const dietro = [], davanti = [];
+    [...el].sort((a, b) => b.h - a.h || a.i - b.i).forEach((q) => (larg(dietro) <= larg(davanti) ? dietro : davanti).push(q));
+    file = [dietro, davanti].map((r) => r.sort((a, b) => a.i - b.i));
+  }
+  const k = Math.min(1, MAX / Math.max(...file.map(larg), 1)), out = [];
+  file.forEach((r, n) => {
+    let x = 180 - (larg(r) * k) / 2; const y = file.length === 1 ? 456 : n ? 465 : 447;
+    for (const q of r) { out.push({ ...q, x: x + (q.w * k) / 2, y, w: q.w * k, h: q.h * k, fila: n }); x += (q.w + GAP) * k; }
+  });
+  return out;
+}
+const chiaveAperti = () => "bagaera-regali-aperti-" + annoNatale();
+const regaliAperti = () => { try { const v = JSON.parse(ls.get(chiaveAperti()) || "[]"); return new Set(Array.isArray(v) ? v : []); } catch (e) { return new Set(); } };
+/* i nomi sopra i pacchi aperti: se due si sovrappongono, uno sale */
+function nomiPacchi(pac) {
+  const messi = [];
+  return pac.map((q) => {
+    const t = (NOMI_GIOCHI[q.g] || q.g).slice(0, 16), w = Math.round(t.length * 5.7 + 14);
+    let y = q.y - q.h - 26, x = q.x - w / 2;
+    x = Math.max(4, Math.min(356 - w, x));
+    for (let n = 0; n < 5 && messi.some((m) => x < m.x + m.w + 2 && m.x < x + w + 2 && y < m.y + 17 && m.y < y + 17); n++) y -= 19;
+    messi.push({ x, y, w });
+    return `<g class="nv-nome-regalo" aria-hidden="true" pointer-events="none"><rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w}" height="16" rx="8" fill="#fff8e1" stroke="#d9a520"/><text x="${(x + w / 2).toFixed(1)}" y="${(y + 11.8).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#5a0f17">${esc(t)}</text></g>`;
+  }).join("");
+}
+/* le scintille attorno al pacco appena aperto */
+const scintille = (q) => [[-0.7, -1.25], [0.75, -1.15], [-0.95, -0.45], [1, -0.5], [0, -1.6]].map(([a, b], k) => `<path class="nv-scint" style="--k:${k}" d="${stellaSvg(q.x + a * Math.max(q.w, 30), q.y + b * Math.max(q.h, 26), 5)}" fill="#f6c93b"/>`).join("");
 function svgAlbero({ appendi = false, regali = [], aperti = false } = {}) {
   const { palline, presi } = pallineAlbero(), posti = postiAlbero();
-  /* il quinto regalo è un pacchetto lungo, sdraiato davanti agli altri (10/12: «ci sarà un quinto pacchetto, questo sarà più lungo») */
-  const lungo = regali.length > NV_LUNGO ? regali[NV_LUNGO] : null, dietro = regali.filter((g) => g !== lungo);
-  const pos = dietro.length ? dietro.map((g, k) => [180 + (k - (dietro.length - 1) / 2) * Math.min(62, 300 / dietro.length), g, regali.indexOf(g)]) : [[118, "", 0], [250, "", 2], [205, "", 4]];
-  const opzR = (g) => ({ aperto: aperti, act: aperti ? "nv-gioca" : "nv-sbircia", g, etichetta: !aperti, label: aperti ? `Regalo aperto: ${NOMI_GIOCHI[g] || g}` : "Regalo incartato" });
+  const pac = posPacchi(regali), miei = aperti ? regaliAperti() : new Set(), appena = S.ui.nvAppena;
+  const opzR = (q) => { const ap = aperti && miei.has(q.g), da = aperti && !ap;
+    return { aperto: ap, act: ap ? "nv-gioca" : da ? "nv-apri" : "nv-sbircia", g: q.g, etichetta: !ap, giro: q.f === "oriz" ? -7 : q.f === "vert" ? -26 : -18,
+      label: ap ? `Regalo aperto: ${NOMI_GIOCHI[q.g] || q.g}. Tocca per giocare` : da ? "Regalo da aprire: toccalo" : "Regalo incartato" }; };
   const grad = Object.entries(PALLINE).map(([k, c]) => `<radialGradient id="nvg-${k}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".25" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/></radialGradient>`).join("");
   return `<svg class="nv-albero" data-grande viewBox="0 0 360 470" role="img" aria-label="L'albero di Bagaera con ${palline.length} ${palline.length === 1 ? "pallina" : "palline"}">
     <defs>${grad}<linearGradient id="nvg-pino" x1="0" x2="1"><stop offset="0" stop-color="#2a8a44"/><stop offset=".55" stop-color="#1b6b35"/><stop offset="1" stop-color="#0f4a24"/></linearGradient>
@@ -11191,9 +11249,8 @@ function svgAlbero({ appendi = false, regali = [], aperti = false } = {}) {
     <circle cx="180" cy="44" r="30" fill="url(#nvg-alone)" class="nv-alone"/><path d="${stellaSvg(180, 44, 19)}" fill="#f6c93b" stroke="#b8860b" stroke-width="1.4"/><path d="${stellaSvg(180, 44, 9)}" fill="#fff3c4"/>
     ${appendi ? posti.map(([x, y], i) => (presi.has(i) ? "" : `<circle class="nv-libero" data-act="nv-posto" data-s="${i}" role="button" tabindex="0" aria-label="Posto libero" cx="${x}" cy="${y}" r="9.5"/>`)).join("") : ""}
     ${palline.map((p) => pallinaSvg(p)).join("")}
-    ${pos.map(([x, g, i]) => regaloSvg(x, 452 - (i % 2) * 3, i % 3 === 1 ? 46 : 38, i % 3 === 2 ? 30 : 36, i, g ? opzR(g) : {})).join("")}
-    ${lungo ? `<g class="nv-lungo">${regaloSvg(180, 462, 118, 19, NV_LUNGO, { ...opzR(lungo), giro: -7 })}${aperti ? `<g class="nv-nome-regalo" aria-hidden="true" pointer-events="none"><rect x="136" y="445.5" width="88" height="14" rx="7" fill="#fff8e1" stroke="#d9a520"/><text x="180" y="455.8" text-anchor="middle" font-size="9.5" font-weight="800" fill="#5a0f17">${esc((NOMI_GIOCHI[lungo] || lungo).slice(0, 16))}</text></g>` : ""}</g>` : ""}
-    ${aperti ? pos.filter(([, g]) => g).map(([x, g, i]) => { const y = 393 - (pos.length > 2 && i % 2 ? 21 : 0); return `<g class="nv-nome-regalo" aria-hidden="true"><rect x="${x - 44}" y="${y}" width="88" height="17" rx="8.5" fill="#fff8e1" stroke="#d9a520"/><text x="${x}" y="${y + 12.5}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#5a0f17">${esc((NOMI_GIOCHI[g] || g).slice(0, 16))}</text></g>`; }).join("") : ""}
+    ${pac.map((q) => { const o = opzR(q); return `<g class="nv-pacco nv-f-${q.f}${q.f === "oriz" ? " nv-lungo" : ""}${aperti && !o.aperto ? " da-aprire" : ""}${appena === q.g && o.aperto ? " appena" : ""}" data-pacco="${esc(q.g)}">${regaloSvg(q.x, q.y, q.w, q.h, q.i, o)}${appena === q.g && o.aperto ? scintille(q) : ""}</g>`; }).join("")}
+    ${aperti ? nomiPacchi(pac.filter((q) => miei.has(q.g))) : ""}
   </svg>`;
 }
 /* i regali di questo Natale: i giochi che lo sviluppatore ha messo sotto l'albero */
@@ -11227,7 +11284,7 @@ route("albero", () => {
       : mia ? `<button class="btn" data-act="nv-pallina" data-u="${esc(ME())}">${ic("edit")}La tua pallina</button><button class="btn ghost" data-act="nv-appendi" data-v="1">Spostala</button>`
       : `<button class="btn pri" data-act="nv-appendi" data-v="1">${ic("plus")}Appendi la tua pallina</button>`}
       <span class="small muted">${palline.length ? `${palline.length} ${palline.length === 1 ? "pallina appesa" : "palline appese"}` : "Ancora nessuna pallina: appendi la prima!"}</span></div>
-    ${regali.length ? (passato ? `<div class="notice nv-aperti">${ic("regalo")}<span><b>Babbo Natale è passato!</b> I regali sono aperti: tocca un pacchetto per giocare.${nataleDaRileggere() ? ` <button class="lnk" data-act="nv-rileggi">Rileggi la letterina</button>` : ""}</span></div>`
+    ${regali.length ? (passato ? `<div class="notice nv-aperti">${ic("regalo")}<span><b>Babbo Natale è passato!</b> ${regali.every((g) => regaliAperti().has(g)) ? "I regali sono aperti: tocca un pacchetto per giocare." : regali.some((g) => regaliAperti().has(g)) ? "Tocca gli altri pacchetti per aprirli, e quelli aperti per giocare." : `${regali.length === 1 ? "Ti ha lasciato un pacchetto: toccalo per aprirlo." : `Ti ha lasciato ${regali.length} pacchetti: toccali per aprirli.`}`}${nataleDaRileggere() ? ` <button class="lnk" data-act="nv-rileggi">Rileggi la letterina</button>` : ""}</span></div>`
       : `<div class="notice nv-conto">${ic("regalo")}<span>Sotto l'albero ${regali.length === 1 ? "c'è un regalo" : `ci sono ${regali.length} regali`} per tutti i soci. Si aprono la mattina di Natale, <b data-nv-conto>${esc(tra(q))}</b>. Niente sbirciatine!</span></div>`)  : passato && nataleDaRileggere() ? `<div class="notice nv-aperti">${ic("regalo")}<span><b>Babbo Natale è passato!</b> Ti ha lasciato una letterina. <button class="lnk" data-act="nv-rileggi">Rileggila</button></span></div>` : ""}
     <section class="panel"><div class="ph"><h3>Gli auguri</h3>${auguri.length ? `<span class="pill">${auguri.length}</span>` : ""}</div>
       ${auguri.length ? `<div class="list">${auguri.map((p) => `<button class="li" data-act="nv-pallina" data-u="${esc(p.id)}">${av(p.id)}<span class="grow"><span class="t">${esc(nm(p.id))}</span><br><span class="s nv-augurio">${esc(p.testo)}</span></span><i class="nv-pallino" style="background:${PALLINE[p.colore][1]}" title="Pallina ${esc(PALLINE[p.colore][0].toLowerCase())}"></i></button>`).join("")}</div>`
@@ -11239,6 +11296,15 @@ const fiocchiScena = () => `<span class="nv-scena-neve" aria-hidden="true">${fio
 ACT["nv-appendi"] = (el) => { S.ui.nvAppendi = el.dataset.v === "1"; render(true); };
 ACT["nv-sbircia"] = (el) => { el.classList.remove("trema"); void el.getBoundingClientRect(); el.classList.add("trema"); toast(`Niente sbirciatine! Si apre la mattina di Natale, ${tra(quandoNatale())}.`); };
 ACT["nv-gioca"] = (el) => { if (el.dataset.g) location.hash = "#giochi-" + el.dataset.g; };
+/* dopo Babbo Natale: un tocco apre il pacco (resta aperto su questo telefono), un altro apre il gioco */
+ACT["nv-apri"] = (el) => {
+  const g = el.dataset.g; if (!g || !babboPassato()) return;
+  const a = regaliAperti(); a.add(g); ls.set(chiaveAperti(), JSON.stringify([...a]));
+  S.ui.nvAppena = g; render(true);
+  setTimeout(() => { if (S.ui.nvAppena === g) S.ui.nvAppena = null; }, 1800);
+  const tutti = regaliNatale().every((x) => a.has(x));
+  toast(`Hai aperto «${NOMI_GIOCHI[g] || g}»! Toccalo per giocare.${tutti ? "" : " Ci sono altri pacchi da aprire."}`);
+};
 /* tocca un posto: appende (o sposta) la propria pallina */
 ACT["nv-posto"] = (el) => {
   const s = Number(el.dataset.s), mia = miaPallina();
@@ -11416,6 +11482,10 @@ function pannelloSvil() {
   const c = cfg("natale"), q = quandoNatale(), regali = new Set(regaliNatale());
   const val = (ms) => new Date(ms - new Date(ms).getTimezoneOffset() * 60000).toISOString().slice(0, 16);
   const giochi = Object.keys(NOMI_GIOCHI).filter((g) => !["wordy", "cruciverba"].includes(g) && (regali.has(g) || (typeof statoGioco === "function" && statoGioco(g) !== "tutti")));
+  /* 20/12: accanto a ogni regalo la forma del suo pacco (un regalo nuovo parte dalla forma che avrebbe di base) */
+  const ordine = regaliNatale();
+  const formaDi = (g) => formaPacco(g, regali.has(g) ? ordine.indexOf(g) : ordine.length);   /* un regalo nuovo è il prossimo pacco */
+  const riga = (g) => `<div class="nv-pr">${checkbox("regalo", g, NOMI_GIOCHI[g], regali.has(g))}<select class="in nv-forma" name="forma-${g}" aria-label="Il pacco di ${esc(NOMI_GIOCHI[g])}">${Object.entries(NV_FORME).map(([f, [, , n]]) => `<option value="${f}"${f === formaDi(g) ? " selected" : ""}>${n}</option>`).join("")}</select></div>`;
   return `<details class="panel nv-svil"><summary class="ph"><h3>La sorpresa di Natale</h3><span class="pill">la vedi solo tu</span></summary><div class="pb stack">
     <p class="small muted">Il giorno di Natale, a chi apre l'app, Babbo Natale lascia i regali sotto l'albero e questa letterina, una volta sola. Non compare nelle Novità e non la vede nessun altro, nemmeno il consiglio: è una sorpresa.</p>
     <form data-form="nv-svil" id="fNvS" class="stack">
@@ -11423,8 +11493,8 @@ function pannelloSvil() {
       <label class="check"><input type="checkbox" name="notifica" ${c.notifica !== false ? "checked" : ""}><span><b>Notifica sul telefono</b><br><small class="muted">«Babbo Natale è passato da Bagaera», a tutti: parte appena apri l'app dopo quell'ora (se non la apri tu, la manda il primo del consiglio che la apre, dopo 2 ore). Lo script delle notifiche resta com'è.</small></span></label>
       <label class="field"><span>La letterina</span><textarea class="in nv-lett-in" name="lettera" rows="16" maxlength="4000">${esc(letteraNatale())}</textarea><small>{nome} diventa il nome di chi la legge. Una riga vuota separa i paragrafi.</small></label>
       <label class="field"><span>Firma</span><input class="in" name="firma" maxlength="80" value="${esc(firmaNatale())}"></label>
-      <div class="field"><span>I regali sotto l'albero</span>${giochi.length ? `<div class="opts">${giochi.map((g) => checkbox("regalo", g, NOMI_GIOCHI[g], regali.has(g))).join("")}</div>` : `<p class="small muted">Nessun gioco nuovo da regalare: quelli già di tutti non si possono incartare.</p>`}
-        <small>Fino a Natale li vedi solo tu (nemmeno il consiglio); quando passa Babbo Natale escono per tutti, aperti sotto l'albero.</small></div>
+      <div class="field"><span>I regali sotto l'albero e il loro pacco</span>${giochi.length ? `<div class="nv-pacchi-sc">${giochi.map(riga).join("")}</div>` : `<p class="small muted">Nessun gioco nuovo da regalare: quelli già di tutti non si possono incartare.</p>`}
+        <small>Ogni regalo è un pacco sotto l'albero: grande, piccolo, lungo orizzontale o lungo verticale (cosa c'è dentro non si vede). Fino a Natale i giochi li vedi solo tu (nemmeno il consiglio); quando passa Babbo Natale escono per tutti e ognuno apre i pacchi toccandoli.</small></div>
       <p class="err" hidden></p>
       <div class="btns"><button type="button" class="btn" data-act="nv-anteprima">${ic("occhio")}Anteprima</button><button class="btn pri">${ic("check")}Salva</button></div>
     </form></div></details>`;
@@ -11445,11 +11515,14 @@ FORMS["nv-svil"] = async (f) => {
   S.config.natale = { ...(S.config.natale || {}), quando: q, lettera: nvCod(lettera), firma: fv(f, "firma") || NV_FIRMA, notifica: !!fv(f, "notifica") };
   const scelti = fvAll(f, "regalo"), c = { ...cfg("giochi") }; delete c.id;
   const prima = Object.keys(c.regalo || {}).filter((g) => c.regalo[g]).sort().join(","), dopo = [...scelti].sort().join(",");
-  if (prima !== dopo) {
+  /* 20/12: la forma del pacco di ogni regalo */
+  const pacchi = {}; for (const g of [...scelti].sort()) { const fo = fv(f, "forma-" + g); if (NV_FORME[fo]) pacchi[g] = fo; }
+  const pacchiPrima = JSON.stringify(Object.keys(c.pacchi || {}).filter((g) => scelti.includes(g)).sort().map((g) => [g, c.pacchi[g]])), pacchiDopo = JSON.stringify(Object.keys(pacchi).map((g) => [g, pacchi[g]]));
+  if (prima !== dopo || pacchiPrima !== pacchiDopo) {
     const regalo = {}, stato = { ...(c.stato || {}) }, dal = { ...(c.dal || {}) }, visibili = { ...(c.visibili || {}) };
     for (const g of scelti) { regalo[g] = (c.regalo || {})[g] || Date.now(); delete dal[g]; if (!(c.regalo || {})[g]) { stato[g] = "sviluppo"; visibili[g] = false; } }
-    await wSet("config/giochi", { ...c, regalo, stato, dal, visibili });
-    S.config.giochi = { ...cfg("giochi"), regalo, stato, dal, visibili };
+    await wSet("config/giochi", { ...c, regalo, stato, dal, visibili, pacchi });
+    S.config.giochi = { ...cfg("giochi"), regalo, stato, dal, visibili, pacchi };
   }
   S.ui.nvBozza = null; toast("Sorpresa di Natale salvata."); render(true);
 };
