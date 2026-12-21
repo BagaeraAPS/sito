@@ -65,10 +65,36 @@
      "riso"
     ]
    ]
+  },
+  "2026-12-21": {
+   "1": [
+    "Una parte del corpo",
+    "cose",
+    [
+     "corpo"
+    ]
+   ],
+   "5": [
+    "Un fiume che si butta nel Po",
+    "luoghi",
+    [
+     "fiume",
+     "affluente"
+    ]
+   ],
+   "6": [
+    "Un gioco da bambini da fare in cortile",
+    "cose",
+    [
+     "gioco",
+     "cortile"
+    ]
+   ]
   }
  },
  "tolte": {
   "Una pianta o erba aromatica": "doppione di «Un'erba aromatica»: stessa etichetta erba, stesse risposte",
-  "Una capitale": "ripetitiva: doppione di «Una capitale europea/asiatica/del continente americano», che escono spesso"
+  "Una capitale": "ripetitiva: doppione di «Una capitale europea/asiatica/del continente americano», che escono spesso",
+  "Una verdura verde": "ripetitiva: sottoinsieme di «Una verdura», le risposte sono quasi sempre le stesse (spinaci, zucchine, insalata…)"
  }
 }
