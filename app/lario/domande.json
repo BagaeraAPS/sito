@@ -90,6 +90,32 @@
      "cortile"
     ]
    ]
+  },
+  "2026-12-22": {
+   "1": [
+    "Una cosa che trovi in cucina",
+    "cose",
+    [
+     "casa",
+     "cucina"
+    ]
+   ],
+   "2": [
+    "Un capo d'abbigliamento",
+    "cose",
+    [
+     "vestito"
+    ]
+   ],
+   "6": [
+    "Un mezzo che va sull'acqua senza motore",
+    "cose",
+    [
+     "mezzo",
+     "acqua",
+     "muscoli"
+    ]
+   ]
   }
  },
  "tolte": {
