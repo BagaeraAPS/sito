@@ -116,11 +116,37 @@
      "muscoli"
     ]
    ]
+  },
+  "2026-12-23": {
+   "1": [
+    "Un materiale",
+    "cose",
+    [
+     "materiale"
+    ]
+   ],
+   "5": [
+    "Uno strumento a fiato",
+    "cose",
+    [
+     "strumento",
+     "fiato"
+    ]
+   ],
+   "6": [
+    "Un mammifero che vive in mare",
+    "animali",
+    [
+     "mammifero",
+     "mare"
+    ]
+   ]
   }
  },
  "tolte": {
   "Una pianta o erba aromatica": "doppione di «Un'erba aromatica»: stessa etichetta erba, stesse risposte",
   "Una capitale": "ripetitiva: doppione di «Una capitale europea/asiatica/del continente americano», che escono spesso",
-  "Una verdura verde": "ripetitiva: sottoinsieme di «Una verdura», le risposte sono quasi sempre le stesse (spinaci, zucchine, insalata…)"
+  "Una verdura verde": "ripetitiva: sottoinsieme di «Una verdura», le risposte sono quasi sempre le stesse (spinaci, zucchine, insalata…)",
+  "Una cosa da bere a colazione": "banale: le risposte sono quasi sempre caffè, latte, tè, cappuccino; si sovrappone a «Una bevanda»"
  }
 }
