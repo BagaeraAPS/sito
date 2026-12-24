@@ -141,6 +141,30 @@
      "mare"
     ]
    ]
+  },
+  "2026-12-24": {
+   "1": [
+    "Un gioco",
+    "cose",
+    [
+     "gioco"
+    ]
+   ],
+   "5": [
+    "Uno sport delle Olimpiadi invernali",
+    "cose",
+    [
+     "sport",
+     "olinvernale"
+    ]
+   ],
+   "6": [
+    "Un animale che va in letargo",
+    "animali",
+    [
+     "letargo"
+    ]
+   ]
   }
  },
  "tolte": {
