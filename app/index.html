@@ -9569,7 +9569,7 @@ function bloccoSponsorizzate() {
 /* ================= GIOCHI: la parte vera sta in un file a parte (giochi.txt) =================
    L'app resta leggera: il file dei giochi si scarica solo quando qualcuno apre la sezione, poi resta in memoria
    (e il telefono lo tiene anche senza rete). Qui c'è solo il caricatore e la pagina d'attesa. */
-const GIOCHI_V = "3e75bc3230";
+const GIOCHI_V = "267e626a15";
 const GIOCHI = { stato: null, err: "" }; /* null · carico · ok · errore */
 function caricaGiochi() {
   if (GIOCHI.stato) return; /* già scaricato, in arrivo o andato male (si riprova solo col pulsante) */
@@ -11214,8 +11214,11 @@ function posPacchi(regali) {
   });
   return out;
 }
+/* 24/12: aperti anche nelle preferenze del socio, prefs/<id>.regaliAperti = { anno, g: [giochi] }: restano aperti anche su un altro
+   telefono e se il telefono si dimentica */
+const apertiPrefs = () => { const r = (S.prefs || {}).regaliAperti; return r && r.anno === annoNatale() && Array.isArray(r.g) ? r.g : []; };
 const chiaveAperti = () => "bagaera-regali-aperti-" + annoNatale();
-const regaliAperti = () => { try { const v = JSON.parse(ls.get(chiaveAperti()) || "[]"); return new Set(Array.isArray(v) ? v : []); } catch (e) { return new Set(); } };
+const regaliAperti = () => { try { const v = JSON.parse(ls.get(chiaveAperti()) || "[]"); return new Set([...(Array.isArray(v) ? v : []), ...apertiPrefs()]); } catch (e) { return new Set(apertiPrefs()); } };
 /* i nomi sopra i pacchi aperti: se due si sovrappongono, uno sale */
 function nomiPacchi(pac) {
   const messi = [];
@@ -11300,6 +11303,7 @@ ACT["nv-gioca"] = (el) => { if (el.dataset.g) location.hash = "#giochi-" + el.da
 ACT["nv-apri"] = (el) => {
   const g = el.dataset.g; if (!g || !babboPassato()) return;
   const a = regaliAperti(); a.add(g); ls.set(chiaveAperti(), JSON.stringify([...a]));
+  if (ME() && !S.adminMode && S.prefsPronto) { const r = { anno: annoNatale(), g: [...a] }; S.prefs = { ...(S.prefs || {}), regaliAperti: r }; Promise.resolve(salvaPrefs({ regaliAperti: r })).catch(() => {}); }
   S.ui.nvAppena = g; render(true);
   setTimeout(() => { if (S.ui.nvAppena === g) S.ui.nvAppena = null; }, 1800);
   const tutti = regaliNatale().every((x) => a.has(x));
