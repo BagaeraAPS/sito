@@ -165,6 +165,29 @@
      "letargo"
     ]
    ]
+  },
+  "2026-12-25": {
+   "1": [
+    "Uno sport",
+    "cose",
+    [
+     "sport"
+    ]
+   ],
+   "2": [
+    "Un dolce",
+    "cibo",
+    [
+     "dolce"
+    ]
+   ],
+   "6": [
+    "Un personaggio del presepe",
+    "persone",
+    [
+     "presepe"
+    ]
+   ]
   }
  },
  "tolte": {
