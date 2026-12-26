@@ -188,12 +188,46 @@
      "presepe"
     ]
    ]
+  },
+  "2026-12-26": {
+   "1": [
+    "Un mammifero",
+    "animali",
+    [
+     "mammifero"
+    ]
+   ],
+   "4": [
+    "Un fungo",
+    "cibo",
+    [
+     "fungo"
+    ]
+   ],
+   "5": [
+    "Un gioco di carte",
+    "cose",
+    [
+     "gioco",
+     "carte"
+    ]
+   ],
+   "6": [
+    "Un vino rosso lombardo",
+    "cibo",
+    [
+     "vino",
+     "vrosso",
+     "lombardo"
+    ]
+   ]
   }
  },
  "tolte": {
   "Una pianta o erba aromatica": "doppione di «Un'erba aromatica»: stessa etichetta erba, stesse risposte",
   "Una capitale": "ripetitiva: doppione di «Una capitale europea/asiatica/del continente americano», che escono spesso",
   "Una verdura verde": "ripetitiva: sottoinsieme di «Una verdura», le risposte sono quasi sempre le stesse (spinaci, zucchine, insalata…)",
-  "Una cosa da bere a colazione": "banale: le risposte sono quasi sempre caffè, latte, tè, cappuccino; si sovrappone a «Una bevanda»"
+  "Una cosa da bere a colazione": "banale: le risposte sono quasi sempre caffè, latte, tè, cappuccino; si sovrappone a «Una bevanda»",
+  "Un mare italiano": "banale: le risposte sono quasi sempre Adriatico, Tirreno, Ionio, Ligure; doppione di «Un mare o un oceano»"
  }
 }
