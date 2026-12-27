@@ -221,6 +221,30 @@
      "lombardo"
     ]
    ]
+  },
+  "2026-12-27": {
+   "1": [
+    "Un formaggio",
+    "cibo",
+    [
+     "formaggio"
+    ]
+   ],
+   "2": [
+    "Una cosa che usi a scuola",
+    "cose",
+    [
+     "scuola"
+    ]
+   ],
+   "6": [
+    "Uno strumento a percussione",
+    "cose",
+    [
+     "strumento",
+     "percussione"
+    ]
+   ]
   }
  },
  "tolte": {
