@@ -9569,7 +9569,7 @@ function bloccoSponsorizzate() {
 /* ================= GIOCHI: la parte vera sta in un file a parte (giochi.txt) =================
    L'app resta leggera: il file dei giochi si scarica solo quando qualcuno apre la sezione, poi resta in memoria
    (e il telefono lo tiene anche senza rete). Qui c'è solo il caricatore e la pagina d'attesa. */
-const GIOCHI_V = "267e626a15";
+const GIOCHI_V = "fdb2770d64";
 const GIOCHI = { stato: null, err: "" }; /* null · carico · ok · errore */
 function caricaGiochi() {
   if (GIOCHI.stato) return; /* già scaricato, in arrivo o andato male (si riprova solo col pulsante) */
@@ -10049,7 +10049,7 @@ ACT["pres-vis"] = (el) => {
 /* ================= NOVITÀ DELL'APP (30/11) =================
    «Quando facciamo uscire una nuova versione, appena aperta l'app esca una schermata con gli aggiornamenti».
    - A ogni consegna con qualcosa che i soci vedono si aggiunge IN CIMA a NOVITA una voce
-     { id: "AAAA-MM-GG" (o "AAAA-MM-GG-2" se nello stesso giorno ne esce un'altra), data, titolo, punti: [{ ic, t, d, consiglio? }] }.
+     { id: "AAAA-MM-GG" (o "AAAA-MM-GG-2" se nello stesso giorno ne esce un'altra), data, titolo, punti: [{ ic, t, d, consiglio?, gioco? }] }.
      Testi brevi, nel tono dell'app. `consiglio: true` = punto che vede solo il consiglio (es. giochi ancora in prova).
    - Alla prima apertura dopo l'aggiornamento compare il pannello «Cosa c'è di nuovo» con le voci non ancora viste (al massimo 3,
      la più nuova in cima). Chi non ne ha mai vista nessuna (soci nuovi, o la prima volta) vede quelle delle ultime due
@@ -10059,6 +10059,14 @@ ACT["pres-vis"] = (el) => {
    - Non compare: nella cassa a tutto schermo, durante un gioco, sopra un altro pannello o sopra la sorpresa notturna (riprova dopo).
    - Tutte le voci restano nella pagina #novita (Mi son → Novità dell'app). */
 const NOVITA = [
+  {
+    id: "2026-12-27", data: "27 dicembre 2026", titolo: "Crossy Brianza, tutto nuovo",
+    punti: [
+      { ic: "clock", t: "Il tempo di Guido", d: "In alto c'è una barra: ogni passo avanti ti dà secondi e, se vai di corsa, ne metti da parte. A zero Guido ti arresta. Un boccale di birra vale 5 secondi.", gioco: "crossy" },
+      { ic: "star", t: "Ogni paese è diverso", d: "Si parte piano e a ogni paese arriva qualcosa di nuovo: la nebbia a Merone, il mercato di Erba, i cinghiali, il Muro di Sormano, i ciclisti del Ghisallo, il battello di Bellagio.", gioco: "crossy" },
+      { ic: "check", t: "Si passa sempre", d: "Non capita più di trovare la strada chiusa dagli alberi. I record di prima restano.", gioco: "crossy" },
+    ],
+  },
   {
     id: "2026-12-16", data: "16 dicembre 2026", titolo: "La cassa sa cosa è finito",
     punti: [
@@ -10246,7 +10254,8 @@ const NOVITA = [
     ],
   },
 ];
-const novitaPunti = (n) => n.punti.filter((p) => !p.consiglio || isCouncil());
+/* gioco: "chiave" = il punto lo vede solo chi vede quel gioco (27/12: Crossy può essere ancora in prova) */
+const novitaPunti = (n) => n.punti.filter((p) => (!p.consiglio || isCouncil()) && (!p.gioco || vedoGiocoApp(p.gioco)));
 const novitaVisibili = () => NOVITA.filter((n) => novitaPunti(n).length);
 function novitaVistaUltima() { const a = String((S.prefs && S.prefs.novitaVista) || ""), b = String(ls.get("bagaera-novita-vista") || ""); return a > b ? a : b; }
 function novitaDaVedere() {
