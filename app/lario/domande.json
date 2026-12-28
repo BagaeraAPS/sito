@@ -1,5 +1,7 @@
 {
- "testi": {},
+ "testi": {
+  "Un capo da mettere d'estate": "Un capo d'abbigliamento da mettere d'estate"
+ },
  "giorni": {
   "2026-12-19": {
    "1": [
@@ -243,6 +245,30 @@
     [
      "strumento",
      "percussione"
+    ]
+   ]
+  },
+  "2026-12-28": {
+   "1": [
+    "Una cosa da mangiare o bere a colazione",
+    "cibo",
+    [
+     "colazione"
+    ]
+   ],
+   "2": [
+    "Un giocattolo",
+    "cose",
+    [
+     "giocattolo"
+    ]
+   ],
+   "5": [
+    "Un formaggio fatto con il latte di capra",
+    "cibo",
+    [
+     "formaggio",
+     "capra"
     ]
    ]
   }
