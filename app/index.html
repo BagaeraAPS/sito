@@ -9569,7 +9569,7 @@ function bloccoSponsorizzate() {
 /* ================= GIOCHI: la parte vera sta in un file a parte (giochi.txt) =================
    L'app resta leggera: il file dei giochi si scarica solo quando qualcuno apre la sezione, poi resta in memoria
    (e il telefono lo tiene anche senza rete). Qui c'è solo il caricatore e la pagina d'attesa. */
-const GIOCHI_V = "fdb2770d64";
+const GIOCHI_V = "da0d1cbc7a";
 const GIOCHI = { stato: null, err: "" }; /* null · carico · ok · errore */
 function caricaGiochi() {
   if (GIOCHI.stato) return; /* già scaricato, in arrivo o andato male (si riprova solo col pulsante) */
@@ -10059,6 +10059,13 @@ ACT["pres-vis"] = (el) => {
    - Non compare: nella cassa a tutto schermo, durante un gioco, sopra un altro pannello o sopra la sorpresa notturna (riprova dopo).
    - Tutte le voci restano nella pagina #novita (Mi son → Novità dell'app). */
 const NOVITA = [
+  {
+    id: "2026-12-28", data: "28 dicembre 2026", titolo: "Un cruciverba ogni giovedì",
+    punti: [
+      { ic: "cal", t: "Sempre uno nuovo", d: "Ogni giovedì esce un cruciverba nuovo, con un tema diverso. Hai una settimana per finirlo.", gioco: "cruciverba" },
+      { ic: "medal", t: "Com'era finita?", d: "Nelle classifiche dei giochi puoi guardare anche la settimana scorsa e, in Wordy e negli altri giochi di ogni giorno, quella di ieri." },
+    ],
+  },
   {
     id: "2026-12-27", data: "27 dicembre 2026", titolo: "Crossy Brianza, tutto nuovo",
     punti: [
