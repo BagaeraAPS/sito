@@ -1,6 +1,7 @@
 {
  "testi": {
-  "Un capo da mettere d'estate": "Un capo d'abbigliamento da mettere d'estate"
+  "Un capo da mettere d'estate": "Un capo d'abbigliamento da mettere d'estate",
+  "Un nome maschile": "Un nome di persona maschile"
  },
  "giorni": {
   "2026-12-19": {
@@ -271,6 +272,29 @@
      "capra"
     ]
    ]
+  },
+  "2026-12-29": {
+   "1": [
+    "Un frutto",
+    "cibo",
+    [
+     "frutto"
+    ]
+   ],
+   "2": [
+    "Un nome di persona maschile",
+    "persone",
+    [
+     "maschile"
+    ]
+   ],
+   "6": [
+    "Un anfibio",
+    "animali",
+    [
+     "anfibio"
+    ]
+   ]
   }
  },
  "tolte": {
@@ -278,6 +302,7 @@
   "Una capitale": "ripetitiva: doppione di «Una capitale europea/asiatica/del continente americano», che escono spesso",
   "Una verdura verde": "ripetitiva: sottoinsieme di «Una verdura», le risposte sono quasi sempre le stesse (spinaci, zucchine, insalata…)",
   "Una cosa da bere a colazione": "banale: le risposte sono quasi sempre caffè, latte, tè, cappuccino; si sovrappone a «Una bevanda»",
-  "Un mare italiano": "banale: le risposte sono quasi sempre Adriatico, Tirreno, Ionio, Ligure; doppione di «Un mare o un oceano»"
+  "Un mare italiano": "banale: le risposte sono quasi sempre Adriatico, Tirreno, Ionio, Ligure; doppione di «Un mare o un oceano»",
+  "Un frutto con il nocciolo": "banale: le risposte sono quasi sempre pesca, ciliegia, albicocca, prugna, oliva; sottoinsieme di «Un frutto»"
  }
 }
