@@ -1511,6 +1511,15 @@ body.kiosk #neve, body.nv-ferma #neve, body.gx-dentro #neve, body.kiosk .nv-top 
 @media print { #neve, .nv-top { display: none; } }
 .nv-scelta { margin-top: 12px; }
 
+/* la scheda di Bagaera Enigmistico in home (30/12): stesse misure di quella dell'albero */
+.enh-card { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: var(--r-m); text-decoration: none; color: #fff; position: relative; overflow: hidden; background: linear-gradient(120deg, #17651f, #2a952d 60%, #1c7225); box-shadow: var(--sh-1); }
+.enh-card::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(rgba(255,255,255,.13) 1px, transparent 1px) 0 0 / 22px 22px, linear-gradient(90deg, rgba(255,255,255,.13) 1px, transparent 1px) 0 0 / 22px 22px; -webkit-mask: linear-gradient(90deg, transparent 45%, #000); mask: linear-gradient(90deg, transparent 45%, #000); }
+.enh-card > * { position: relative; z-index: 1; }
+.enh-card .disp { font-size: 1rem; line-height: 1.15; display: inline-block; }
+.enh-card .grow { min-width: 0; }
+.enh-ico { width: 48px; height: 48px; flex: none; }
+.enh-ico svg { width: 100%; height: 100%; display: block; font-family: Archivo, sans-serif; }
+.enh-card > svg { width: 18px; height: 18px; flex: none; }
 /* la scheda in home */
 .nv-card { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: var(--r-m); text-decoration: none; color: #fff; position: relative; overflow: hidden;
   background: linear-gradient(120deg, #6e141d, #9a1f2a 60%, #7e1822); box-shadow: var(--sh-1); }
@@ -3404,7 +3413,7 @@ route("home", () => {
     ${ominoIncoraggia()}
     ${invitoNotifiche()}
     ${heroProssimo()}
-    ${typeof cartaAlbero === "function" ? cartaAlbero() : ""}
+    ${cartaEnig() || (typeof cartaAlbero === "function" ? cartaAlbero() : "")}
     <div class="homecols"><div>
     <section class="stats" aria-label="Le tue presenze">
       <a class="arco v" href="#mison"><svg class="om flame" viewBox="${OM[1]}" aria-hidden="true"><use href="#s-o1"/></svg><span class="n">${st.serie}</span><span class="l">${st.serie === 1 ? "assemblea" : "assemblee"} di fila</span></a>
@@ -3423,6 +3432,14 @@ function vSenzaRuntime() {
   return `<div class="wrap"><section class="hero"><span class="eyebrow">BagaeraPP</span><h2>Apri l'app da claude.ai</h2><p>L'app usa il tuo account @bagaera.it per riconoscerti e tenere i dati del gruppo. Aprila dal link che ti ha mandato il consiglio, dopo aver fatto l'accesso.</p>${om(3, "deco")}</section></div>`;
 }
 
+/* 30/12: «mettiamolo anche in home […] solo per questa settimana», «qui al posto dell'albero, l'albero rimane poi nella sezione del menu».
+   Fino a mercoledì 6 gennaio (quando finisce il primo numero) la scheda di Bagaera Enigmistico prende il posto di quella dell'albero. */
+function cartaEnig() {
+  if (!WEB || !ME() || oggi() > "2027-01-06" || !vedoGiocoApp("enig")) return "";
+  const c = ["B", "A", "", "", "G", "A", "E", "", "R"].map((x, i) => { const a = 2 + (i % 3) * 12, b = 2 + Math.floor(i / 3) * 12; return `<rect x="${a}" y="${b}" width="11" height="11" fill="${!x ? "#0f3d18" : i === 4 ? "#f7ea23" : "#fff"}"/>${x ? `<text x="${a + 5.5}" y="${b + 8.6}" text-anchor="middle" font-size="8.6" font-weight="800" fill="#10210f">${x}</text>` : ""}`; }).join("");
+  return `<a class="enh-card" href="#giochi-enig"><span class="enh-ico" aria-hidden="true"><svg viewBox="0 0 39 39"><rect width="39" height="39" rx="1.5" fill="#0f3d18"/>${c}</svg></span>
+    <span class="grow"><b class="disp">Bagaera Enigmistico</b><br><span class="small">È uscito il primo numero: nove giochi, una classifica</span></span>${ic("chev")}</a>`;
+}
 /* dove porta un appuntamento quando lo tocchi */
 function hrefEv(e) { return e.scadenza ? "#scadenze" : e.pagamento ? "#pagamenti" : e.post ? `#editoriale-${e.data.slice(0, 7)}` : `#ev-${e.id}`; }
 /* riga di un appuntamento */
@@ -9569,7 +9586,7 @@ function bloccoSponsorizzate() {
 /* ================= GIOCHI: la parte vera sta in un file a parte (giochi.txt) =================
    L'app resta leggera: il file dei giochi si scarica solo quando qualcuno apre la sezione, poi resta in memoria
    (e il telefono lo tiene anche senza rete). Qui c'è solo il caricatore e la pagina d'attesa. */
-const GIOCHI_V = "da0d1cbc7a";
+const GIOCHI_V = "1d19d2eb1b";
 const GIOCHI = { stato: null, err: "" }; /* null · carico · ok · errore */
 function caricaGiochi() {
   if (GIOCHI.stato) return; /* già scaricato, in arrivo o andato male (si riprova solo col pulsante) */
@@ -9960,7 +9977,7 @@ function notificaEsito(uid, id, e, nota = "") {
    La leggono tutti i soci (regola «presenza»). Online = segnale da meno di 4 minuti e mezzo, non off e non nascosto.
    La collezione si ascolta solo nelle pagine che la mostrano (Giochi e Soci e tessere), per non consumare letture. */
 const PRES_OGNI = 3 * 60e3, PRES_VALE = 4.5 * 60e3;
-const NOMI_GIOCHI = { wordy: "Wordy", lario: "Giù nel Lario", pips: "Pips", cruciverba: "Cruciverba", impact: "Bagaera Impact", opere: "Bagaera Kong", trenino: "Trenino", paletto: "Paletto Bagaera", beertower: "Beer Tower", faro: "Fem Fest Fall", palloncini: "Palloncini", cincin: "Cin Cin", fuga: "Fuga da Guido", crossy: "Crossy Brianza", pollastra: "La Pollastra", zucche: "Gourd Ninja", memory: "Memory" };
+const NOMI_GIOCHI = { wordy: "Wordy", lario: "Giù nel Lario", pips: "Pips", enig: "Bagaera Enigmistico", cruciverba: "Cruciverba", impact: "Bagaera Impact", opere: "Bagaera Kong", trenino: "Trenino", paletto: "Paletto Bagaera", beertower: "Beer Tower", faro: "Fem Fest Fall", palloncini: "Palloncini", cincin: "Cin Cin", fuga: "Fuga da Guido", crossy: "Crossy Brianza", pollastra: "La Pollastra", zucche: "Gourd Ninja", memory: "Memory" };
 S.presenza = S.presenza || {};
 let presUnsub = null, presUltima = 0, presGioco = null, presFuoriDa = 0;
 const presId = () => (typeof mioId === "function" ? mioId() : ME());
@@ -10059,6 +10076,15 @@ ACT["pres-vis"] = (el) => {
    - Non compare: nella cassa a tutto schermo, durante un gioco, sopra un altro pannello o sopra la sorpresa notturna (riprova dopo).
    - Tutte le voci restano nella pagina #novita (Mi son → Novità dell'app). */
 const NOVITA = [
+  {
+    id: "2026-12-30", data: "30 dicembre 2026", titolo: "È uscito Bagaera Enigmistico",
+    punti: [
+      { ic: "joy", t: "Nove giochi a numero", d: "Cruciverba, mini, crittografato, cerca parole, catena, due sudoku ed enigma logico. Il primo numero è già uscito, poi uno nuovo ogni giovedì.", gioco: "enig" },
+      { ic: "star", t: "Lo speciale", d: "Un cruciverba con una regola strana, diversa ogni settimana. Si parte con le caselle che tengono più lettere: quante, lo scopri tu.", gioco: "enig" },
+      { ic: "medal", t: "Una classifica a punti", d: "Ogni gioco dà punti e ogni aiuto ne toglie uno. I primi quattro di ogni gioco ne prendono 5, 3, 2 e 1 in più.", gioco: "enig" },
+      { ic: "clock", t: "Con calma", d: "Questo numero dura fino a mercoledì 6 gennaio. Se esci a metà, sul tuo telefono riprendi da dove eri." },
+    ],
+  },
   {
     id: "2026-12-28", data: "28 dicembre 2026", titolo: "Un cruciverba ogni giovedì",
     punti: [
@@ -10334,7 +10360,7 @@ function giroSchede() {
     { arte: arte("home", "verde"), t: "La Home", d: "In cima c'è il prossimo appuntamento: dicci subito se ci sei con «Ci sono», «Forse» o «Non ci sono», così sappiamo su chi contare. Sotto trovi i compiti, gli avvisi e i tuoi strumenti." },
     { arte: arte("cal", "giallo"), t: "Calendario e medaglie", d: "Tutti gli appuntamenti: eventi, assemblee e incontri dei gruppi. Quando sei a un evento tocca «Sono qui»: ti segni presente e ti porti a casa la medaglia, che trovi in Mi son." },
     { arte: arte("tools", "azzurro"), t: "Fatta su misura", d: "In Strumenti trovi tutto il resto (rimborsi, magazzino, cassa, sponsor…) e decidi cosa vedere in Home e quali voci mettere nella barra in basso." },
-    { arte: arte("people", "rosa"), t: WEB ? "Gruppi e giochi" : "I gruppi", d: `${miei.length ? `Sei in ${esc(elenco(miei))}: nella pagina del gruppo trovi chi c'è, gli incontri e le spese.` : "Nei Gruppi trovi chi fa cosa (decorazioni, grandi opere, marketing, sponsor…), con gli incontri e le spese di ciascuno."}${WEB ? " E in Giochi: Wordy ogni sera alle 20, il cruciverba del giovedì e tanti altri, con la classifica della settimana." : ""}` },
+    { arte: arte("people", "rosa"), t: WEB ? "Gruppi e giochi" : "I gruppi", d: `${miei.length ? `Sei in ${esc(elenco(miei))}: nella pagina del gruppo trovi chi c'è, gli incontri e le spese.` : "Nei Gruppi trovi chi fa cosa (decorazioni, grandi opere, marketing, sponsor…), con gli incontri e le spese di ciascuno."}${WEB ? " E in Giochi: Wordy ogni sera alle 20, Bagaera Enigmistico ogni giovedì e tanti altri, con la classifica della settimana." : ""}` },
   ];
   if (isCouncil()) s.push({ arte: arte("key", "verde"), t: "Per il consiglio", d: "In più hai Consiglio, Finanze, Soci e tessere, Sponsor, Verbali e Compiti. Le notifiche ti dicono quando c'è da approvare un rimborso, emettere una ricevuta o firmare un pagamento." });
   s.push({ arte: arte("bell", "giallo"), t: "Ultimi due ritocchi", d: "In Mi son ci sono la tua tessera, le tue medaglie e il tuo omino. E con le notifiche non ti perdi un appuntamento, un «Ci sei?» o un sorpasso in classifica.", fine: true });
@@ -11501,7 +11527,7 @@ const svilVero = () => ME() === ADMIN || (isCouncil() && (S.soci[ME()] || {}).sv
 function pannelloSvil() {
   const c = cfg("natale"), q = quandoNatale(), regali = new Set(regaliNatale());
   const val = (ms) => new Date(ms - new Date(ms).getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-  const giochi = Object.keys(NOMI_GIOCHI).filter((g) => !["wordy", "cruciverba"].includes(g) && (regali.has(g) || (typeof statoGioco === "function" && statoGioco(g) !== "tutti")));
+  const giochi = Object.keys(NOMI_GIOCHI).filter((g) => !["wordy", "cruciverba", "enig"].includes(g) && (regali.has(g) || (typeof statoGioco === "function" && statoGioco(g) !== "tutti")));
   /* 20/12: accanto a ogni regalo la forma del suo pacco (un regalo nuovo parte dalla forma che avrebbe di base) */
   const ordine = regaliNatale();
   const formaDi = (g) => formaPacco(g, regali.has(g) ? ordine.indexOf(g) : ordine.length);   /* un regalo nuovo è il prossimo pacco */
