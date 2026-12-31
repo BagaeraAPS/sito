@@ -1,7 +1,8 @@
 {
  "testi": {
   "Un capo da mettere d'estate": "Un capo d'abbigliamento da mettere d'estate",
-  "Un nome maschile": "Un nome di persona maschile"
+  "Un nome maschile": "Un nome di persona maschile",
+  "Un mobile": "Un mobile di casa o d'ufficio"
  },
  "giorni": {
   "2026-12-19": {
@@ -319,6 +320,31 @@
      "caduco"
     ]
    ]
+  },
+  "2026-12-31": {
+   "1": [
+    "Un uccello",
+    "animali",
+    [
+     "uccello"
+    ]
+   ],
+   "5": [
+    "Un mollusco",
+    "animali",
+    [
+     "mollusco"
+    ]
+   ],
+   "6": [
+    "Un dolce tipico del Natale fuori dall'Italia",
+    "cibo",
+    [
+     "dolce",
+     "natale",
+     "straniero"
+    ]
+   ]
   }
  },
  "tolte": {
@@ -327,6 +353,7 @@
   "Una verdura verde": "ripetitiva: sottoinsieme di «Una verdura», le risposte sono quasi sempre le stesse (spinaci, zucchine, insalata…)",
   "Una cosa da bere a colazione": "banale: le risposte sono quasi sempre caffè, latte, tè, cappuccino; si sovrappone a «Una bevanda»",
   "Un mare italiano": "banale: le risposte sono quasi sempre Adriatico, Tirreno, Ionio, Ligure; doppione di «Un mare o un oceano»",
-  "Un frutto con il nocciolo": "banale: le risposte sono quasi sempre pesca, ciliegia, albicocca, prugna, oliva; sottoinsieme di «Un frutto»"
+  "Un frutto con il nocciolo": "banale: le risposte sono quasi sempre pesca, ciliegia, albicocca, prugna, oliva; sottoinsieme di «Un frutto»",
+  "Un mezzo che vola": "banale: le risposte sono quasi sempre aereo, elicottero, mongolfiera; si sovrappone a «Un mezzo di trasporto»"
  }
 }
