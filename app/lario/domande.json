@@ -2,7 +2,8 @@
  "testi": {
   "Un capo da mettere d'estate": "Un capo d'abbigliamento da mettere d'estate",
   "Un nome maschile": "Un nome di persona maschile",
-  "Un mobile": "Un mobile di casa o d'ufficio"
+  "Un mobile": "Un mobile di casa o d'ufficio",
+  "Un lavoro in cantiere": "Un lavoro in un cantiere edile"
  },
  "giorni": {
   "2026-12-19": {
@@ -343,6 +344,40 @@
      "dolce",
      "natale",
      "straniero"
+    ]
+   ]
+  },
+  "2027-01-01": {
+   "1": [
+    "Un primo piatto",
+    "cibo",
+    [
+     "piatto",
+     "primo"
+    ]
+   ],
+   "4": [
+    "Un accessorio da indossare",
+    "cose",
+    [
+     "vestito",
+     "accessorio"
+    ]
+   ],
+   "5": [
+    "Un lavoro in un cantiere edile",
+    "persone",
+    [
+     "mestiere",
+     "cantiere"
+    ]
+   ],
+   "6": [
+    "Uno sport acquatico",
+    "cose",
+    [
+     "sport",
+     "acqua"
     ]
    ]
   }
