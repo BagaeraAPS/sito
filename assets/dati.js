@@ -6,17 +6,22 @@
      mese      "AAAA-MM" se si conosce solo il mese
      fine      "AAAA-MM-GG" ultimo giorno, per eventi su più giorni
      ora, luogo, testo, tag
-     tema      stile della card: pugno26, winter25, dolce25, winter24,
+     tema      stile della card: natale26, pugno26, winter25, dolce25, winter24,
                summer24, paletto, cultura, aperitivo, serata,
                zucche, night, sanremo, ggc, libri
                (per un nuovo Fem Fest si crea un tema nuovo)
      img       immagine della card (cartella assets/img)
      imgTipo   "foto" (default), "locandina", "logo" oppure "pattern" (riquadro verde senza foto)
      link      pagina o sezione collegata (es. "fem-fest.html#pugno26")
+     linkTesto scritta del collegamento, se non è "Guarda le foto"
      sottotitolo  tema dell'edizione, per i Fem Fest
    Prossimi e passati si separano da soli in base alla data di oggi.
    ===================================================================== */
 const EVENTI = [
+  { titolo: "Lurago Fem Fest Winter 2026", sottotitolo: "A Christmas Tale", data: "2027-01-02", ora: "18:00 – 1:00",
+    luogo: "Piazza Giovanni XXIII", tag: "Fem Fest", tema: "natale26", img: "eventi/fem-fest-winter-2026.webp", imgTipo: "locandina",
+    link: "fem-fest.html#natale26", linkTesto: "Scopri l'edizione",
+    testo: "Food & drinks dalle 18, DJ set dalle 21 con Arna, Calde e Kenz. Gratis." },
   { titolo: "Lurago Fem Fest Summer 2026", sottotitolo: "Per un pugno di Bagai", data: "2026-06-13", fine: "2026-06-14",
     luogo: "Lurago d'Erba", tag: "Fem Fest", tema: "pugno26", img: "ff/pugno26/01-t.webp", link: "fem-fest.html#pugno26",
     testo: "Edizione estiva a tema Far West: totem, tende indiane e una prigione in piazza." },
