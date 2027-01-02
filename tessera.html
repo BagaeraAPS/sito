@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Registra la tessera · Bagaera</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b0c0b">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/font/lapi-bold.woff2" as="font" type="font/woff2" crossorigin>
+<!-- 2/1/2027, Fem Fest: «Noi gli diamo la tessera con il numero e loro inseriscono tutto in autonomia scannerizzando il qr code.
+     deve essere un form veloce … le persone non devono avere accesso all'app. quella è solo per i soci».
+     Pagina a sé, fuori da /app/: niente accesso Google, nessun collegamento all'app, non legge niente. Può solo AGGIUNGERE una riga
+     in `tesserati` (regola in firestore.rules). Scrive con una richiesta sola, senza caricare la libreria di Firebase: pesa poco
+     e va anche con la rete piena di una festa. La costruisce build.py (src/tessera.html → dist_web/tessera.html): va nella cartella
+     principale del sito, accanto a fem-fest.html, e risponde su bagaera.it/tessera. -->
+<style>
+@font-face { font-family: "Lapi"; src: url("/assets/font/lapi-bold.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+:root { --verde: #2a952d; --verde-testo: #1d6f20; --nero: #0b0c0b; --bianco: #fff; --ombra: #515c51; --rosso: #b3160b; color-scheme: light;
+  --display: "Lapi", "Arial Black", "Helvetica Neue", Arial, sans-serif; --body: "Helvetica Neue", Roboto, Arial, sans-serif; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; min-height: 100vh; min-height: 100dvh; background: var(--bianco); color: var(--nero); font: 400 1rem/1.45 var(--body); -webkit-font-smoothing: antialiased; }
+header { background: var(--nero); color: var(--bianco); padding: max(14px, env(safe-area-inset-top)) 20px 16px; }
+.dentro { width: 100%; max-width: 460px; margin: 0 auto; }
+.logo { display: block; color: #46c24a; }
+h1 { font: 700 clamp(1.2rem, 6.4vw, 1.75rem)/1.08 var(--display); text-transform: uppercase; margin: 14px 0 5px; letter-spacing: .01em; }
+header p { margin: 0; font-size: .97rem; color: #d3dbd3; }
+main { padding: 16px 20px calc(24px + env(safe-area-inset-bottom)); }
+form { display: grid; gap: 12px; }
+.due { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+label { display: block; font-weight: 700; font-size: .92rem; margin-bottom: 5px; }
+label small { font-weight: 400; font-size: .86rem; color: var(--ombra); }
+input { width: 100%; height: 50px; padding: 0 13px; font: 500 1.06rem/1 var(--body); color: var(--nero); background: var(--bianco); border: 2px solid var(--nero); border-radius: 0; -webkit-appearance: none; appearance: none; }
+#numero { font: 700 1.35rem/1 var(--display); letter-spacing: .06em; }
+input:focus { outline: 3px solid var(--verde); outline-offset: 0; }
+input[aria-invalid="true"] { border-color: var(--rosso); }
+.err { margin: 5px 0 0; font-size: .9rem; font-weight: 600; color: var(--rosso); }
+.forse { margin: 7px 0 0; font-size: .95rem; }
+.forse button { font: inherit; font-weight: 700; color: var(--verde-testo); background: none; border: 0; border-bottom: 2px solid; padding: 9px 0 3px; overflow-wrap: anywhere; text-align: left; }
+.btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 56px; padding: 10px 18px; font: 700 1.08rem/1.1 var(--display); text-transform: uppercase; letter-spacing: .02em; color: var(--nero); background: var(--verde); border: 2px solid var(--verde); border-radius: 0; cursor: pointer; text-decoration: none; }
+.btn:focus-visible, a:focus-visible, summary:focus-visible, .forse button:focus-visible { outline: 3px solid var(--nero); outline-offset: 3px; }
+.btn[disabled] { opacity: .65; cursor: default; }
+.btn.chiaro { background: var(--bianco); color: var(--nero); border-color: var(--nero); }
+.avviso { margin: 0; padding: 12px 14px; border: 2px solid var(--rosso); font-weight: 600; }
+.nota { margin: 2px 0 0; font-size: .86rem; color: var(--ombra); }
+details { font-size: .86rem; color: var(--ombra); }
+summary { cursor: pointer; padding: 8px 0; text-decoration: underline; text-underline-offset: .18em; }
+details p { margin: 0 0 8px; }
+a { color: inherit; text-underline-offset: .18em; }
+#fatto { text-align: center; padding-top: 14px; }
+#fatto svg { width: 92px; height: 92px; display: block; margin: 0 auto 14px; }
+#fatto h2 { font: 700 clamp(1.5rem, 7vw, 2rem)/1.1 var(--display); text-transform: uppercase; margin: 0 0 8px; overflow-wrap: anywhere; }
+#fatto h2:focus { outline: none; }
+#fatto p { margin: 0 0 8px; font-size: 1.06rem; }
+#fatto .n { display: inline-block; font: 700 1.3rem/1 var(--display); background: var(--nero); color: var(--bianco); padding: 9px 14px; margin: 4px 0 12px; }
+#fatto .btn { margin-top: 12px; }
+@media (max-height: 620px) { h1 { margin-top: 10px; } form { gap: 10px; } input { height: 46px; } }
+</style>
+</head>
+<body>
+<header><div class="dentro">
+  <svg class="logo" viewBox="44.2 711.6 1261.5 163.4" width="108" height="14" role="img" aria-label="Bagaera" fill="currentColor"><path d="M44.23,714.98h98.68c29.98,0,50.8,13.65,50.8,39.16,0,15-7.16,24.84-22.15,30.21,21.26,4.92,32.22,18.12,32.22,38.49,0,29.09-22.38,48.78-64,48.78H44.23v-156.64ZM127.25,777.64c16.33,0,26.18-7.61,26.18-19.69s-9.18-18.35-26.18-18.35h-38.27v38.04h38.27ZM134.41,844.77c18.35,0,29.09-8.06,29.09-23.05s-10.29-22.83-29.09-22.83h-45.43v45.88h45.43ZM393.08,871.62h-44.76l-10.52-26.41h-71.38l-10.52,26.41h-44.76l68.03-156.64h45.87l68.03,156.64ZM328.86,822.84l-26.63-67.36-26.86,67.36h53.48ZM569.62,763.54l-34.01,12.98c-10.07-19.24-25.51-32.89-50.12-32.89-29.09,0-44.08,18.8-44.08,47.89,0,32,18.12,50.13,50.35,50.13,27.53,0,42.07-13.2,46.1-28.64h-53.93v-24.62h90.85v83.24h-35.81v-39.16c-9.4,29.09-29.76,42.52-59.3,42.52-46.77,0-78.77-33.34-78.77-82.12s30.88-81.23,87.94-81.23c47.66,0,73.62,23.27,80.78,51.91ZM768.09,871.62h-44.76l-10.52-26.41h-71.38l-10.52,26.41h-44.76l68.03-156.64h45.87l68.03,156.64ZM703.86,822.84l-26.63-67.36-26.86,67.36h53.48ZM924.49,871.62h-139.41v-156.64h134.94v26.85h-90.18v37.37h81.23v22.38h-81.23v42.07h94.66v27.97ZM1110.65,759.07c0,22.15-13.2,38.71-31.55,45.43l37.37,67.13h-46.99l-33.12-63.77h-38.27v63.77h-44.76v-156.64h106.52c29.98,0,50.79,15.89,50.79,44.08ZM1038.15,785.47c19.92,0,29.99-9.17,29.99-22.38s-9.62-21.26-29.99-21.26h-40.05v43.64h40.05ZM1305.77,871.62h-44.76l-10.52-26.41h-71.38l-10.52,26.41h-44.76l68.03-156.64h45.87l68.03,156.64ZM1241.55,822.84l-26.63-67.36-26.86,67.36h53.48Z"/></svg>
+  <h1>Registra la tessera</h1>
+  <p>Quattro campi e ti avvisiamo noi dei prossimi eventi.</p>
+</div></header>
+<main><div class="dentro">
+  <form id="f" novalidate>
+    <div><label for="numero">Numero della tessera <small>(è scritto sulla tessera)</small></label>
+      <input id="numero" name="numero" type="text" inputmode="numeric" maxlength="7" autocomplete="off" enterkeyhint="next" aria-describedby="e-numero"><p class="err" id="e-numero" hidden></p></div>
+    <div class="due">
+      <div><label for="nome">Nome</label><input id="nome" name="nome" type="text" maxlength="60" autocomplete="given-name" autocapitalize="words" enterkeyhint="next" aria-describedby="e-nome"><p class="err" id="e-nome" hidden></p></div>
+      <div><label for="cognome">Cognome</label><input id="cognome" name="cognome" type="text" maxlength="60" autocomplete="family-name" autocapitalize="words" enterkeyhint="next" aria-describedby="e-cognome"><p class="err" id="e-cognome" hidden></p></div>
+    </div>
+    <div><label for="email">Mail</label><input id="email" name="email" type="email" inputmode="email" maxlength="120" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-describedby="e-email"><p class="err" id="e-email" hidden></p>
+      <p class="forse" id="forse" role="status" hidden>Volevi scrivere <button type="button" id="correggi"></button>?</p></div>
+    <p class="avviso" id="avviso" role="alert" hidden></p>
+    <button class="btn" id="invia" type="submit">Registrami</button>
+    <p class="nota">Toccando «Registrami» ci dici sì alle mail sugli eventi di Bagaera, e solo a quelle. Per non riceverle più scrivi a <a href="mailto:info@bagaera.it">info@bagaera.it</a>.</p>
+    <details><summary>Come usiamo i tuoi dati</summary>
+      <p>Il titolare dei dati è Bagaera APS, via Cavour 29/A, 22040 Lurago d'Erba (CO), C.F. 93020690132. Teniamo numero della tessera, nome, cognome e mail per sapere a chi è andata la tessera e per scriverti degli eventi dell'associazione, perché ci hai dato il consenso.</p>
+      <p>Li vede solo il consiglio di Bagaera, stanno in un archivio online (Google Firebase) e non li diamo né li vendiamo a nessuno. Li teniamo finché non ci chiedi di toglierli.</p>
+      <p>Puoi chiedere quando vuoi di vederli, correggerli, cancellarli o ritirare il consenso scrivendo a info@bagaera.it, e puoi fare reclamo al Garante della privacy. Se hai meno di 14 anni, fatti aiutare da un genitore.</p></details>
+  </form>
+  <section id="fatto" hidden>
+    <svg viewBox="0 0 92 92" aria-hidden="true"><rect width="92" height="92" fill="#2a952d"/><path d="M22 47l17 17 32-36" fill="none" stroke="#fff" stroke-width="10"/></svg>
+    <h2 id="ciao" tabindex="-1"></h2>
+    <p class="n" id="qualeN"></p>
+    <p>La tua tessera è registrata. Ci vediamo al prossimo evento!</p>
+    <a class="btn" href="https://www.instagram.com/bagaeraa/" rel="noopener">Seguici su Instagram</a>
+    <button class="btn chiaro" id="altra" type="button">Nuova registrazione</button>
+  </section>
+</div></main>
+<script>
+(() => {
+  "use strict";
+  const DOVE = "https://firestore.googleapis.com/v1/projects/bagaera-app/databases/(default)/documents/tesserati?key=AIzaSyCP3ut8BJCR9d69ElS4Q_toHes6mIVG7h0";
+  const $ = (id) => document.getElementById(id), f = $("f"), CAMPI = ["numero", "nome", "cognome", "email"];
+  const pulito = (s) => String(s || "").replace(/\s+/g, " ").trim();
+  /* quello che si è scritto resta sul telefono finché non è registrato: se cade la rete o si chiude la pagina non si ricomincia */
+  const K = "bagaera-tessera";
+  const ricorda = () => { try { localStorage.setItem(K, JSON.stringify(Object.fromEntries(CAMPI.map((c) => [c, $(c).value])))); } catch (e) {} };
+  const scorda = () => { try { localStorage.removeItem(K); } catch (e) {} };
+  try { const v = JSON.parse(localStorage.getItem(K) || "null"); if (v) CAMPI.forEach((c) => { if (!$(c).value && v[c]) $(c).value = v[c]; }); } catch (e) {}
+
+  const errore = (c, t) => { const e = $("e-" + c); e.textContent = t || ""; e.hidden = !t; if (t) $(c).setAttribute("aria-invalid", "true"); else $(c).removeAttribute("aria-invalid"); };
+  const avviso = (t) => { $("avviso").textContent = t || ""; $("avviso").hidden = !t; };
+
+  /* un errore di battitura nella mail = quella persona non riceve niente: propongo la correzione, senza obbligare */
+  const NOTI = ["gmail.com", "hotmail.it", "hotmail.com", "icloud.com", "libero.it", "yahoo.it", "yahoo.com", "outlook.it", "outlook.com", "live.it", "live.com", "virgilio.it", "tiscali.it", "alice.it", "tim.it", "fastwebnet.it", "me.com", "msn.com", "bagaera.it"];
+  const VERI = ["ymail.com", "mail.com", "email.com", "email.it", "mac.com", "gmx.com", "googlemail.com"];
+  function distanza(a, b) {
+    const d = Array.from({ length: a.length + 1 }, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j;
+    for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) {
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+    }
+    return d[a.length][b.length];
+  }
+  function proposta(mail) {
+    const i = mail.lastIndexOf("@"), dom = mail.slice(i + 1); if (i < 1 || !dom || NOTI.includes(dom) || VERI.includes(dom)) return "";
+    const x = NOTI.map((n) => [distanza(dom, n), n]).sort((p, q) => p[0] - q[0])[0];
+    return x[0] === 1 && x[1].length > 6 ? mail.slice(0, i + 1) + x[1] : "";
+  }
+  let occupato = false, proposto = "";   /* proposto = la mail per cui ho già proposto una correzione: la seconda volta vale quello che ha scritto */
+  const mailDi = () => $("email").value.replace(/\s+/g, "").toLowerCase();
+  function proponi() { const m = mailDi(), p = proposta(m); $("forse").hidden = !p; $("correggi").textContent = p; return p && proposto !== m ? ((proposto = m), true) : false; }
+  /* con un attimo di ritardo: se no il suggerimento sposta il pulsante proprio mentre lo si tocca e il tocco va perso */
+  $("email").addEventListener("blur", () => setTimeout(() => { if (occupato || f.hidden) return; const p = proposta(mailDi()); $("forse").hidden = !p; $("correggi").textContent = p; }, 400));
+  $("correggi").addEventListener("click", () => { $("email").value = $("correggi").textContent; $("forse").hidden = true; avviso(""); ricorda(); });
+
+  CAMPI.forEach((c, i) => {
+    $(c).addEventListener("input", () => { errore(c, ""); avviso(""); if (c === "email") $("forse").hidden = true; ricorda(); });
+    $(c).addEventListener("keydown", (e) => { if (e.key === "Enter" && i < CAMPI.length - 1) { e.preventDefault(); $(CAMPI[i + 1]).focus(); } });
+  });
+
+  /* «045», «45» o «045/2027» sono la stessa tessera */
+  const numeroDi = () => { const m = $("numero").value.match(/\d+/); return m ? parseInt(m[0], 10) : NaN; };
+  function leggi() {
+    const d = { numero: numeroDi(), nome: pulito($("nome").value), cognome: pulito($("cognome").value), email: mailDi() };
+    const e = { numero: d.numero > 0 && d.numero < 100000 ? "" : "Scrivi il numero che trovi sulla tessera.", nome: d.nome ? "" : "Manca il nome.", cognome: d.cognome ? "" : "Manca il cognome.",
+      email: !d.email ? "Manca la mail." : /^[a-z0-9._%+-]+@[a-z0-9.-]+[.][a-z]{2,}$/.test(d.email) ? "" : "Controlla la mail: manca qualcosa." };
+    CAMPI.forEach((c) => errore(c, e[c]));
+    const primo = CAMPI.find((c) => e[c]); if (primo) { $(primo).focus(); return null; }
+    return d;
+  }
+
+  const aspetta = (ms) => new Promise((ok) => setTimeout(ok, ms));
+  async function manda(d) {
+    const T = (v) => ({ stringValue: v }), N = (v) => ({ integerValue: String(v) });
+    const corpo = JSON.stringify({ fields: { numero: N(d.numero), nome: T(d.nome), cognome: T(d.cognome), email: T(d.email), anno: N(new Date().getFullYear()), at: N(Date.now()), via: T("qr") } });
+    for (let giro = 0; ; giro++) {
+      let stato = 0;
+      const ferma = new AbortController(), sveglia = setTimeout(() => ferma.abort(), 12000);
+      /* text/plain come fa la libreria di Firebase: una richiesta sola, senza il controllo prima */
+      try { const r = await fetch(DOVE, { method: "POST", headers: { "Content-Type": "text/plain" }, body: corpo, signal: ferma.signal }); stato = r.status; } catch (e) { stato = 0; } finally { clearTimeout(sveglia); }
+      if (stato >= 200 && stato < 300) return "ok";
+      if (stato === 400 || stato === 401 || stato === 403 || stato === 404) return "chiuso";
+      if (giro >= 2) return "rete";
+      $("invia").textContent = "La rete è lenta, riprovo…"; await aspetta(1200 * (giro + 1));
+    }
+  }
+
+  f.addEventListener("submit", async (e) => {
+    e.preventDefault(); if (occupato) return; avviso("");
+    const d = leggi(); if (!d) return;
+    if (proponi()) { avviso("Controlla la mail qui sopra, poi tocca ancora «Registrami»."); return; }
+    occupato = true; $("invia").disabled = true; $("invia").textContent = "Un attimo…";
+    const esito = await manda(d);
+    occupato = false; $("invia").disabled = false; $("invia").textContent = esito === "ok" ? "Registrami" : "Riprova";
+    if (esito === "rete") return avviso("Non riesco a collegarmi a internet. Quello che hai scritto resta qui: tocca «Riprova», anche più tardi.");
+    if (esito === "chiuso") return avviso("Adesso la registrazione non funziona. Dillo a uno dei Bagai in cassa: quello che hai scritto resta qui.");
+    scorda(); f.hidden = true; f.reset(); proposto = ""; $("forse").hidden = true;
+    $("ciao").textContent = `Fatto, ${d.nome}!`; $("qualeN").textContent = `Tessera n. ${d.numero}`;
+    $("fatto").hidden = false; window.scrollTo(0, 0); $("ciao").focus({ preventScroll: true });
+  });
+  $("altra").addEventListener("click", () => { $("fatto").hidden = true; f.hidden = false; $("numero").focus(); });
+})();
+</script>
+</body>
+</html>
