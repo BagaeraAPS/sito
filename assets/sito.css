@@ -256,6 +256,9 @@ p { margin: 0; max-width: 62ch; }
   --t-bg: #ead9b4; --t-ink: #2b1a0e; --t-muted: #5e4630; --t-accent: #9b2a1b; --t-line: #2b1a0e;
   --t-display: "Rye", "Rockwell", Georgia, serif; --t-stretch: 100%; --t-weight: 400;
 }
+[data-tema="natale26"] { /* A Christmas Tale: ghiaccio, blu del logo invernale, rosso e oro delle strisce */
+  --t-bg: #d3e6eb; --t-ink: #14305c; --t-muted: #3a5076; --t-accent: #b81019; --t-line: #14305c;
+}
 [data-tema="winter25"] { /* Natale: rosso cabinovia, neve, blu del logo invernale */
   --t-bg: #b3161e; --t-ink: #ffffff; --t-muted: #ffd9d6; --t-accent: #ffffff; --t-line: rgba(255,255,255,.35);
 }
@@ -290,6 +293,8 @@ p { margin: 0; max-width: 62ch; }
 .ev-next .display { font-size: clamp(1.75rem, 4vw, 3rem); }
 .ev-next p { color: var(--nebbia); margin-top: 8px; }
 .ev-next--live { border-style: solid; }
+.ev-next__poster { width: clamp(150px, 17vw, 220px); height: auto; display: block; }
+.ev-next .ev-next__tema { color: var(--bianco); font-weight: 800; font-size: 1.15rem; }
 
 .ev-sub { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px 24px; margin-bottom: 24px; }
 .ev-sub h2, .ev-sub h3 { font-family: var(--display); font-stretch: var(--wide); font-weight: 800; text-transform: uppercase; font-size: clamp(1.25rem, 2.4vw, 1.75rem); }
@@ -326,6 +331,7 @@ p { margin: 0; max-width: 62ch; }
 .ev-card__link:hover { color: var(--t-accent); }
 [data-tema="winter25"] .ev-card__link, [data-tema="paletto"] .ev-card__link, [data-tema="aperitivo"] .ev-card__link, [data-tema="zucche"] .ev-card__link { border-color: var(--t-ink); }
 /* firme grafiche per tema sulle card */
+[data-tema="natale26"].ev-card .ev-card__body { border-top: 10px solid; border-image: repeating-linear-gradient(120deg, #b81019 0 16px, #fff 16px 32px, #e0a045 32px 48px, #fff 48px 64px, #1d3f72 64px 80px, #fff 80px 96px) 10; }
 [data-tema="pugno26"].ev-card { box-shadow: inset 0 0 0 6px var(--t-bg), inset 0 0 0 8px var(--t-line); }
 [data-tema="winter25"].ev-card .ev-card__body { background-image: radial-gradient(rgba(255,255,255,.22) 1.2px, transparent 1.6px); background-size: 18px 18px; }
 [data-tema="dolce25"].ev-card .ev-card__body { border-top: 10px solid; border-image: repeating-linear-gradient(90deg, #161412 0 18px, #f2ece1 18px 36px) 10; }
@@ -340,8 +346,8 @@ p { margin: 0; max-width: 62ch; }
 @media (min-width: 900px) { .ffh__head { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 .ffh__logo { width: min(560px, 100%); height: auto; filter: drop-shadow(0 14px 30px rgba(0,0,0,.25)); }
 .ffh__copy { display: grid; gap: 18px; justify-items: start; background: var(--bianco); padding: clamp(22px, 3vw, 32px); min-width: 0; }
-.ffh__strip { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
-@media (max-width: 1023px) { .ffh__strip { grid-template-columns: repeat(5, minmax(220px, 1fr)); overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 10px; } .ffh__strip li { scroll-snap-align: start; } }
+.ffh__strip { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 1023px) { .ffh__strip { grid-template-columns: repeat(6, minmax(220px, 1fr)); overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 10px; } .ffh__strip li { scroll-snap-align: start; } }
 .ffh__tile { display: grid; grid-template-rows: auto 1fr; text-decoration: none; background: var(--t-bg); color: var(--t-ink); height: 100%; }
 .ffh__tile img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; }
 .ffh__tile div { padding: 14px 14px 16px; display: grid; gap: 6px; align-content: start; }
@@ -373,6 +379,14 @@ p { margin: 0; max-width: 62ch; }
 .ffp-index a b { font-family: var(--t-display); font-stretch: var(--t-stretch); font-weight: var(--t-weight); font-style: var(--t-style); text-transform: var(--t-case); font-size: 1.05rem; }
 .ffp-index a span { font-variant-numeric: tabular-nums; font-weight: 700; font-size: .85rem; opacity: .85; }
 .ffp-index a:hover { transform: translateY(-2px); }
+/* da telefono: pulsanti tutti uguali, nome a sinistra e stagione a destra */
+@media (max-width: 700px) {
+  .ffp-index { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .ffp-index a { display: flex; justify-content: space-between; align-items: center; height: 54px; padding: 0 14px; }
+  .ffp-index a :is(b, span) { white-space: nowrap; }
+  .ffp-index a b { font-size: clamp(.84rem, 4.1vw, 1.05rem); }
+  .ffp-index a span { font-size: .8rem; }
+}
 
 .ed { background: var(--t-bg); color: var(--t-ink); padding-block: clamp(64px, 9vw, 120px); position: relative; overflow: hidden; scroll-margin-top: 70px; }
 .ed__head { display: grid; gap: clamp(24px, 4vw, 48px); align-items: end; margin-bottom: clamp(32px, 5vw, 56px); }
@@ -396,6 +410,15 @@ p { margin: 0; max-width: 62ch; }
 @media (max-width: 700px) { .gal a.wide { aspect-ratio: 3 / 2; } }
 @media (max-width: 700px) { .gal { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .gal a:first-child { grid-row: span 1; aspect-ratio: 3 / 2; } }
 @media (prefers-reduced-motion: reduce) { .gal a:hover img { transform: none; } }
+
+/* --- A Christmas Tale --- */
+.ed--natale26 { padding-top: 0; }
+.ed--natale26::before { content: ""; display: block; height: 46px; background: repeating-linear-gradient(120deg, #b81019 0 34px, #fff 34px 68px, #e0a045 68px 102px, #fff 102px 136px, #1d3f72 136px 170px, #fff 170px 204px); margin-bottom: clamp(56px, 8vw, 104px); }
+.ed--natale26 .ed__head { margin-bottom: 0; align-items: center; }
+.ed--natale26 .ed__title em { display: block; font-style: normal; color: var(--t-accent); }
+.ed--natale26 .ed__facts a { color: inherit; font-weight: 700; }
+.ed__nota { color: var(--t-muted); }
+.ed__locandina { width: min(440px, 100%); height: auto; justify-self: center; border: 10px solid #fff; box-shadow: 0 24px 44px -20px rgba(20,48,92,.55); }
 
 /* --- Far West --- */
 .ed--pugno26 { background-color: var(--t-bg); background-image:
