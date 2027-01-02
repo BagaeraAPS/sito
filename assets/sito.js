@@ -42,7 +42,7 @@
           <h3 class="t-title">${esc(e.titolo)}</h3>
           ${e.sottotitolo ? `<span class="ev-card__tema">${esc(e.sottotitolo)}</span>` : ""}
           ${e.testo ? `<p class="ev-card__text">${esc(e.testo)}</p>` : ""}
-          ${e.link ? `<a class="ev-card__link" href="${esc(e.link)}">Guarda le foto</a>` : ""}
+          ${e.link ? `<a class="ev-card__link" href="${esc(e.link)}">${esc(e.linkTesto || "Guarda le foto")}</a>` : ""}
         </div></li>`;
     }
     const lim = +($("ev-grid").dataset.limit || 0);
@@ -55,8 +55,11 @@
     const next = $("ev-next");
     if (prossimi.length) {
       const p = prossimi[0];
-      next.innerHTML = `<div class="ev-next ev-next--live"><svg viewBox="0 0 127.5 126.2" aria-hidden="true"><use href="#s-o2"/></svg>
-        <div><span class="label green">Prossimo evento</span><p class="display">${esc(p.titolo)}</p><p>${esc([p.data || p.mese, p.ora, p.luogo].filter(Boolean).join(" · "))}</p></div>
+      const figura = p.img && p.imgTipo === "locandina"
+        ? `<img class="ev-next__poster" src="assets/img/${esc(p.img)}" alt="Locandina: ${esc(p.titolo)}" width="825" height="1100">`
+        : `<svg viewBox="0 0 127.5 126.2" aria-hidden="true"><use href="#s-o2"/></svg>`;
+      next.innerHTML = `<div class="ev-next ev-next--live">${figura}
+        <div><span class="label green">Prossimo evento</span><p class="display">${esc(p.titolo)}</p>${p.sottotitolo ? `<p class="ev-next__tema">${esc(p.sottotitolo)}</p>` : ""}<p>${esc([quando(p), p.ora, p.luogo].filter(Boolean).join(" · "))}</p>${p.testo ? `<p>${esc(p.testo)}</p>` : ""}</div>
         <a class="btn btn--verde" href="${esc(p.link || "#contatti")}">Scopri di più</a></div>`;
       fillGrid(prossimi.slice(1).concat(passati));
     } else {
