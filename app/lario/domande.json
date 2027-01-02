@@ -380,6 +380,29 @@
      "acqua"
     ]
    ]
+  },
+  "2027-01-02": {
+   "1": [
+    "Un animale africano",
+    "animali",
+    [
+     "africa"
+    ]
+   ],
+   "2": [
+    "Una bevanda",
+    "cibo",
+    [
+     "bevanda"
+    ]
+   ],
+   "6": [
+    "Un legume",
+    "cibo",
+    [
+     "legume"
+    ]
+   ]
   }
  },
  "tolte": {
@@ -389,6 +412,8 @@
   "Una cosa da bere a colazione": "banale: le risposte sono quasi sempre caffè, latte, tè, cappuccino; si sovrappone a «Una bevanda»",
   "Un mare italiano": "banale: le risposte sono quasi sempre Adriatico, Tirreno, Ionio, Ligure; doppione di «Un mare o un oceano»",
   "Un frutto con il nocciolo": "banale: le risposte sono quasi sempre pesca, ciliegia, albicocca, prugna, oliva; sottoinsieme di «Un frutto»",
-  "Un mezzo che vola": "banale: le risposte sono quasi sempre aereo, elicottero, mongolfiera; si sovrappone a «Un mezzo di trasporto»"
+  "Un mezzo che vola": "banale: le risposte sono quasi sempre aereo, elicottero, mongolfiera; si sovrappone a «Un mezzo di trasporto»",
+  "Un frutto di bosco": "banale: le risposte sono quasi sempre mirtillo, lampone, mora, fragolina, ribes",
+  "Un fiore da giardino": "ripetitiva: quasi uguale a «Un fiore» (rosa, tulipano, margherita…), che esce spesso"
  }
 }
